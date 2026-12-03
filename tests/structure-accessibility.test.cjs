@@ -75,6 +75,7 @@ test("vocabulary snapshot freshness uses a five-minute manifest TTL and a compac
   assert.ok(css.includes("prefers-reduced-motion:reduce"));
   assert.ok(css.includes(".loader-content{") && css.includes("background:var(--panel)"));
   assert.ok(app.includes("if(!Object.keys(progress.words||{}).length)return;"), "Progress-key migration must skip the vocabulary scan when there is no local progress to migrate.");
+  assert.ok(app.includes('if(!Object.keys(progress.words||{}).length){derivedWordSets={known:[],mastered:[],saved:[],due:[],unseen:words,learning:[],minute};'), "An empty progress store must classify the vocabulary as unseen without cloning and classifying every word on startup.");
   assert.ok(sw.includes('wortin-shell-v16'));
 });
 
