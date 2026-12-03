@@ -28,6 +28,17 @@ jobs:
         uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4 # v2.2.0
         with:
           install-dependencies: true
+      - name: Set up Node.js for the production browser test
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install pinned Playwright
+        run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Verify live Supabase version synchronization in production
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          WORTIN_TEST_URL: https://artinbamooei.github.io/Wortin/
+        run: node tests/live-version-sync.cjs
       - name: Audit mobile and desktop
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}

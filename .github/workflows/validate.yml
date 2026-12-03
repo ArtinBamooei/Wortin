@@ -31,6 +31,7 @@ jobs:
           node --check scripts/build-site.cjs
           node --check scripts/check-lighthouse.cjs
           node --check tests/browser-smoke.cjs
+          node --check tests/live-version-sync.cjs
       - name: Validate source and security boundaries
         run: node scripts/validate-site.cjs
       - name: Run automated tests
