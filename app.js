@@ -12,6 +12,8 @@ const authClient=window.supabase?.createClient?.(SUPABASE_URL,SUPABASE_KEY,{auth
 let authUser=null,authMode="login",authBusy=false,cloudSyncTimer=null,cloudWriteInFlight=false,cloudWritePromise=null,cloudSyncPending=false,cloudSyncRevision=0,cloudSyncedRevision=0,cloudSyncFailures=0,cloudSyncWarned=false,cloudLoadGeneration=0;
 let words=[],wordById=new Map(),wordSearchIndex=new Map(),progress=loadProgress(),derivedWordSets=null,derivedWordSetsRevision=-1,progressRevision=0,activeView="home",vocabularyLoading=true,study={mode:"flash",cards:[],index:0,revealed:false,correct:0,answered:0,locked:false},dictPage=0,savedPage=0,toastTimer=null,daily=loadDaily();
 const SAVED_PAGE_SIZE=100;
+const MANIFEST_CHECK_KEY="wortin.vocabulary.manifest-check.v1",MANIFEST_CHECK_TTL_MS=5*60*1000;
+let activeVocabularyRecord=null,vocabularySyncInProgress=false,manifestCheckTimer=null;
 function studyNode(id){const prefix=study.mode==="quiz"?"quiz":"";const key=prefix+id.charAt(0).toUpperCase()+id.slice(1);return $(key)||$(id)}
 function loadProgress(){const defaults=loadProgressDefaults();try{const raw=localStorage.getItem(PROGRESS_KEY);if(!raw)return defaults;const value=JSON.parse(raw);if(!value||typeof value!=="object"||Array.isArray(value))return defaults;return{...defaults,...value,words:value.words&&typeof value.words==="object"&&!Array.isArray(value.words)?value.words:{},days:value.days&&typeof value.days==="object"&&!Array.isArray(value.days)?value.days:{},sessions:Number.isFinite(Number(value.sessions))?Math.max(0,Number(value.sessions)):0,reviewCount:Number.isFinite(Number(value.reviewCount))?Math.max(0,Number(value.reviewCount)):0,quizCorrect:Number.isFinite(Number(value.quizCorrect))?Math.max(0,Number(value.quizCorrect)):0,quizTotal:Number.isFinite(Number(value.quizTotal))?Math.max(0,Number(value.quizTotal)):0}}catch{return defaults}}
 function saveProgress(){persistProgress();renderStats()}
@@ -52,7 +54,7 @@ function savedWords(){return getDerivedWordSets().saved}
 function knownWords(){return getDerivedWordSets().mastered}
 function streak(){let n=0,d=new Date();if(!progress.days[dayKey(d)])d.setUTCDate(d.getUTCDate()-1);while(progress.days[dayKey(d)]){n++;d.setUTCDate(d.getUTCDate()-1)}return n}
 function toast(message){$("toast").textContent=message;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2500)}
-function setDbStatus(mode,msg){const el=$("dbStatus");el.className="connection "+mode;el.querySelector("span").textContent=msg}
+function setDbStatus(mode,msg){const el=$("dbStatus");if(!el)return;const label=String(msg||"");el.className="connection "+mode;el.querySelector("span").textContent=label;el.setAttribute("aria-label","وضعیت نسخهٔ واژگان: "+label);el.title=label}
 function normaliseWord(w){w=w&&typeof w==="object"&&!Array.isArray(w)?w:{};return{...w,word:String(w.word||""),meaning_fa:String(w.meaning_fa||""),examples_de:Array.isArray(w.examples_de)?w.examples_de:[],extra_examples_de:Array.isArray(w.extra_examples_de)?w.extra_examples_de:[],example_de:String(w.example_de||"")}}
 function searchForms(value){const base=String(value??"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u200c\u200d\u200e\u200f\u0640]/g,"").toLocaleLowerCase("de").replace(/\s+/g," ").trim();if(!base)return[];const expanded=base.replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss");const plain=base.replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/ß/g,"ss");return[...new Set([base,expanded,plain])]}
 function searchMatches(index,query){return searchForms(query).some(term=>index.includes(term))}
@@ -89,22 +91,169 @@ async function fetchCompleteVocabulary(manifest,onProgress){
   const ids=new Set();for(const row of fresh){const id=String(row.id);if(!id||ids.has(id))throw new Error("Vocabulary snapshot contains duplicate record IDs");ids.add(id)}
   const normalized=fresh.map(normaliseWord).filter(word=>word.word);if(normalized.length!==manifest.row_count)throw new Error("Vocabulary snapshot contains invalid word records");return normalized
 }
+function readManifestCheck(){
+  try{
+    const value=JSON.parse(localStorage.getItem(MANIFEST_CHECK_KEY)||"null");
+    const version=Number(value?.version),rowCount=Number(value?.rowCount),checkedAt=Number(value?.checkedAt);
+    if(!Number.isSafeInteger(version)||version<1||!Number.isSafeInteger(rowCount)||rowCount<1||!Number.isSafeInteger(checkedAt)||checkedAt<1)return null;
+    return{version,rowCount,checkedAt};
+  }catch{return null}
+}
+function writeManifestCheck(manifest){
+  try{localStorage.setItem(MANIFEST_CHECK_KEY,JSON.stringify({version:manifest.version,rowCount:manifest.row_count,checkedAt:Date.now()}));return true}
+  catch(err){console.warn("Vocabulary manifest check timestamp could not be stored.",err);return false}
+}
+function isManifestCheckFresh(check,record,now=Date.now()){
+  if(!check||!record||record.schemaVersion!==5)return false;
+  if(Number(record.manifestVersion)!==check.version||Number(record.rowCount)!==check.rowCount)return false;
+  const age=now-check.checkedAt;
+  return age>=0&&age<MANIFEST_CHECK_TTL_MS;
+}
+function scheduleManifestCheck(delay=MANIFEST_CHECK_TTL_MS){
+  clearTimeout(manifestCheckTimer);
+  manifestCheckTimer=setTimeout(()=>{
+    manifestCheckTimer=null;
+    if(document.visibilityState!=="visible")return;
+    refreshVocabularyVersion({force:true}).catch(err=>console.warn("Scheduled vocabulary version check failed.",err));
+  },Math.max(1000,delay));
+}
+async function synchronizeVocabulary(manifest,{firstLoad=false}={}){
+  const showLoader=firstLoad&&words.length===0;
+  let fresh=null,stableManifest=null,targetManifest=manifest;
+  for(let attempt=0;attempt<2;attempt++){
+    fresh=await fetchCompleteVocabulary(targetManifest,(percent,loaded,total)=>{
+      const progressLabel=faNum(loaded)+" از "+faNum(total)+" واژه";
+      if(showLoader)showVocabularyLoader("downloading",progressLabel+" دریافت شد",percent);
+      else setDbStatus("loading","دریافت نسخهٔ جدید · "+progressLabel);
+    });
+    if(showLoader)showVocabularyLoader("verifying","در حال بررسی یکپارچگی و آخرین تغییرات دیتابیس",93);
+    else setDbStatus("loading","بررسی یکپارچگی نسخهٔ جدید");
+    const latest=await fetchVocabularyManifest();
+    if(latest.version===targetManifest.version&&latest.row_count===targetManifest.row_count){stableManifest=latest;break}
+    if(attempt===1)throw new Error("Vocabulary changed repeatedly during synchronization");
+    targetManifest=latest;
+  }
+  if(!stableManifest||!fresh)throw new Error("Vocabulary snapshot could not be verified");
+  const record={schemaVersion:5,manifestVersion:stableManifest.version,rowCount:stableManifest.row_count,updatedAt:stableManifest.updated_at,items:fresh};
+  if(showLoader)showVocabularyLoader("verifying","نسخهٔ کامل تأیید شد؛ در حال ذخیره‌سازی امن",97);
+  const persisted=await writeVocabularyCache(fresh,stableManifest);
+  const previousWords=words,previousRecord=activeVocabularyRecord;
+  vocabularyLoading=true;
+  words=fresh;
+  try{
+    await rebuildWordIndexes();
+    migrateProgressKeys();
+  }catch(err){
+    words=previousWords;
+    activeVocabularyRecord=previousRecord;
+    vocabularyLoading=false;
+    await rebuildWordIndexes();
+    throw err;
+  }
+  activeVocabularyRecord=record;
+  writeManifestCheck(stableManifest);
+  vocabularyLoading=false;
+  document.documentElement.dataset.vocabularySyncState="updated";
+  renderAll();
+  resumeStudyViewAfterVocabularyLoad();
+  setDbStatus("ok","نسخهٔ "+faNum(stableManifest.version)+" · "+faNum(words.length)+" واژه");
+  if(showLoader){
+    showVocabularyLoader("verifying","واژگان آمادهٔ یادگیری هستند",100);
+    setTimeout(hideVocabularyLoader,420);
+  }else hideVocabularyLoader();
+  if(!persisted)console.warn("Vocabulary is available for this session but could not be persisted locally.");
+  scheduleManifestCheck();
+  return true;
+}
+async function refreshVocabularyVersion({force=false,firstLoad=false}={}){
+  if(vocabularySyncInProgress)return false;
+  const check=readManifestCheck();
+  if(!force&&navigator.onLine!==false&&isManifestCheckFresh(check,activeVocabularyRecord)){
+    const age=Math.max(0,Math.floor((Date.now()-check.checkedAt)/60000));
+    document.documentElement.dataset.vocabularySyncState="current";
+    setDbStatus("ok","نسخهٔ "+faNum(check.version)+" · بررسی "+(age?faNum(age)+" دقیقه پیش":"لحظاتی پیش"));
+    scheduleManifestCheck(Math.max(1000,MANIFEST_CHECK_TTL_MS-(Date.now()-check.checkedAt)));
+    return true;
+  }
+  if(navigator.onLine===false){
+    vocabularyLoading=words.length===0;
+    document.documentElement.dataset.vocabularySyncState=words.length?"offline":"error";
+    setDbStatus(words.length?"offline":"error",words.length?"اتصال قطع است · نسخهٔ ذخیره‌شده":"اتصال قطع است · دریافت اولیه ناموفق");
+    hideVocabularyLoader();
+    if(!words.length){$("statTotal").textContent="—";$("wordList").innerHTML='<div class="empty">اتصال به دیتابیس برقرار نیست و نسخه‌ای از واژگان روی این دستگاه وجود ندارد.</div>'}
+    return false;
+  }
+  vocabularySyncInProgress=true;
+  document.documentElement.dataset.vocabularySyncState=words.length?"checking":"checking";
+  setDbStatus("loading",words.length?"در حال بررسی کد نسخهٔ دیتابیس":"در حال دریافت مشخصات نسخهٔ واژگان");
+  if(firstLoad)showVocabularyLoader("checking","در حال اتصال امن به فهرست واژگان",8);
+  try{
+    const manifest=await fetchVocabularyManifest();
+    if(activeVocabularyRecord?.schemaVersion===5&&Number(activeVocabularyRecord.manifestVersion)===manifest.version&&Number(activeVocabularyRecord.rowCount)===manifest.row_count){
+      writeManifestCheck(manifest);
+      document.documentElement.dataset.vocabularySyncState="current";
+      setDbStatus("ok","نسخهٔ "+faNum(manifest.version)+" · "+faNum(manifest.row_count)+" واژه");
+      hideVocabularyLoader();
+      scheduleManifestCheck();
+      return true;
+    }
+    await synchronizeVocabulary(manifest,{firstLoad});
+    return true;
+  }catch(err){
+    vocabularyLoading=words.length===0;
+    if(words.length){
+      document.documentElement.dataset.vocabularySyncState="offline";
+      setDbStatus("offline","اتصال ناموفق · استفاده از نسخهٔ ذخیره‌شده");
+      hideVocabularyLoader();
+      console.warn("Vocabulary version check/update failed; retaining the last valid local snapshot.",err);
+    }else{
+      document.documentElement.dataset.vocabularySyncState="error";
+      setDbStatus("error","اتصال ناموفق · واژگان دریافت نشد");
+      hideVocabularyLoader();
+      $("statTotal").textContent="—";
+      $("wordList").innerHTML='<div class="empty">دریافت واژگان ناموفق بود. اتصال اینترنت را بررسی و دوباره تلاش کن.</div>';
+      console.error("Initial vocabulary synchronization failed.",err);
+    }
+    scheduleManifestCheck(60000);
+    return false;
+  }finally{vocabularySyncInProgress=false}
+}
 async function loadWords(){
   document.documentElement.dataset.vocabularySyncState="checking";
-  vocabularyLoading=true;const cachedRecord=await readVocabularyCache(),cachedItems=Array.isArray(cachedRecord?.items)?cachedRecord.items:[],cachedWords=cachedItems.map(normaliseWord).filter(word=>word.word),hasCache=cachedWords.length>0;
-  if(hasCache){words=cachedWords;await rebuildWordIndexes();migrateProgressKeys();renderAll();resumeStudyViewAfterVocabularyLoad();vocabularyLoading=false;setDbStatus("ok",faNum(words.length)+" واژهٔ ذخیره‌شده");hideVocabularyLoader()}
-  else{showVocabularyLoader("checking","در حال اتصال امن به فهرست واژگان",8);setDbStatus("loading","آماده‌سازی واژگان")}
-  try{
-    showVocabularyLoader("checking",hasCache?"در حال بررسی وجود نسخهٔ جدید":"در حال دریافت مشخصات آخرین نسخه",hasCache?12:8);
-    const manifest=await fetchVocabularyManifest();
-    if(hasCache&&cachedRecord.schemaVersion===5&&cachedRecord.manifestVersion===manifest.version&&cachedRecord.rowCount===manifest.row_count){vocabularyLoading=false;document.documentElement.dataset.vocabularySyncState="current";setDbStatus("ok",faNum(words.length)+" واژه · آخرین نسخه");hideVocabularyLoader();return}
-    showVocabularyLoader("downloading",hasCache?"نسخهٔ جدید پیدا شد؛ در حال به‌روزرسانی واژگان":"در حال دریافت واژگان برای اولین ورود",20);
-    let fresh=null,stableManifest=null,targetManifest=manifest;
-    for(let attempt=0;attempt<2;attempt++){fresh=await fetchCompleteVocabulary(targetManifest,(percent,loaded,total)=>showVocabularyLoader("downloading",faNum(loaded)+" از "+faNum(total)+" واژه دریافت شد",percent));showVocabularyLoader("verifying","در حال بررسی یکپارچگی و آخرین تغییرات دیتابیس",93);const latest=await fetchVocabularyManifest();if(latest.version===targetManifest.version&&latest.row_count===targetManifest.row_count){stableManifest=latest;break}if(attempt===1)throw new Error("Vocabulary changed repeatedly during synchronization");targetManifest=latest}
-    if(!stableManifest||!fresh)throw new Error("Vocabulary snapshot could not be verified");
-    showVocabularyLoader("verifying","نسخهٔ کامل تأیید شد؛ در حال ذخیره‌سازی امن",97);const persisted=await writeVocabularyCache(fresh,stableManifest);
-    words=fresh;await rebuildWordIndexes();migrateProgressKeys();vocabularyLoading=false;document.documentElement.dataset.vocabularySyncState="updated";setDbStatus("ok",faNum(words.length)+" واژه · نسخهٔ "+faNum(stableManifest.version));renderAll();resumeStudyViewAfterVocabularyLoad();showVocabularyLoader("verifying","واژگان آمادهٔ یادگیری هستند",100);if(!persisted)console.warn("Vocabulary is available for this session but could not be persisted locally.");setTimeout(hideVocabularyLoader,420)
-  }catch(err){vocabularyLoading=false;if(hasCache){document.documentElement.dataset.vocabularySyncState="offline";setDbStatus("ok",faNum(words.length)+" واژه · نسخهٔ ذخیره‌شده");hideVocabularyLoader();console.warn("Vocabulary version check/update failed; retaining the last valid local snapshot.",err);return}document.documentElement.dataset.vocabularySyncState="error";setDbStatus("","اتصال ناموفق");hideVocabularyLoader();$("statTotal").textContent="—";$("wordList").innerHTML='<div class="empty">دریافت واژگان ناموفق بود. اتصال اینترنت را بررسی و دوباره تلاش کن.</div>';console.error("Initial vocabulary synchronization failed.",err)}
+  vocabularyLoading=true;
+  const cachedRecord=await readVocabularyCache();
+  const cachedItems=Array.isArray(cachedRecord?.items)?cachedRecord.items:[];
+  const cachedWords=cachedItems.map(normaliseWord).filter(word=>word.word);
+  const hasCache=cachedWords.length>0;
+  activeVocabularyRecord=hasCache?cachedRecord:null;
+  if(hasCache){
+    words=cachedWords;
+    await rebuildWordIndexes();
+    migrateProgressKeys();
+    renderAll();
+    resumeStudyViewAfterVocabularyLoad();
+    vocabularyLoading=false;
+    hideVocabularyLoader();
+    const check=readManifestCheck();
+    if(navigator.onLine===false){
+      document.documentElement.dataset.vocabularySyncState="offline";
+      setDbStatus("offline","اتصال قطع است · نسخهٔ ذخیره‌شده");
+      return;
+    }
+    if(isManifestCheckFresh(check,cachedRecord)){
+      const age=Math.max(0,Math.floor((Date.now()-check.checkedAt)/60000));
+      document.documentElement.dataset.vocabularySyncState="current";
+      setDbStatus("ok","نسخهٔ "+faNum(check.version)+" · بررسی "+(age?faNum(age)+" دقیقه پیش":"لحظاتی پیش"));
+      scheduleManifestCheck(Math.max(1000,MANIFEST_CHECK_TTL_MS-(Date.now()-check.checkedAt)));
+      return;
+    }
+    setDbStatus("loading","در حال بررسی کد نسخهٔ دیتابیس");
+    await refreshVocabularyVersion({force:true});
+    return;
+  }
+  showVocabularyLoader("checking","در حال اتصال امن به فهرست واژگان",8);
+  setDbStatus("loading","دریافت اولیهٔ واژگان");
+  await refreshVocabularyVersion({force:true,firstLoad:true});
 }
 
 function renderAll(){$("statTotal").textContent=faNum(words.length);$("dictCount").textContent=faNum(words.length)+" واژه";renderStats();if(activeView==="dictionary")renderDictionary();if(activeView==="review")renderSaved();if(activeView==="daily")renderDaily()}
@@ -388,6 +537,6 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 $("authOpen").addEventListener("click",openAuth);$("authSignOutTop").addEventListener("click",()=>signOutWortin($("authSignOutTop")));$("authClose").addEventListener("click",()=>closeModal("authOverlay"));$("authOverlay").addEventListener("click",e=>{if(e.target===$("authOverlay"))closeModal("authOverlay")});$("authLoginTab").addEventListener("click",()=>{authMode="login";renderAuthMode()});$("authSignupTab").addEventListener("click",()=>{authMode="signup";renderAuthMode()});$("authForgot").addEventListener("click",()=>{authMode="recovery";renderAuthMode();$("authEmail").focus()});$("authPasswordToggle").addEventListener("click",()=>togglePasswordVisibility("authPassword","authPasswordToggle"));$("authConfirmToggle").addEventListener("click",()=>togglePasswordVisibility("authConfirm","authConfirmToggle"));$("authForm").addEventListener("submit",submitAuth);$("authSignOut").addEventListener("click",signOutWortin);renderAuthControls();renderAuthMode();
 if(authClient){authClient.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){authMode="updatePassword";setTimeout(()=>{renderAuthControls();renderAuthMode();$("authOverlay").classList.add("open");$("authOverlay").setAttribute("aria-hidden","false");setModalBackgroundInert(true);$("authPassword").focus()},0)}setTimeout(()=>{activateAuthSession(session)},0)});authClient.auth.getSession().then(({data,error})=>{if(error)throw error;return activateAuthSession(data.session)}).catch(err=>{console.warn("Could not initialize auth session.",err)})}else{console.error("Supabase Auth client unavailable; login is disabled.")}
 function flushPendingProgressForLifecycle(){if(!authUser||!cloudSyncPending)return;clearTimeout(cloudSyncTimer);cloudSyncTimer=null;flushCloudSync().catch(err=>console.warn("Progress remains cached locally until sync can retry.",err))}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushPendingProgressForLifecycle()});
-window.addEventListener("pagehide",flushPendingProgressForLifecycle);window.addEventListener("online",()=>{if(authUser&&cloudSyncPending)flushPendingProgressForLifecycle()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushPendingProgressForLifecycle();else refreshVocabularyVersion().catch(err=>console.warn("Visibility vocabulary recheck failed.",err))});
+window.addEventListener("pagehide",flushPendingProgressForLifecycle);window.addEventListener("online",()=>{if(authUser&&cloudSyncPending)flushPendingProgressForLifecycle();refreshVocabularyVersion({force:true}).catch(err=>console.warn("Online vocabulary recheck failed.",err))});
 const today=new Date();setTheme(storageGet(THEME_KEY)||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));renderWeekChart();renderGoal();loadWords();

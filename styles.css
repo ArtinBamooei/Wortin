@@ -2804,3 +2804,30 @@ html,body{width:100%;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .loader-progress{width:min(100%,380px);margin-top:25px}.loader-progress-track{height:5px;border-radius:99px;overflow:hidden;background:var(--panel3);box-shadow:inset 0 1px 2px #0002}.loader-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--blue),var(--lime),var(--orange));box-shadow:0 0 18px color-mix(in srgb,var(--lime) 55%,transparent);transition:width .45s cubic-bezier(.2,.8,.2,1)}.loader-progress-meta{display:flex;justify-content:space-between;align-items:center;margin-top:9px;color:var(--muted);font:600 12px "DM Sans",sans-serif;letter-spacing:1.5px;direction:ltr}.loader-progress-meta strong{font:700 12px "Vazirmatn",sans-serif;color:var(--text);letter-spacing:0;direction:rtl}.loader-foot{display:flex;align-items:center;gap:8px;margin-top:27px;color:var(--muted2);font-size:12px}.loader-pulse{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 color-mix(in srgb,var(--lime) 38%,transparent);animation:loader-pulse 2s ease-out infinite}
 @keyframes loader-enter{from{opacity:0;transform:translateY(15px) scale(.985)}to{opacity:1;transform:none}}@keyframes loader-spin-a{to{transform:rotate(360deg)}}@keyframes loader-spin-b{to{transform:rotateX(68deg) rotateZ(342deg)}}@keyframes loader-spin-c{to{transform:rotateY(68deg) rotateZ(385deg)}}@keyframes loader-core-float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-9px) rotate(-3deg)}}@keyframes loader-breathe{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.08);opacity:1}}@keyframes loader-satellite-a{0%,100%{transform:translate(0,0)}50%{transform:translate(13px,-10px)}}@keyframes loader-satellite-b{0%,100%{transform:translate(0,0)}50%{transform:translate(-10px,12px)}}@keyframes loader-satellite-c{0%,100%{transform:translate(0,0)}50%{transform:translate(12px,7px)}}@keyframes loader-word-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes loader-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--lime) 38%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @media(max-width:520px){.vocabulary-loader{padding:18px}.loader-orbit{width:min(88vw,340px);height:min(88vw,340px);margin:10px 0}.loader-brand{font-size:13px}.loader-brand-mark{width:31px;height:31px}.loader-word-a{right:10%}.loader-word-b{right:6%}.loader-word-c{left:4%}.loader-copy .loader-title{font-size:21px}.loader-progress{margin-top:20px}}@media(prefers-reduced-motion:reduce){.loader-content,.loader-orbit:before,.loader-orbit:after,.loader-orbit-ring,.loader-core,.loader-satellite,.loader-orbit-word,.loader-pulse{animation:none!important}.loader-progress-track span{transition:none}}
+
+ 
+/* Minimal database-version lamp: no loader animation during cached startup. */
+#dbStatus.connection{
+  position:relative;display:inline-flex!important;flex:0 0 28px;
+  align-items:center;justify-content:center;width:28px;min-width:28px;height:28px;
+  padding:0;border:1px solid var(--line);border-radius:50%;
+  background:var(--panel);font-size:0;gap:0;box-shadow:none;
+}
+#dbStatus.connection b{
+  display:block;width:8px;height:8px;border-radius:50%;
+  background:#d75a56;box-shadow:0 0 0 3px rgba(215,90,86,.12);
+  animation:none!important;
+}
+#dbStatus.connection.ok b{background:#269b68;box-shadow:0 0 0 3px rgba(38,155,104,.13)}
+#dbStatus.connection.loading b{background:#d6a12b;box-shadow:0 0 0 3px rgba(214,161,43,.15);animation:none!important}
+#dbStatus.connection.offline b,#dbStatus.connection.error b{background:#d75a56;box-shadow:0 0 0 3px rgba(215,90,86,.14)}
+#dbStatus.connection span{
+  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
+  margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;
+  white-space:nowrap!important;border:0!important;clip-path:inset(50%)!important;
+}
+#dbStatus.connection:focus-visible{outline:2px solid var(--lime2);outline-offset:3px}
+@media(max-width:620px){
+  #dbStatus.connection{display:inline-flex!important;flex:0 0 26px;width:26px;min-width:26px;height:26px}
+  #dbStatus.connection b{width:7px;height:7px}
+}
