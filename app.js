@@ -48,7 +48,7 @@ function learningStatus(word,now=Date.now()){return statusForProgress(pFor(word)
 function learningStatusLabel(status){return({new:"تازه",learning:"در حال یادگیری",mastered:"مسلط",due:"نیازمند مرور"})[status]||"تازه"}
 function isDue(word){const p=pFor(word);return Number(p.seen)>0&&(!Number(p.due)||Number(p.due)<=Date.now())}
 function saveWordState(word,patch){const id=wordProgressKey(word);progress.words[id]={...pFor(word),...patch,_updatedAt:Date.now()};progress.reviewCount+=(patch.seen!==undefined?1:0);recordActivity(word.id)}
-function getDerivedWordSets(){const minute=Math.floor(Date.now()/60000);if(!derivedWordSets||derivedWordSetsRevision!==progressRevision||derivedWordSets.minute!==minute){if(!Object.keys(progress.words||{}).length){derivedWordSets={known:[],mastered:[],saved:[],due:[],unseen:words,learning:[],minute};derivedWordSetsRevision=progressRevision;return derivedWordSets}const known=[],mastered=[],saved=[],due=[],unseen=[],learning=[],now=Date.now();for(const w of words){const p=pFor(w),status=statusForProgress(p,now);if(p.known)known.push(w);if(status==="mastered")mastered.push(w);if(p.saved)saved.push(w);if(status==="due")due.push(w);if(status==="new")unseen.push(w);if(status==="learning")learning.push(w)}derivedWordSets={known,mastered,saved,due,unseen,learning,minute};derivedWordSetsRevision=progressRevision}return derivedWordSets}
+function getDerivedWordSets(){const minute=Math.floor(Date.now()/60000);if(!derivedWordSets||derivedWordSetsRevision!==progressRevision||derivedWordSets.minute!==minute){const known=[],mastered=[],saved=[],due=[],unseen=[],learning=[],now=Date.now(),hasProgress=Object.keys(progress.words||{}).length>0;if(!hasProgress)unseen.push(...words);else for(const w of words){const p=pFor(w),status=statusForProgress(p,now);if(p.known)known.push(w);if(status==="mastered")mastered.push(w);if(p.saved)saved.push(w);if(status==="due")due.push(w);if(status==="new")unseen.push(w);if(status==="learning")learning.push(w)}derivedWordSets={known,mastered,saved,due,unseen,learning,minute};derivedWordSetsRevision=progressRevision}return derivedWordSets}
 function dueWords(){return getDerivedWordSets().due}
 function savedWords(){return getDerivedWordSets().saved}
 function knownWords(){return getDerivedWordSets().mastered}
@@ -58,7 +58,7 @@ function setDbStatus(mode,msg){const el=$("dbStatus");if(!el)return;const label=
 function normaliseWord(w){w=w&&typeof w==="object"&&!Array.isArray(w)?w:{};return{...w,word:String(w.word||""),meaning_fa:String(w.meaning_fa||""),examples_de:Array.isArray(w.examples_de)?w.examples_de:[],extra_examples_de:Array.isArray(w.extra_examples_de)?w.extra_examples_de:[],example_de:String(w.example_de||"")}}
 function searchForms(value){const base=String(value??"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u200c\u200d\u200e\u200f\u0640]/g,"").toLocaleLowerCase("de").replace(/\s+/g," ").trim();if(!base)return[];const expanded=base.replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss");const plain=base.replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/ß/g,"ss");return[...new Set([base,expanded,plain])]}
 function searchMatches(index,query){return searchForms(query).some(term=>index.includes(term))}
-function rebuildWordIndexes(){return new Promise(resolve=>{let cursor=0;const byId=new Map(),search=new Map(),chunk=()=>{const end=Math.min(cursor+250,words.length);for(;cursor<end;cursor++){const w=words[cursor],id=String(w.id);byId.set(id,w);search.set(id,searchForms(w.word+" "+w.meaning_fa+" "+w.examples_de.join(" ")+" "+w.extra_examples_de.join(" ")+" "+w.example_de+" "+(w.thematic_group||"")).join(" "))}if(cursor<words.length)setTimeout(chunk,0);else{wordById=byId;wordSearchIndex=search;resolve()}};chunk()})}
+function rebuildWordIndexes(){return new Promise(resolve=>{let cursor=0;const byId=new Map(),search=new Map(),chunk=()=>{const sliceStarted=performance.now();while(cursor<words.length&&performance.now()-sliceStarted<8){const w=words[cursor++],id=String(w.id);byId.set(id,w);search.set(id,searchForms(w.word+" "+w.meaning_fa+" "+w.examples_de.join(" ")+" "+w.extra_examples_de.join(" ")+" "+w.example_de+" "+(w.thematic_group||"")).join(" "))}if(cursor<words.length)setTimeout(chunk,0);else{wordById=byId;wordSearchIndex=search;resolve()}};chunk()})}
 function openVocabularyCacheDb(){if(!("indexedDB" in window))return Promise.reject(new Error("IndexedDB unavailable"));if(!window.__wortinCacheDbPromise){window.__wortinCacheDbPromise=new Promise((resolve,reject)=>{const request=indexedDB.open("wortin-cache",1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("cache"))db.createObjectStore("cache")};request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>db.close();resolve(db)};request.onerror=()=>reject(request.error||new Error("IndexedDB open failed"))})}return window.__wortinCacheDbPromise}
 function idbRequest(request){return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("IndexedDB request failed"))})}
 async function readVocabularyCache(){
@@ -85,11 +85,21 @@ function showVocabularyLoader(stage,message,percent){
 function hideVocabularyLoader(){const overlay=$("vocabularyLoader");if(overlay){overlay.setAttribute("aria-hidden","true");overlay.hidden=true}}
 async function fetchWordPage(afterId=0){const params=new URLSearchParams({select:"id,source_number,record_code,progress_key,record_section,word,word_type,meaning_fa,example_de,examples_de,extra_examples_de,case_info,preposition,pdf_page,thematic_group,equivalent",order:"id.asc",limit:"1000",id:"gt."+String(afterId)});let lastError;for(let attempt=0;attempt<3;attempt++){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);try{const res=await fetch(SUPABASE_URL+"/rest/v1/vocabulary?"+params.toString(),{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY},signal:controller.signal});if(!res.ok){const error=new Error("Supabase returned "+res.status);error.status=res.status;throw error}const data=await res.json();if(!Array.isArray(data))throw new Error("Supabase returned an invalid vocabulary page");return data}catch(err){lastError=err;const retryable=!Number.isFinite(err.status)||err.status===429||err.status>=500;if(!retryable||attempt===2)break;await new Promise(resolve=>setTimeout(resolve,300*Math.pow(2,attempt)))}finally{clearTimeout(timeout)}}throw lastError||new Error("Vocabulary page request failed")}
 async function fetchCompleteVocabulary(manifest,onProgress){
-  const fresh=[];let afterId=0,pageCount=0;const maxPages=Math.min(100,Math.ceil(manifest.row_count/1000)+1);
-  while(pageCount<maxPages){const page=await fetchWordPage(afterId);if(!page.length)break;fresh.push(...page);const nextId=Number(page[page.length-1].id);if(!Number.isSafeInteger(nextId)||nextId<=afterId)throw new Error("Vocabulary pagination cursor did not advance");afterId=nextId;pageCount++;onProgress?.(Math.min(88,20+Math.floor(fresh.length/manifest.row_count*68)),fresh.length,manifest.row_count);if(page.length<1000)break}
+  const fresh=[],ids=new Set();let afterId=0,pageCount=0;const maxPages=Math.min(100,Math.ceil(manifest.row_count/1000)+1);
+  while(pageCount<maxPages){
+    const page=await fetchWordPage(afterId);if(!page.length)break;
+    let sliceStarted=performance.now();
+    for(const row of page){
+      const id=String(row?.id??"");if(!id||ids.has(id))throw new Error("Vocabulary snapshot contains duplicate or invalid record IDs");ids.add(id);
+      const word=normaliseWord(row);if(word.word)fresh.push(word);
+      if(performance.now()-sliceStarted>=8){await new Promise(resolve=>setTimeout(resolve,0));sliceStarted=performance.now()}
+    }
+    const nextId=Number(page[page.length-1].id);if(!Number.isSafeInteger(nextId)||nextId<=afterId)throw new Error("Vocabulary pagination cursor did not advance");
+    afterId=nextId;pageCount++;onProgress?.(Math.min(88,20+Math.floor(fresh.length/manifest.row_count*68)),fresh.length,manifest.row_count);
+    if(page.length<1000)break;
+  }
   if(fresh.length!==manifest.row_count)throw new Error("Vocabulary snapshot incomplete: expected "+manifest.row_count+", received "+fresh.length);
-  const ids=new Set();for(const row of fresh){const id=String(row.id);if(!id||ids.has(id))throw new Error("Vocabulary snapshot contains duplicate record IDs");ids.add(id)}
-  const normalized=fresh.map(normaliseWord).filter(word=>word.word);if(normalized.length!==manifest.row_count)throw new Error("Vocabulary snapshot contains invalid word records");return normalized
+  return fresh
 }
 function readManifestCheck(){
   try{
