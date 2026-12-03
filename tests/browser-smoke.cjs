@@ -26,6 +26,7 @@ const vocabularyFixture = [{
 
 async function mockBackend(page, options = {}) {
   options.manifestVersion ??= 7;
+  options.manifestRequests ??= 0;
   options.vocabularyRequests ??= 0;
   await page.route("**/npm/@supabase/supabase-js@2.117.3", route =>
     route.fulfill({
@@ -36,6 +37,7 @@ async function mockBackend(page, options = {}) {
   );
 
   await page.route("**/rest/v1/vocabulary_manifest*", async route => {
+    options.manifestRequests++;
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([{ version: options.manifestVersion, row_count: vocabularyFixture.length, updated_at: "2026-11-27T00:00:00Z" }]) });
   });
 
@@ -82,13 +84,26 @@ async function run() {
     await cachePage.goto(BASE_URL, { waitUntil: "domcontentloaded" });
     await waitForVocabulary(cachePage);
     assert.equal(cacheBackend.vocabularyRequests, 1, "A first visit must download the full vocabulary snapshot exactly once.");
+    const checkedManifestRequests = cacheBackend.manifestRequests;
     await cachePage.reload({ waitUntil: "domcontentloaded" });
     await waitForVocabulary(cachePage);
-    assert.equal(cacheBackend.vocabularyRequests, 1, "A reload with the same manifest version must not download vocabulary rows again.");
+    assert.equal(cacheBackend.manifestRequests, checkedManifestRequests, "A reload within the five-minute freshness window must not call the database manifest endpoint.");
+    assert.equal(cacheBackend.vocabularyRequests, 1, "A reload with the same checked manifest must not download vocabulary rows again.");
+    const lampVisibleOnMobile = await cachePage.locator("#dbStatus").evaluate(el => getComputedStyle(el).display !== "none" && el.getBoundingClientRect().width > 0);
+    assert.equal(lampVisibleOnMobile, true, "The compact database-version lamp must remain visible on mobile.");
     cacheBackend.manifestVersion++;
+    await cachePage.evaluate(() => {
+      const key = "wortin.vocabulary.manifest-check.v1";
+      const check = JSON.parse(localStorage.getItem(key));
+      check.checkedAt = Date.now() - 6 * 60 * 1000;
+      localStorage.setItem(key, JSON.stringify(check));
+    });
     await cachePage.reload({ waitUntil: "domcontentloaded" });
     await waitForVocabulary(cachePage);
-    assert.equal(cacheBackend.vocabularyRequests, 2, "A changed manifest version must trigger exactly one complete vocabulary refresh.");
+    assert.equal(cacheBackend.vocabularyRequests, 2, "An expired manifest check with a changed version must trigger exactly one complete vocabulary refresh.");
+    assert.equal(cacheBackend.manifestRequests, checkedManifestRequests + 2, "The changed version must be checked once before download and once after download for snapshot consistency.");
+    assert.equal(await cachePage.locator("#vocabularyLoader").evaluate(el => el.hidden), true, "An update with usable cached vocabulary must not show the full-screen loader.");
+    assert.equal(await cachePage.locator("#vocabularyLoader .loader-orbit").count(), 0, "The first-install loader must not mount the heavy animated orbit scene.");
     await cachePage.close();
 
     const desktop = await browser.newPage({ viewport: { width: 1440, height: 960 } });

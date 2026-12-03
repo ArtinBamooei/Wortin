@@ -46,23 +46,37 @@ test("flashcard deep links wait for vocabulary and resume after cache or network
   const app = read("app.js");
   assert.match(app, /vocabularyLoading=true/);
   assert.ok(app.includes("function resumeStudyViewAfterVocabularyLoad()"));
-  assert.ok(app.includes("renderAll();resumeStudyViewAfterVocabularyLoad()"));
+  assert.ok(app.includes("renderAll();\n    resumeStudyViewAfterVocabularyLoad()") || app.includes("renderAll();resumeStudyViewAfterVocabularyLoad()") || app.includes("renderAll();\n  resumeStudyViewAfterVocabularyLoad()"), "Vocabulary loading must render the cached or updated snapshot before resuming the requested study view.");
   assert.ok(app.includes('if(view==="learn"&&words.length&&'));
   assert.ok(app.includes('if(vocabularyLoading){changeView(mode==="quiz"?"quiz":"learn");return}'));
 });
 
-test("vocabulary loading uses a versioned local snapshot and a manifest-only freshness check", () => {
+test("vocabulary snapshot freshness uses a five-minute manifest TTL and a compact accessible status lamp", () => {
   const app = read("app.js"), html = read("index.html"), css = read("styles.css"), sw = read("sw.js");
   assert.ok(app.includes("async function fetchVocabularyManifest()"));
-  assert.ok(app.includes("cachedRecord.schemaVersion===5&&cachedRecord.manifestVersion===manifest.version&&cachedRecord.rowCount===manifest.row_count"));
-  assert.ok(app.includes("schemaVersion:5,manifestVersion:manifest.version,rowCount:manifest.row_count"));
+  assert.ok(app.includes("MANIFEST_CHECK_KEY=\"wortin.vocabulary.manifest-check.v1\",MANIFEST_CHECK_TTL_MS=5*60*1000"));
+  assert.ok(app.includes("function readManifestCheck()"));
+  assert.ok(app.includes("function writeManifestCheck(manifest)"));
+  assert.ok(app.includes("function isManifestCheckFresh(check,record"));
+  assert.ok(app.includes("if(isManifestCheckFresh(check,cachedRecord))"));
+  assert.ok(app.includes("schemaVersion:5,manifestVersion:stableManifest.version,rowCount:stableManifest.row_count"));
   assert.ok(app.includes("Vocabulary snapshot incomplete"));
   assert.ok(app.includes("Vocabulary changed repeatedly during synchronization"));
+  assert.ok(app.includes("document.visibilityState!==\"visible\""));
+  assert.ok(html.includes('id="dbStatus"'));
   assert.ok(html.includes('id="vocabularyLoader"'));
   assert.ok(html.includes('id="vocabularyLoaderProgress"'));
-  assert.match(css, /\.loader-orbit-ring-a[\s\S]*?animation:loader-spin-a/);
-  assert.match(css, /prefers-reduced-motion:reduce[\s\S]*?\.loader-content[\s\S]*?animation:none/);
-  assert.ok(sw.includes('wortin-shell-v14'));
+  assert.ok(html.includes('id="vocabularyLoaderPercent"'));
+  assert.ok(!html.includes("loader-orbit"), "The first-install loader must not include the animated 3D orbit scene.");
+  assert.match(css, /#dbStatus\.connection\.ok b/);
+  assert.match(css, /#dbStatus\.connection\.loading b/);
+  assert.match(css, /#dbStatus\.connection\.offline b/);
+  assert.match(css, /#dbStatus\.connection\.loading b\{[^}]*animation:none!important/);
+  assert.ok(css.includes("prefers-reduced-motion:reduce"));
+  assert.ok(css.includes(".loader-content{") && css.includes("background:var(--panel)"));
+  assert.ok(app.includes("if(!Object.keys(progress.words||{}).length)return;"), "Progress-key migration must skip the vocabulary scan when there is no local progress to migrate.");
+  assert.ok(app.includes('if(!Object.keys(progress.words||{}).length){derivedWordSets={known:[],mastered:[],saved:[],due:[],unseen:words,learning:[],minute};'), "An empty progress store must classify the vocabulary as unseen without cloning and classifying every word on startup.");
+  assert.ok(sw.includes('wortin-shell-v16'));
 });
 
 test("word progress uses stable record codes and conservative mastery", () => {
