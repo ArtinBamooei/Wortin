@@ -84,19 +84,51 @@ test("vocabulary search indexes build in bounded batches without losing records"
     example_de: "",
     thematic_group: "Gruppe"
   }));
+  let scheduledChunks = 0;
   const { fn: rebuildWordIndexes, context } = appFunctionWithContext("rebuildWordIndexes", {
     words,
     wordById: new Map(),
     wordSearchIndex: new Map(),
     searchForms: value => [String(value).toLocaleLowerCase("de")],
-    setTimeout: callback => callback()
+    performance: { now: (() => { let time = 0; return () => ++time; })() },
+    setTimeout: callback => { scheduledChunks++; callback(); }
   });
 
   await rebuildWordIndexes();
+  assert.ok(scheduledChunks > 1, "Large index builds must yield between short processing slices.");
   assert.equal(context.wordById.size, 3400);
   assert.equal(context.wordSearchIndex.size, 3400);
   assert.equal(context.wordById.get("250").word, "Wort250");
   assert.match(context.wordSearchIndex.get("3400"), /beispiel 3400/);
+});
+
+test("initial vocabulary statistics skip a full progress scan when the user has no saved progress", () => {
+  const words = Array.from({ length: 3400 }, (_, index) => ({ id: index + 1, word: "Wort" + (index + 1) }));
+  const { fn: getDerivedWordSets } = appFunctionWithContext("getDerivedWordSets", {
+    words,
+    progress: { words: {} },
+    derivedWordSets: null,
+    derivedWordSetsRevision: -1,
+    progressRevision: 0,
+    pFor: () => { throw new Error("The empty-progress path must not scan individual words."); },
+    statusForProgress: () => { throw new Error("The empty-progress path must not classify individual words."); }
+  });
+  const result = getDerivedWordSets();
+  assert.equal(result.unseen.length, 3400);
+  assert.deepEqual(result.known, []);
+  assert.deepEqual(result.mastered, []);
+  assert.deepEqual(result.saved, []);
+  assert.deepEqual(result.due, []);
+  assert.deepEqual(result.learning, []);
+});
+
+test("full vocabulary normalization yields to the browser while processing large pages", () => {
+  const start = app.indexOf("async function fetchCompleteVocabulary(manifest,onProgress){");
+  const end = app.indexOf("\nfunction readManifestCheck(){", start);
+  assert.ok(start >= 0 && end > start);
+  const source = app.slice(start, end);
+  assert.match(source, /performance\.now\(\)-sliceStarted>=8/);
+  assert.match(source, /await new Promise\(resolve=>setTimeout\(resolve,0\)\)/);
 });
 
 test("daily review samples 60% of at most the latest ten studied, eligible words", () => {
