@@ -46,7 +46,7 @@ test("flashcard deep links wait for vocabulary and resume after cache or network
   const app = read("app.js");
   assert.match(app, /vocabularyLoading=true/);
   assert.ok(app.includes("function resumeStudyViewAfterVocabularyLoad()"));
-  assert.ok(app.includes("renderAll();resumeStudyViewAfterVocabularyLoad()"));
+  assert.ok(app.includes("renderAll();\n    resumeStudyViewAfterVocabularyLoad()") || app.includes("renderAll();resumeStudyViewAfterVocabularyLoad()") || app.includes("renderAll();\n  resumeStudyViewAfterVocabularyLoad()"), "Vocabulary loading must render the cached or updated snapshot before resuming the requested study view.");
   assert.ok(app.includes('if(view==="learn"&&words.length&&'));
   assert.ok(app.includes('if(vocabularyLoading){changeView(mode==="quiz"?"quiz":"learn");return}'));
 });
@@ -72,7 +72,7 @@ test("vocabulary snapshot freshness uses a five-minute manifest TTL and a compac
   assert.match(css, /#dbStatus\.connection\.loading b\{[^}]*animation:none!important/);
   assert.ok(css.includes("prefers-reduced-motion:reduce"));
   assert.ok(sw.includes('wortin-shell-v15'));
-});;
+});
 
 test("word progress uses stable record codes and conservative mastery", () => {
   const app = read("app.js");
