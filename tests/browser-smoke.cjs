@@ -103,6 +103,7 @@ async function run() {
     assert.equal(cacheBackend.vocabularyRequests, 2, "An expired manifest check with a changed version must trigger exactly one complete vocabulary refresh.");
     assert.equal(cacheBackend.manifestRequests, checkedManifestRequests + 2, "The changed version must be checked once before download and once after download for snapshot consistency.");
     assert.equal(await cachePage.locator("#vocabularyLoader").evaluate(el => el.hidden), true, "An update with usable cached vocabulary must not show the full-screen loader.");
+    assert.equal(await cachePage.locator("#vocabularyLoader .loader-orbit").count(), 0, "The first-install loader must not mount the heavy animated orbit scene.");
     await cachePage.close();
 
     const desktop = await browser.newPage({ viewport: { width: 1440, height: 960 } });

@@ -66,12 +66,16 @@ test("vocabulary snapshot freshness uses a five-minute manifest TTL and a compac
   assert.ok(html.includes('id="dbStatus"'));
   assert.ok(html.includes('id="vocabularyLoader"'));
   assert.ok(html.includes('id="vocabularyLoaderProgress"'));
+  assert.ok(html.includes('id="vocabularyLoaderPercent"'));
+  assert.ok(!html.includes("loader-orbit"), "The first-install loader must not include the animated 3D orbit scene.");
   assert.match(css, /#dbStatus\.connection\.ok b/);
   assert.match(css, /#dbStatus\.connection\.loading b/);
   assert.match(css, /#dbStatus\.connection\.offline b/);
   assert.match(css, /#dbStatus\.connection\.loading b\{[^}]*animation:none!important/);
   assert.ok(css.includes("prefers-reduced-motion:reduce"));
-  assert.ok(sw.includes('wortin-shell-v15'));
+  assert.ok(css.includes(".loader-content{") && css.includes("background:var(--panel)"));
+  assert.ok(app.includes("if(!Object.keys(progress.words||{}).length)return;"), "Progress-key migration must skip the vocabulary scan when there is no local progress to migrate.");
+  assert.ok(sw.includes('wortin-shell-v16'));
 });
 
 test("word progress uses stable record codes and conservative mastery", () => {
