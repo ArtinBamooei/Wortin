@@ -2803,8 +2803,8 @@ html,body{width:100%;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .loader-progress{width:100%;margin:0}
 .loader-progress-track{height:4px;border-radius:99px;overflow:hidden;background:var(--panel3)}
 .loader-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:var(--lime2);transition:width .2s linear}
-.loader-progress-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--muted);font:600 10px "DM Sans",sans-serif;letter-spacing:1px;direction:ltr}
-.loader-progress-meta strong{font:700 11px "Vazirmatn",sans-serif;color:var(--text);letter-spacing:0;direction:rtl}
+.loader-progress-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--muted);font:600 12px "DM Sans",sans-serif;letter-spacing:1px;direction:ltr}
+.loader-progress-meta strong{font:700 12px "Vazirmatn",sans-serif;color:var(--text);letter-spacing:0;direction:rtl}
 @media(prefers-reduced-motion:reduce){.loader-progress-track span{transition:none}}
 
 /* Minimal database-version lamp: no loader animation during cached startup. */
