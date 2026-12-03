@@ -26,7 +26,7 @@ async function getProductionConfig() {
 async function getLiveManifest({ url, key }) {
   const endpoint = url + "/rest/v1/vocabulary_manifest?select=version,row_count,updated_at&singleton=eq.true";
   const response = await fetch(endpoint, {
-    headers: { apikey: key, Authorization: "Bearer " + key, Accept: "application/json" },
+    headers: { apikey: key, Accept: "application/json" },
     cache: "no-store"
   });
   assert.equal(response.status, 200, "The live anonymous manifest request must succeed.");
