@@ -124,6 +124,18 @@ async function run() {
     assert.equal(await desktop.locator("#studyContent .quiz-prompt-card").count(), 0,
       "The quiz prompt must not be rendered into the flashcard view.");
 
+    const quizQuestionBefore = await desktop.locator("#quizStudyContent .quiz-question").innerText();
+    await desktop.locator("#quizStudyContent [data-quiz-id]").first().click();
+    await desktop.locator("#quizNext").waitFor({ state: "visible" });
+    assert.equal(await desktop.locator("#quizNext").isDisabled(), false,
+      "The next-question control should enable after answering.");
+    assert.equal(await desktop.locator("#quizStudyContent .quiz-question").innerText(), quizQuestionBefore,
+      "Answering must not automatically advance the quiz.");
+    await desktop.waitForTimeout(1200);
+    assert.equal(await desktop.locator("#quizStudyContent .quiz-question").innerText(), quizQuestionBefore,
+      "The question must remain until the learner explicitly advances.");
+    await desktop.locator("#quizNext").click();
+    await desktop.waitForFunction(previous => document.querySelector("#quizStudyContent .quiz-question")?.innerText !== previous, quizQuestionBefore);
     await desktop.locator('.sidebar [data-view="dictionary"]').click();
     await desktop.locator("#view-dictionary.active").waitFor();
     await desktop.locator("#wordList .word-row").first().waitFor();
