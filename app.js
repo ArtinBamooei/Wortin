@@ -410,7 +410,7 @@ function renderStudy(){
             '<span class="flash-card-index">WORT <b>'+faNum(current).padStart(2,"۰")+'</b></span>'+
           '</div>'+
           '<div class="flash-front-content">'+
-            '<span class="flash-front-eyebrow">واژهٔ آلمانی</span>'+
+            ''+
             '<div class="flash-word" lang="de" dir="auto">'+safe(w.word)+'</div>'+
             '<span class="flash-front-divider"></span>'+
           '</div>'+
