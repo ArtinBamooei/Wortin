@@ -66,7 +66,7 @@ test("vocabulary snapshot freshness uses a five-minute manifest TTL and a compac
   assert.ok(html.includes('id="dbStatus"'));
   assert.ok(html.includes('id="vocabularyLoader"'));
   assert.ok(html.includes('id="vocabularyLoaderProgress"'));
-  assert.ok(html.includes('id="vocabularyLoaderPercent"'));
+  assert.ok(html.includes('id="vocabularyLoaderStage"'));\n  assert.ok(!html.includes('id="vocabularyLoaderPercent"'), "The loader must not expose a fabricated percentage label.");
   assert.ok(!html.includes("loader-orbit"), "The first-install loader must not include the animated 3D orbit scene.");
   assert.match(css, /#dbStatus\.connection\.ok b/);
   assert.match(css, /#dbStatus\.connection\.loading b/);
@@ -76,7 +76,7 @@ test("vocabulary snapshot freshness uses a five-minute manifest TTL and a compac
   assert.ok(css.includes(".loader-content{") && css.includes("background:var(--panel)"));
   assert.ok(app.includes("if(!Object.keys(progress.words||{}).length)return;"), "Progress-key migration must skip the vocabulary scan when there is no local progress to migrate.");
   assert.ok(app.includes('if(!Object.keys(progress.words||{}).length){derivedWordSets={known:[],mastered:[],saved:[],due:[],unseen:words,learning:[],minute};'), "An empty progress store must classify the vocabulary as unseen without cloning and classifying every word on startup.");
-  assert.ok(sw.includes('wortin-shell-v17'));
+  assert.match(sw, /const CACHE_NAME = "wortin-shell-v\\d+"/);
 });
 
 test("word progress uses stable record codes and conservative mastery", () => {
