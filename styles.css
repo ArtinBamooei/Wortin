@@ -2838,11 +2838,11 @@ html,body{width:100%;min-height:100%;overflow-x:hidden;overflow-y:auto}
 #dbStatus.connection b{
   transform:scale(1);
   animation:dbLampBreath 2.4s ease-in-out infinite!important;
-  will-change:transform,box-shadow;
+  will-change:transform,opacity;
 }
 @keyframes dbLampBreath{
-  0%,100%{transform:scale(1);box-shadow:0 0 0 3px color-mix(in srgb,currentColor 14%,transparent)}
-  50%{transform:scale(1.12);box-shadow:0 0 0 5px color-mix(in srgb,currentColor 0%,transparent)}
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.13);opacity:.82}
 }
 #dbStatus.connection.ok b{animation:dbLampBreath 2.8s ease-in-out infinite!important}
 #dbStatus.connection.loading b{animation:dbLampBreath 1.8s ease-in-out infinite!important}
