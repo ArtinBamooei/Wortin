@@ -488,7 +488,7 @@ function renderQuiz(w){
   studyNode("studyContent").innerHTML=
     '<div class="quiz-stage">'+
       '<section class="quiz-prompt-card">'+
-        '<div class="quiz-prompt-header"><span class="quiz-question-kicker">MEANING CHECK</span><button class="quiz-audio-button" id="studyAudio" type="button">'+svg("volume")+' شنیدن تلفظ</button></div>'+
+        '<div class="quiz-prompt-header"><button class="quiz-audio-button" id="studyAudio" type="button">'+svg("volume")+' شنیدن تلفظ</button></div>'+
         '<span class="quiz-prompt-label">معنی درست این واژه کدام است؟</span>'+
         '<h2 class="quiz-question" lang="de" dir="auto">'+safe(w.word)+'</h2>'+
         '<div class="quiz-answer-grid">'+
