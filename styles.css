@@ -3106,6 +3106,7 @@ button:active{transform:translateY(1px)}
 #view-learn .study-card-scene{max-width:900px;padding:0 0 10px}
 #view-learn .study-card-scene:before,#view-learn .study-card-scene:after{display:none}
 #view-learn .flashcard{
+  container-type:inline-size;
   height:clamp(300px,42svh,410px);min-height:300px;max-width:900px;
   border-radius:20px;box-shadow:0 12px 30px color-mix(in srgb,var(--text) 7%,transparent)
 }
