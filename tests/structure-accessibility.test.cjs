@@ -18,6 +18,12 @@ test("HTML has one primary heading, explicit button types and labeled search inp
   assert.match(html, /<footer\b/);
 });
 
+test("no-JavaScript fallback is visible when scripts are unavailable", () => {
+  const html = read("index.html"), css = read("styles.css");
+  assert.match(html, /<noscript>[\\s\\S]*class="nojs-fallback"/i);
+  assert.match(css, /\\.nojs-fallback\\{display:block;/);
+});
+
 test("home page heading levels follow a valid accessible hierarchy", () => {
   const html = read("index.html");
   const start = html.indexOf('id="view-home"');
