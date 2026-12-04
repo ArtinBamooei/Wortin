@@ -506,14 +506,17 @@ function renderQuiz(w){
     const correct=String(w.id)===btn.dataset.quizId;
     if(correct){
       study.correct++;progress.quizCorrect++;btn.classList.add("correct","quiz-correct-pop");
-      $("quizFeedback").textContent="درست است. معنی را به‌خوبی به خاطر سپردی.";
+      $("quizFeedback").innerHTML='<span class="quiz-result-sticker quiz-result-correct" aria-hidden="true">✓</span>';
+      $("quizFeedback").setAttribute("aria-label","پاسخ درست");
       $("quizFeedback").classList.add("quiz-feedback-correct");
       saveWordState(w,scheduleReview(pFor(w),true));
     }else{
       btn.classList.add("wrong");
       const answer=[...document.querySelectorAll("[data-quiz-id]")].find(x=>x.dataset.quizId===String(w.id));
       if(answer)answer.classList.add("correct");
-      $("quizFeedback").textContent="این گزینه درست نیست؛ پاسخ درست مشخص شده است.";
+      $("quizFeedback").innerHTML='<span class="quiz-result-sticker quiz-result-wrong" aria-hidden="true">×</span>';
+      $("quizFeedback").setAttribute("aria-label","پاسخ نادرست");
+      $("quizFeedback").classList.add("quiz-feedback-wrong");
       saveWordState(w,scheduleReview(pFor(w),false));
     }
     document.querySelectorAll("[data-quiz-id]").forEach(x=>x.disabled=true);
