@@ -3270,12 +3270,12 @@ button:active{transform:translateY(1px)}
   #view-learn #studyContent{max-width:100%!important}
   #view-learn #studyContent .flash-rating-inline{gap:7px!important}
   #view-learn #studyContent .study-card-actions{gap:7px!important}
-  #view-learn #studyContent .study-card-actions>button{padding-inline:3px!important;font-size:11px!important}
+  #view-learn #studyContent .study-card-actions>button{padding-inline:3px!important;font-size:12px!important}
   #view-learn #studyContent .study-card-actions .study-utility-button span{display:none!important}
   #view-learn #studyContent .study-card-actions .study-reveal-button span{display:inline!important}
 }
 @media(max-width:380px){
   #view-learn #studyContent .flash-rating-inline{gap:5px!important}
   #view-learn #studyContent .study-card-actions{gap:5px!important}
-  #view-learn #studyContent .flash-rating-inline>button{font-size:11px!important;padding-inline:2px!important}
+  #view-learn #studyContent .flash-rating-inline>button{font-size:12px!important;padding-inline:2px!important}
 }
