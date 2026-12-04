@@ -2892,3 +2892,6 @@ button:active{transform:translateY(1px)}
 .nojs-fallback a{color:#c4db73}
 .nojs-fallback h1{font-size:clamp(24px,4vw,36px);line-height:1.4}
 .nojs-fallback p{max-width:60ch}
+
+/* Keep the database status out of the way unless it needs attention. */
+#dbStatus[hidden]{display:none!important}
