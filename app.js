@@ -59,7 +59,7 @@ function setDbStatus(mode,msg){
   const label=String(msg||"");
   const visible=mode==="error"||mode==="offline";
   el.className="connection "+mode;
-  el.hidden=!visible;
+  el.hidden=false;
   el.querySelector("span").textContent=label||"اتصال به واژگان برقرار نیست";
   el.setAttribute("aria-label","وضعیت اتصال دیتابیس: "+(label||"اتصال برقرار نیست"));
   el.title=label||"اتصال به دیتابیس برقرار نیست";
