@@ -82,7 +82,7 @@
 
     <div class="nav-group-label">یادگیری کلمات</div>
     <button type="button" data-view="learn" title="فلش‌کارت‌ها"><svg><use href="#i-layers"/></svg><span>فلش‌کارت‌ها</span><span class="nav-count" id="dueNav">—</span></button>
-    <button type="button" data-view="dictionary" title="همه‌ی کلمات"><svg><use href="#i-book"/></svg><span>همه‌ی کلمات</span></button>
+    <button type="button" data-view="dictionary" title="واژه‌نامه"><svg><use href="#i-book"/></svg><span>واژه‌نامه</span></button>
 
     <div class="nav-group-label">تمرین مهارت‌ها</div>
     <button type="button" data-view="daily" title="یادگیری روزانه"><svg><use href="#i-spark"/></svg><span>یادگیری روزانه</span></button>
@@ -90,7 +90,7 @@
     <button type="button" data-view="reading" title="خواندن؛ بخش در حال آماده‌سازی"><svg><use href="#i-book"/></svg><span>خواندن</span><small class="nav-status">به‌زودی</small></button>
 
     <div class="nav-group-label">مرور و پیشرفت</div>
-    <button type="button" data-view="review" title="مرور کلمات نشان‌شده"><svg><use href="#i-bookmark"/></svg><span>مرور کلمات نشان‌شده</span><span class="nav-count" id="savedNav">0</span></button>
+    <button type="button" data-view="review" title="مرور کلمات نشان‌شده"><svg><use href="#i-bookmark"/></svg><span>واژه‌های نشان‌شده</span><span class="nav-count" id="savedNav">0</span></button>
     <button type="button" data-view="stats" title="پیشرفت من"><svg><use href="#i-chart"/></svg><span>پیشرفت من</span></button>
 
     <div class="nav-group-label">تمرین واژگان</div>
@@ -221,13 +221,13 @@
   </section>
 
   <section class="view" id="view-dictionary">
-    <div class="page-heading"><div><div class="eyebrow">WORTSCHATZ</div><h2>واژه‌نامه‌ی آلمانی</h2><p>معنی، جمله‌ی نمونه و نکات دستوری را در یک‌جا ببین.</p></div><div class="date-label" id="dictCount">در حال بارگذاری</div></div>
+    <div class="page-heading"><div><div class="eyebrow">WORTSCHATZ</div><h2>واژه‌نامه</h2><p>معنی، جمله‌ی نمونه و نکات دستوری را در یک‌جا ببین.</p></div><div class="date-label" id="dictCount">در حال بارگذاری</div></div>
     <div class="list-tools"><label class="field"><svg><use href="#i-search"/></svg><input id="dictSearch" type="search" aria-label="جست‌وجوی واژه، معنی یا عبارت آلمانی" placeholder="جست‌وجوی واژه، معنی یا عبارت آلمانی…" autocomplete="off"></label><select class="select" id="typeFilter" aria-label="نوع واژه"><option value="all">همه‌ی انواع</option><option value="Nomen">اسم‌ها</option><option value="Verb">فعل‌ها</option><option value="Adjektiv">صفت‌ها</option><option value="Adverb">قیدها</option><option value="Präposition">حروف اضافه</option><option value="Konjunktion">حروف ربط</option><option value="Pronomen">ضمیرها</option><option value="Determinativ">تعیین‌گرها</option><option value="Partikel">ذره‌های دستوری</option><option value="Interjektion">واژه‌های ندایی</option><option value="Numerale">عددواژه‌ها</option><option value="Wortgruppe">عبارت‌ها و گروه‌های واژگانی</option><option value="Wortbildungselement">اجزای واژه‌سازی</option><option value="Verbpartikel">اجزای فعلی جداشدنی</option><option value="Operator">عملگرهای ریاضی</option><option value="Abkürzung">مخفف‌ها</option></select><select class="select" id="groupFilter" aria-label="گروه موضوعی"><option value="all">همه‌ی گروه‌ها</option><option value="saved">نشان‌شده‌ها</option><option value="known">یادگرفته‌شده</option><option value="due">نیازمند مرور</option></select></div>
     <div class="table-card"><div class="table-header"><span>واژه</span><span>معنی فارسی</span><span>مثال آلمانی</span><span>کنش</span></div><div id="wordList"><div class="empty">در حال دریافت واژه‌ها از دیتابیس…</div></div><div class="list-footer"><span id="listCount">—</span><div class="pagination"><button type="button" id="prevPage" aria-label="صفحه قبل" disabled>‹</button><button type="button" id="nextPage" aria-label="صفحه بعد" disabled>›</button></div></div></div>
   </section>
 
   <section class="view" id="view-review">
-    <div class="page-heading"><div><div class="eyebrow">YOUR COLLECTION</div><h2>مرور و مجموعه‌ی من</h2><p>کلمات دشوار را نشان کن تا هیچ‌وقت از دست نروند.</p></div></div>
+    <div class="page-heading"><div><div class="eyebrow">YOUR COLLECTION</div><h2>واژه‌های نشان‌شده</h2><p>کلمات دشوار را نشان کن تا هیچ‌وقت از دست نروند.</p></div></div>
     <div class="stats-grid"><article class="stat-card"><div class="stat-head"><span>نشان‌شده‌ها</span><span class="stat-icon"><svg><use href="#i-bookmark"/></svg></span></div><div class="stat-value" id="savedTotal">0</div><div class="stat-foot">مجموعه‌ی شخصی تو</div></article><article class="stat-card"><div class="stat-head"><span>در انتظار مرور</span><span class="stat-icon"><svg><use href="#i-clock"/></svg></span></div><div class="stat-value" id="reviewTotal">0</div><div class="stat-foot">برای تمرین بعدی</div></article><article class="stat-card"><div class="stat-head"><span>یادگرفته‌شده</span><span class="stat-icon"><svg><use href="#i-check"/></svg></span></div><div class="stat-value" id="reviewKnown">0</div><div class="stat-foot">کلمات تثبیت‌شده</div></article><article class="stat-card"><div class="stat-head"><span>جلسات کامل</span><span class="stat-icon"><svg><use href="#i-target"/></svg></span></div><div class="stat-value" id="reviewSessions">0</div><div class="stat-foot">تا این لحظه</div></article></div>
     <div class="section-head"><div><h3>واژه‌های نشان‌شده</h3><p>فهرست شخصی برای مرور هدفمند.</p></div><button type="button" class="btn-primary" id="reviewSavedBtn"><svg><use href="#i-bolt"/></svg>تمرین این کلمات</button></div>
     <div class="table-card"><div class="table-header"><span>واژه</span><span>معنی فارسی</span><span>مثال آلمانی</span><span>کنش</span></div><div id="savedList"><div class="empty">هنوز واژه‌ای نشان نکرده‌ای.</div></div></div>
@@ -255,7 +255,7 @@
 </main>
 <footer class="site-footer" role="contentinfo"><p>Wortin · یادگیری واژگان آلمانی تا سطح B1</p><a href="https://github.com/ArtinBamooei/Wortin" rel="noopener noreferrer">منبع پروژه</a></footer>
 <nav class="mobile-nav" aria-label="پیمایش موبایل">
-<button class="active" type="button" data-view="home"><svg aria-hidden="true"><use href="#i-home"/></svg><span>خانه</span></button>
+<button class="active" type="button" data-view="home"><svg aria-hidden="true"><use href="#i-home"/></svg><span>داشبورد</span></button>
 <button type="button" data-view="learn"><svg aria-hidden="true"><use href="#i-layers"/></svg><span>فلش‌کارت</span></button>
 <button type="button" data-view="daily"><svg aria-hidden="true"><use href="#i-spark"/></svg><span>روزانه</span></button>
 <button type="button" data-view="listening"><svg aria-hidden="true"><use href="#i-volume"/></svg><span>شنیداری</span></button>
@@ -267,7 +267,7 @@
     <button type="button" data-view="dictionary"><svg aria-hidden="true"><use href="#i-book"/></svg><span>همه‌ی کلمات</span></button>
     <button type="button" data-view="reading" title="بخش در حال آماده‌سازی"><svg aria-hidden="true"><use href="#i-book"/></svg><span>خواندن</span><small class="nav-status">به‌زودی</small></button>
     <button type="button" data-view="quiz"><svg aria-hidden="true"><use href="#i-target"/></svg><span>آزمون چهارگزینه‌ای</span></button>
-    <button type="button" data-view="review"><svg aria-hidden="true"><use href="#i-bookmark"/></svg><span>مرور نشان‌شده‌ها</span></button>
+    <button type="button" data-view="review"><svg aria-hidden="true"><use href="#i-bookmark"/></svg><span>واژه‌های نشان‌شده</span></button>
     <button type="button" data-view="stats"><svg aria-hidden="true"><use href="#i-chart"/></svg><span>پیشرفت من</span></button>
     <button type="button" data-view="official-exams" title="بخش در حال آماده‌سازی"><svg aria-hidden="true"><use href="#i-target"/></svg><span>نمونه آزمون‌های رسمی</span><small class="nav-status">به‌زودی</small></button>
   </div>
