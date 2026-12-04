@@ -2860,16 +2860,16 @@ html,body{width:100%;min-height:100%;overflow-x:hidden;overflow-y:auto}
   stroke-width:1.65;
   stroke-linecap:round;
   stroke-linejoin:round;
-  stroke-dasharray:8 34;
+  stroke-dasharray:52 7;
   stroke-dashoffset:0;
-  animation:dbStatusEcgTravel 1.8s linear infinite;
+  animation:dbStatusEcgTravel 3.2s linear infinite;
 }
-#dbStatus.connection.ok b path{stroke:#269b68;animation-duration:2.4s}
-#dbStatus.connection.loading b path{stroke:#d6a12b;animation-duration:1.5s}
+#dbStatus.connection.ok b path{stroke:#269b68;animation-duration:3.6s}
+#dbStatus.connection.loading b path{stroke:#d6a12b;animation-duration:2.4s}
 #dbStatus.connection.offline b path,
-#dbStatus.connection.error b path{stroke:#d75a56;animation-duration:2.8s}
+#dbStatus.connection.error b path{stroke:#d75a56;animation-duration:4s}
 @keyframes dbStatusEcgTravel{
-  to{stroke-dashoffset:-42}
+  to{stroke-dashoffset:-59}
 }
 @media(max-width:620px){
   #dbStatus.connection b{width:19px;height:19px}
