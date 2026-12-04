@@ -112,6 +112,9 @@ async function run() {
     await desktop.goto(BASE_URL, { waitUntil: "domcontentloaded" });
     await waitForVocabulary(desktop);
 
+    assert.equal(await desktop.locator("#view-home").evaluate(el => el.classList.contains("active")), true,
+      "The home view should be active on first load.");
+
     // Regression: the quiz must render into its own view, not the hidden flashcard view.
     await desktop.locator('.sidebar [data-view="quiz"]').click();
     await desktop.locator("#view-quiz.active").waitFor();
@@ -120,9 +123,6 @@ async function run() {
       "The multiple-choice quiz must render its question inside the quiz view.");
     assert.equal(await desktop.locator("#studyContent .quiz-prompt-card").count(), 0,
       "The quiz prompt must not be rendered into the flashcard view.");
-
-    assert.equal(await desktop.locator("#view-home").evaluate(el => el.classList.contains("active")), true,
-      "The home view should be active on first load.");
 
     await desktop.locator('.sidebar [data-view="dictionary"]').click();
     await desktop.locator("#view-dictionary.active").waitFor();
