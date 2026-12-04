@@ -2907,3 +2907,10 @@ button:active{transform:translateY(1px)}
 .home-empty-state .btn-primary{flex:0 0 auto;white-space:nowrap}
 @media(max-width:620px){.home-empty-state{align-items:stretch;flex-direction:column;gap:14px;padding:18px}.home-empty-state .btn-primary{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.home-empty-state *{transition:none!important}}
+
+
+/* Clear availability labels for unfinished sections */
+.nav button .nav-status{flex:0 0 auto;margin-inline-start:auto;padding:2px 6px;border:1px solid var(--line);border-radius:999px;color:var(--muted2);font-size:10px;font-weight:700;line-height:1.5;white-space:nowrap}
+.mobile-more-panel .nav-status{margin-inline-start:auto}
+@media(max-width:900px){.sidebar .nav button .nav-status{display:none!important}}
+@media(max-width:620px){.mobile-more-panel .nav-status{display:inline-flex!important}}
