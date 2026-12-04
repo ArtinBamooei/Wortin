@@ -10,7 +10,8 @@ const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
 test("HTML has one primary heading, explicit button types and labeled search inputs", () => {
   const html = read("index.html");
-  assert.equal((html.match(/<h1\b/gi) || []).length, 1);
+  const interactiveHtml = html.replace(/<noscript>[\s\S]*?<\/noscript>/gi, "");
+  assert.equal((interactiveHtml.match(/<h1\b/gi) || []).length, 1);
   assert.equal((html.match(/<button\b(?![^>]*\btype=)[^>]*>/gi) || []).length, 0);
   assert.match(html, /id="dictSearch" type="search" aria-label=/);
   assert.match(html, /id="commandSearch" type="search" aria-label=/);
@@ -66,7 +67,8 @@ test("vocabulary snapshot freshness uses a five-minute manifest TTL and a compac
   assert.ok(html.includes('id="dbStatus"'));
   assert.ok(html.includes('id="vocabularyLoader"'));
   assert.ok(html.includes('id="vocabularyLoaderProgress"'));
-  assert.ok(html.includes('id="vocabularyLoaderStage"'));\n  assert.ok(!html.includes('id="vocabularyLoaderPercent"'), "The loader must not expose a fabricated percentage label.");
+  assert.ok(html.includes('id="vocabularyLoaderStage"'));
+  assert.ok(!html.includes('id="vocabularyLoaderPercent"'), "The loader must not expose a fabricated percentage label.");
   assert.ok(!html.includes("loader-orbit"), "The first-install loader must not include the animated 3D orbit scene.");
   assert.match(css, /#dbStatus\.connection\.ok b/);
   assert.match(css, /#dbStatus\.connection\.loading b/);
