@@ -484,6 +484,7 @@ function renderStudy(){
 function buildQuizOptions(w){const targetMeaning=String(w.meaning_fa||"").trim(),pool=shuffleItems(words.filter(x=>String(x.id)!==String(w.id)&&String(x.meaning_fa||"").trim()&&String(x.meaning_fa).trim()!==targetMeaning)),sameType=pool.filter(x=>x.word_type===w.word_type),others=[],usedIds=new Set([String(w.id)]),usedMeanings=new Set(targetMeaning?[targetMeaning]:[]);for(const candidate of [...sameType,...pool]){if(others.length>=3)break;const id=String(candidate.id),meaning=String(candidate.meaning_fa||"").trim();if(usedIds.has(id)||!meaning||usedMeanings.has(meaning))continue;usedIds.add(id);usedMeanings.add(meaning);others.push(candidate)}return shuffleItems([w,...others])}
 function renderQuiz(w){
   const options=buildQuizOptions(w);
+  const isLast=study.index>=study.cards.length-1;
   studyNode("studyContent").innerHTML=
     '<div class="quiz-stage">'+
       '<section class="quiz-prompt-card">'+
@@ -493,26 +494,31 @@ function renderQuiz(w){
         '<div class="quiz-answer-grid">'+
           options.map((o,i)=>'<button class="quiz-option" data-quiz-id="'+safe(o.id)+'" type="button"><span class="quiz-option-index">'+faNum(i+1)+'</span><span>'+safe(o.meaning_fa||"—")+'</span></button>').join("")+
         '</div>'+
-        '<p class="quiz-instruction">یکی از گزینه‌ها را انتخاب کن.</p>'+
+        '<p class="quiz-instruction" id="quizFeedback" role="status" aria-live="polite">یکی از گزینه‌ها را انتخاب کن.</p>'+
+        '<div class="quiz-next-wrap"><button class="btn-primary quiz-next-button" id="quizNext" type="button" disabled>'+ (isLast?"پایان آزمون":"سؤال بعدی") +'<span aria-hidden="true">←</span></button></div>'+
       '</section>'+
     '</div>';
   $("studyAudio").onclick=()=>speak(w);
+  $("quizNext").onclick=()=>{if(!study.locked)return;nextCard()};
   document.querySelectorAll("[data-quiz-id]").forEach(btn=>btn.onclick=()=>{
     if(study.locked)return;
     study.locked=true;study.answered++;progress.quizTotal++;
     const correct=String(w.id)===btn.dataset.quizId;
     if(correct){
-      study.correct++;progress.quizCorrect++;btn.classList.add("correct");
+      study.correct++;progress.quizCorrect++;btn.classList.add("correct","quiz-correct-pop");
+      $("quizFeedback").textContent="درست است. معنی را به‌خوبی به خاطر سپردی.";
+      $("quizFeedback").classList.add("quiz-feedback-correct");
       saveWordState(w,scheduleReview(pFor(w),true));
     }else{
       btn.classList.add("wrong");
       const answer=[...document.querySelectorAll("[data-quiz-id]")].find(x=>x.dataset.quizId===String(w.id));
       if(answer)answer.classList.add("correct");
+      $("quizFeedback").textContent="این گزینه درست نیست؛ پاسخ درست مشخص شده است.";
       saveWordState(w,scheduleReview(pFor(w),false));
     }
     document.querySelectorAll("[data-quiz-id]").forEach(x=>x.disabled=true);
+    $("quizNext").disabled=false;
     persistProgress();
-    setTimeout(nextCard,950);
   });
 }
 function addLocalDays(timestamp,days){const date=new Date(timestamp);date.setDate(date.getDate()+days);return date.getTime()}
