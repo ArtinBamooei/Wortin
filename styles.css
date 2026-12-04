@@ -2895,3 +2895,15 @@ button:active{transform:translateY(1px)}
 
 /* Keep the database status out of the way unless it needs attention. */
 #dbStatus[hidden]{display:none!important}
+
+
+/* Dashboard first-session empty state */
+.home-empty-state[hidden]{display:none!important}
+.home-empty-state{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:0 0 24px;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.home-empty-copy{min-width:0}
+.home-empty-kicker{display:block;margin-bottom:6px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.04em}
+.home-empty-state h2{margin:0 0 6px;font-size:18px;font-weight:800}
+.home-empty-state p{margin:0;color:var(--muted);font-size:13px;line-height:1.9}
+.home-empty-state .btn-primary{flex:0 0 auto;white-space:nowrap}
+@media(max-width:620px){.home-empty-state{align-items:stretch;flex-direction:column;gap:14px;padding:18px}.home-empty-state .btn-primary{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.home-empty-state *{transition:none!important}}
