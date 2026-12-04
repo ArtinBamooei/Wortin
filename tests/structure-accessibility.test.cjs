@@ -195,9 +195,9 @@ test("theme tokens stay consolidated into one base, light and dark block", () =>
   assert.equal((css.match(/:root\s*\{/g) || []).length, 1);
   assert.equal((css.match(/:root\[data-theme=["']?light["']?\]\s*\{/g) || []).length, 1);
   assert.equal((css.match(/:root\[data-theme=["']?dark["']?\]\s*\{/g) || []).length, 1);
-  assert.match(css, /--bg:\s*#111d2b/);
-  assert.match(css, /:root\[data-theme="light"\][\s\S]*?--bg:\s*#f0f3f1/);
-  assert.match(css, /:root\[data-theme="dark"\][\s\S]*?--bg:\s*#171a16/);
+  assert.match(css, /--bg:\s*#0d1424/);
+  assert.match(css, /:root\[data-theme="light"\][\s\S]*?--bg:\s*#f4f6fc/);
+  assert.match(css, /:root\[data-theme="dark"\][\s\S]*?--bg:\s*#0d1424/);
 });
 
 test("text and muted tokens meet WCAG AA contrast on all theme surfaces", () => {
