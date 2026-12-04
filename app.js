@@ -79,8 +79,13 @@ async function fetchVocabularyManifest(){
   finally{clearTimeout(timeout)}
 }
 function showVocabularyLoader(stage,message,percent){
-  const overlay=$("vocabularyLoader");if(!overlay)return;const labels={checking:"بررسی نسخهٔ واژگان",downloading:"دریافت نسخهٔ جدید",verifying:"اعتبارسنجی و آماده‌سازی"};
-  overlay.hidden=false;overlay.setAttribute("aria-hidden","false");$("vocabularyLoaderStage").textContent=labels[stage]||"آماده‌سازی محیط یادگیری";$("vocabularyLoaderMessage").textContent=message||"واژگان در حال آماده‌سازی هستند";const value=Math.max(0,Math.min(100,Number(percent)||0));$("vocabularyLoaderProgress").style.width=value+"%";$("vocabularyLoaderPercent").textContent=faNum(value)+"٪";overlay.dataset.stage=stage
+  const overlay=$("vocabularyLoader");if(!overlay)return;
+  const labels={checking:"در حال آماده‌سازی",downloading:"در حال بارگذاری واژه‌ها",verifying:"در حال نهایی‌سازی"};
+  overlay.hidden=false;overlay.setAttribute("aria-hidden","false");
+  $("vocabularyLoaderStage").textContent=labels[stage]||"چند لحظه صبر کنید";
+  const value=Math.max(0,Math.min(100,Number(percent)||0));
+  $("vocabularyLoaderProgress").style.width=value+"%";
+  overlay.dataset.stage=stage;
 }
 function hideVocabularyLoader(){const overlay=$("vocabularyLoader");if(overlay){overlay.setAttribute("aria-hidden","true");overlay.hidden=true}}
 async function fetchWordPage(afterId=0){const params=new URLSearchParams({select:"id,source_number,record_code,progress_key,record_section,word,word_type,meaning_fa,example_de,examples_de,extra_examples_de,case_info,preposition,pdf_page,thematic_group,equivalent",order:"id.asc",limit:"1000",id:"gt."+String(afterId)});let lastError;for(let attempt=0;attempt<3;attempt++){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);try{const res=await fetch(SUPABASE_URL+"/rest/v1/vocabulary?"+params.toString(),{headers:{apikey:SUPABASE_KEY},signal:controller.signal});if(!res.ok){const error=new Error("Supabase returned "+res.status);error.status=res.status;throw error}const data=await res.json();if(!Array.isArray(data))throw new Error("Supabase returned an invalid vocabulary page");return data}catch(err){lastError=err;const retryable=!Number.isFinite(err.status)||err.status===429||err.status>=500;if(!retryable||attempt===2)break;await new Promise(resolve=>setTimeout(resolve,300*Math.pow(2,attempt)))}finally{clearTimeout(timeout)}}throw lastError||new Error("Vocabulary page request failed")}
