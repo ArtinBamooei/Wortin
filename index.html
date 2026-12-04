@@ -236,8 +236,22 @@
 
   <section class="view stats-view" id="view-stats">
     <div class="stats-page-head"><div><div class="eyebrow">مسیر یادگیری تو</div><h2>آمار و مسیر پیشرفت</h2><p>پیشرفتت را ببین؛ قدم‌های کوچک، نتیجه‌های ماندگار می‌سازند.</p></div><div class="stats-live-chip"><i></i> نمای زنده‌ی یادگیری</div></div>
-    <section class="stats-hero-3d"><div class="stats-hero-noise"></div><div class="stats-hero-copy"><span class="stats-kicker"><svg><use href="#i-spark"/></svg> نمای کلی عملکرد</span><h2>هر واژه، یک قدم<br><em>به تسلط نزدیک‌تر.</em></h2><p>پیشرفتت از روی واژه‌هایی محاسبه می‌شود که واقعاً یاد گرفته‌ای؛ نه تخمین و عددهای ساختگی.</p><div class="stats-hero-facts"><div><strong id="statsHeroKnown">۰</strong><span>واژه‌ی یادگرفته‌شده</span></div><div><strong id="statsHeroSessions">۰</strong><span>جلسه تمرین</span></div></div></div>
-      <div class="stats-orb-stage" aria-label="نمایش سه‌بعدی میزان تسلط"><div class="stats-orb-halo halo-a"></div><div class="stats-orb-halo halo-b"></div><div class="stats-orb-ring ring-a"></div><div class="stats-orb-ring ring-b"></div><div class="stats-orb"><div class="stats-orb-shine"></div><div class="stats-orb-core"><span id="statsOrbPercent">۰٪</span><small>تسلط کلی</small></div></div><div class="stats-orb-chip orb-chip-a"><span></span><b id="statsOrbKnown">۰</b><small>یادگرفته‌شده</small></div><div class="stats-orb-chip orb-chip-b"><svg><use href="#i-bolt"/></svg><b id="statsOrbStreak">۰</b><small>روز پیاپی</small></div><div class="stats-orb-particle particle-a"></div><div class="stats-orb-particle particle-b"></div><div class="stats-orb-particle particle-c"></div></div>
+    <section class="stats-hero-simple" aria-label="خلاصه مسیر پیشرفت">
+      <div class="stats-simple-copy">
+        <span class="stats-kicker"><svg><use href="#i-spark"/></svg> نمای کلی عملکرد</span>
+        <h2>هر واژه، یک قدم<br><em>به تسلط نزدیک‌تر.</em></h2>
+        <p>پیشرفتت از روی واژه‌هایی محاسبه می‌شود که واقعاً یاد گرفته‌ای؛ نه تخمین و عددهای ساختگی.</p>
+        <div class="stats-hero-facts">
+          <div><strong id="statsHeroKnown">۰</strong><span>واژه‌ی یادگرفته‌شده</span></div>
+          <div><strong id="statsHeroSessions">۰</strong><span>جلسه تمرین</span></div>
+        </div>
+      </div>
+      <div class="stats-simple-progress">
+        <div class="stats-simple-progress-head"><span>تسلط کلی</span><strong id="statsOrbPercent">۰٪</strong></div>
+        <div class="stats-simple-track" role="progressbar" aria-label="درصد تسلط" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="statsHeroProgressFill"></span></div>
+        <div class="stats-simple-progress-foot"><span>واژه‌های یادگرفته‌شده</span><strong id="statsOrbKnown">۰</strong></div>
+        <div class="stats-simple-progress-foot"><span>روزهای پیوسته</span><strong id="statsOrbStreak">۰</strong></div>
+      </div>
       <div class="stats-hero-bottom"><span>سیستم پیشرفت ورتین</span><span><i></i> آمار بر اساس فعالیت ثبت‌شده</span></div>
     </section>
     <div class="stats-metric-grid">
