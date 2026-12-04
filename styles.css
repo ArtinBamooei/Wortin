@@ -3167,3 +3167,53 @@ button:active{transform:translateY(1px)}
 @media(prefers-reduced-motion:reduce){
   #view-learn .flashcard{transition:none!important}
 }
+
+
+/* Center and align both flashcard control rows as one compact control group */
+#view-learn .flash-rating-inline,
+#view-learn .study-card-actions{
+  width:min(100%,900px)!important;
+  max-width:900px!important;
+  margin-inline:auto!important;
+  box-sizing:border-box;
+  justify-content:center;
+}
+#view-learn .flash-rating-inline{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px!important;
+}
+#view-learn .flash-rating-inline>button{
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  justify-content:center!important;
+  text-align:center;
+}
+#view-learn .study-card-actions{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:10px!important;
+}
+#view-learn .study-card-actions>button{
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  justify-content:center!important;
+  text-align:center;
+}
+@media(max-width:620px){
+  #view-learn .flash-rating-inline,
+  #view-learn .study-card-actions{gap:7px!important}
+  #view-learn .study-card-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  #view-learn .study-card-actions .study-utility-button{width:100%!important;min-width:0!important}
+  #view-learn .study-card-actions .study-utility-button span{display:none}
+  #view-learn .study-card-actions .study-reveal-button span{display:inline}
+}
+@media(max-width:380px){
+  #view-learn .flash-rating-inline,
+  #view-learn .study-card-actions{gap:5px!important}
+  #view-learn .flash-rating-inline>button{font-size:11px!important;padding-inline:3px!important}
+  #view-learn .study-card-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  #view-learn .study-card-actions>button{padding-inline:3px!important}
+}
