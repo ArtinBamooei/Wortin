@@ -24,6 +24,15 @@ test("no-JavaScript fallback is visible when scripts are unavailable", () => {
   assert.ok(css.includes(".nojs-fallback{display:block;"));
 });
 
+test("dashboard first-session guidance appears only before progress", () => {
+  const html = read("index.html"), app = read("app.js");
+  assert.ok(html.includes('id="homeEmptyState" hidden'));
+  assert.ok(html.includes('id="homeEmptyStart"'));
+  assert.ok(app.includes("function renderHomeEmptyState()"));
+  assert.ok(app.includes('$("homeEmptyStart").onclick=()=>startSession("flash")'));
+  assert.ok(app.includes("renderHomeEmptyState();renderStats()"));
+});
+
 test("home page heading levels follow a valid accessible hierarchy", () => {
   const html = read("index.html");
   const start = html.indexOf('id="view-home"');
