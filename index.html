@@ -37,17 +37,15 @@
 <link rel="icon" type="image/webp" href="./assets/wortin-logo.webp">
 </head>
 <body>
-<div class="vocabulary-loader" id="vocabularyLoader" hidden aria-hidden="true" role="status" aria-live="polite" aria-label="آماده‌سازی واژگان Wortin">
+<div class="vocabulary-loader" id="vocabularyLoader" hidden aria-hidden="true" role="status" aria-live="polite" aria-label="در حال آماده‌سازی واژه‌ها">
   <div class="loader-content">
-    <div class="loader-brand"><span class="loader-brand-mark">W</span><span>WORTIN</span></div>
-    <div class="loader-copy">
-      <p class="loader-title">فضای یادگیری در حال آماده‌سازی است</p>
-      <p id="vocabularyLoaderStage" class="loader-stage">بررسی نسخهٔ واژگان</p>
-      <p id="vocabularyLoaderMessage" class="loader-message">در حال آماده‌سازی واژه‌ها</p>
+    <p class="loader-title">در حال آماده‌سازی واژه‌ها</p>
+    <p id="vocabularyLoaderStage" class="loader-stage">چند لحظه صبر کنید</p>
+    <div class="loader-skeleton" aria-hidden="true">
+      <span></span><span></span><span></span>
     </div>
-    <div class="loader-progress">
+    <div class="loader-progress" aria-hidden="true">
       <div class="loader-progress-track"><span id="vocabularyLoaderProgress"></span></div>
-      <div class="loader-progress-meta"><span>آماده‌سازی واژه‌ها</span><strong id="vocabularyLoaderPercent">۰٪</strong></div>
     </div>
   </div>
 </div>
