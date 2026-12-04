@@ -3280,3 +3280,12 @@ button:active{transform:translateY(1px)}
   #view-learn #studyContent .study-card-actions{gap:5px!important}
   #view-learn #studyContent .flash-rating-inline>button{font-size:12px!important;padding-inline:2px!important}
 }
+
+
+/* Sidebar close control and active icon rendering */
+.sidebar-close{display:none;align-items:center;justify-content:center;position:absolute;top:14px;left:14px;width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);z-index:2;cursor:pointer}
+.sidebar-close svg{width:20px;height:20px;fill:none;background:transparent!important}
+.nav button.active:before{color:var(--lime);background:var(--lime)}
+.nav button.active svg{color:var(--lime);background:transparent!important;fill:none!important}
+@media(max-width:900px){.sidebar-close{display:inline-flex}}
+@media(max-width:620px){.sidebar-close{display:inline-flex}}
