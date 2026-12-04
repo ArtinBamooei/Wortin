@@ -3213,7 +3213,7 @@ button:active{transform:translateY(1px)}
 @media(max-width:380px){
   #view-learn .flash-rating-inline,
   #view-learn .study-card-actions{gap:5px!important}
-  #view-learn .flash-rating-inline>button{font-size:11px!important;padding-inline:3px!important}
+  #view-learn .flash-rating-inline>button{font-size:12px!important;padding-inline:3px!important}
   #view-learn .study-card-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   #view-learn .study-card-actions>button{padding-inline:3px!important}
 }
