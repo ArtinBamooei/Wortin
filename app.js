@@ -553,8 +553,9 @@ window.addEventListener("hashchange",syncViewFromLocation);
 document.querySelectorAll(".view").forEach(el=>{const active=el.id==="view-"+activeView;el.inert=!active;el.setAttribute("aria-hidden",String(!active))});
 if(location.hash)syncViewFromLocation();
 const mobileMoreToggle=$("mobileMoreToggle"),mobileMorePanel=$("mobileMorePanel");
-const sidebarClose=$("sidebarClose");
-if(sidebarClose){sidebarClose.addEventListener("click",()=>document.body.classList.remove("sidebar-open"));}
+const sidebarClose=$("sidebarClose"),sidebarOpen=$("sidebarOpen");
+if(sidebarOpen)sidebarOpen.addEventListener("click",()=>{document.body.classList.add("sidebar-open");sidebarOpen.setAttribute("aria-expanded","true")});
+if(sidebarClose){sidebarClose.addEventListener("click",()=>{document.body.classList.remove("sidebar-open");if(sidebarOpen)sidebarOpen.setAttribute("aria-expanded","false")})}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("sidebar-open")});
 document.querySelectorAll(".sidebar [data-view]").forEach(el=>el.addEventListener("click",()=>document.body.classList.remove("sidebar-open")));
 if(mobileMoreToggle&&mobileMorePanel){mobileMoreToggle.addEventListener("click",()=>{const opening=mobileMorePanel.hidden;mobileMorePanel.hidden=!opening;mobileMoreToggle.setAttribute("aria-expanded",String(opening))});mobileMorePanel.addEventListener("click",e=>{if(e.target.closest("[data-view]"))closeMobileMore(false)});document.addEventListener("click",e=>{if(!mobileMorePanel.hidden&&!mobileMorePanel.contains(e.target)&&e.target!==mobileMoreToggle&&!mobileMoreToggle.contains(e.target))closeMobileMore(false)})}
