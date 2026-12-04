@@ -2998,3 +2998,28 @@ button:active{transform:translateY(1px)}
  #view-quiz .quiz-next-button{min-width:0;width:100%}
 }
 @media(prefers-reduced-motion:reduce){#view-quiz .quiz-audio-button.is-speaking .quiz-wave i{animation:none;transform:scaleY(.8)}}
+
+/* Replace the 3D statistics artwork with a quiet, theme-aware progress summary */
+.stats-hero-simple{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);align-items:center;gap:clamp(24px,5vw,72px);min-height:270px;padding:34px clamp(24px,4vw,48px) 68px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--text);box-shadow:var(--shadow);overflow:hidden}
+.stats-hero-simple .stats-kicker{color:var(--muted);background:var(--panel2);border-color:var(--line)}
+.stats-hero-simple .stats-kicker svg{color:var(--orange)}
+.stats-simple-copy{min-width:0}
+.stats-simple-copy h2{margin:16px 0 8px;font-size:clamp(25px,2.7vw,36px);line-height:1.55;letter-spacing:-.5px}
+.stats-simple-copy h2 em{font-style:normal;color:var(--orange)}
+.stats-simple-copy p{max-width:480px;margin:0;color:var(--muted);font-size:13px;line-height:2}
+.stats-hero-simple .stats-hero-facts{margin-top:22px;gap:30px}
+.stats-hero-simple .stats-hero-facts strong{color:var(--text)}
+.stats-hero-simple .stats-hero-facts span{color:var(--muted)}
+.stats-simple-progress{padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.stats-simple-progress-head,.stats-simple-progress-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stats-simple-progress-head{font-size:14px;color:var(--muted)}
+.stats-simple-progress-head strong{font:800 30px "DM Sans","Vazirmatn",sans-serif;color:var(--text);direction:ltr}
+.stats-simple-track{height:9px;margin:18px 0 22px;overflow:hidden;border-radius:99px;background:var(--line)}
+.stats-simple-track span{display:block;width:0;height:100%;border-radius:inherit;background:var(--orange);transition:width .5s ease}
+.stats-simple-progress-foot{padding-top:12px;color:var(--muted);font-size:12px}
+.stats-simple-progress-foot+ .stats-simple-progress-foot{margin-top:10px;border-top:1px solid var(--line)}
+.stats-simple-progress-foot strong{color:var(--text);font:700 15px "DM Sans","Vazirmatn",sans-serif}
+.stats-hero-simple .stats-hero-bottom{color:var(--muted);border-top-color:var(--line)}
+.stats-hero-simple .stats-hero-bottom i{background:var(--success)}
+@media(max-width:760px){.stats-hero-simple{grid-template-columns:1fr;gap:24px;padding:24px 20px 68px}.stats-simple-progress{padding:19px}.stats-hero-simple .stats-hero-facts{margin-top:18px}}
+@media(prefers-reduced-motion:reduce){.stats-simple-track span{transition:none}}
