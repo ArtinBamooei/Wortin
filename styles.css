@@ -2793,19 +2793,20 @@ html,body{width:100%;min-height:100%;overflow-x:hidden;overflow-y:auto}
 /* Lightweight first-install loader. Cached visits never display this overlay. */
 .vocabulary-loader[hidden]{display:none!important}
 .vocabulary-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--text)}
-.loader-content{width:min(100%,390px);padding:24px 22px 21px;display:flex;flex-direction:column;align-items:stretch;gap:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel);text-align:center;box-shadow:0 12px 38px #0000000c}
-.loader-brand{display:flex;align-items:center;justify-content:center;gap:10px;font:800 13px "DM Sans",sans-serif;letter-spacing:2px;direction:ltr}
-.loader-brand-mark{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:var(--lime);color:#182018;font:900 17px "DM Sans",sans-serif}
+.loader-content{width:min(100%,390px);padding:28px 24px;display:flex;flex-direction:column;align-items:stretch;gap:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel);text-align:center;box-shadow:0 12px 38px #0000000c}
 .loader-copy{margin:0}
-.loader-copy .loader-title{font-size:17px;font-weight:800;margin:0 0 9px}
-.loader-stage{font-size:13px;font-weight:700;color:var(--text);margin:0 0 4px}
-.loader-message{font-size:12px;color:var(--muted);margin:0;min-height:21px}
+.loader-title{font-size:17px;font-weight:800;margin:0}
+.loader-stage{font-size:13px;font-weight:600;color:var(--muted);margin:0}
+.loader-skeleton{display:grid;gap:10px;padding:8px 0}
+.loader-skeleton span{display:block;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--panel3) 25%,var(--line) 50%,var(--panel3) 75%);background-size:200% 100%;animation:loader-shimmer 1.4s ease-in-out infinite}
+.loader-skeleton span:nth-child(1){width:100%}
+.loader-skeleton span:nth-child(2){width:76%}
+.loader-skeleton span:nth-child(3){width:88%}
+@keyframes loader-shimmer{to{background-position:-200% 0}}
 .loader-progress{width:100%;margin:0}
 .loader-progress-track{height:4px;border-radius:99px;overflow:hidden;background:var(--panel3)}
 .loader-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:var(--lime2);transition:width .2s linear}
-.loader-progress-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--muted);font:600 12px "DM Sans",sans-serif;letter-spacing:1px;direction:ltr}
-.loader-progress-meta strong{font:700 12px "Vazirmatn",sans-serif;color:var(--text);letter-spacing:0;direction:rtl}
-@media(prefers-reduced-motion:reduce){.loader-progress-track span{transition:none}}
+@media(prefers-reduced-motion:reduce){.loader-progress-track span{transition:none}.loader-skeleton span{animation:none}}
 
 /* Minimal database-version lamp: no loader animation during cached startup. */
 #dbStatus.connection{
