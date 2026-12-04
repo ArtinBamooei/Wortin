@@ -3289,3 +3289,7 @@ button:active{transform:translateY(1px)}
 .nav button.active svg{color:var(--lime);background:transparent!important;fill:none!important}
 @media(max-width:900px){.sidebar-close{display:inline-flex}}
 @media(max-width:620px){.sidebar-close{display:inline-flex}}
+
+.sidebar-open{display:none;align-items:center;justify-content:center;width:42px;height:42px;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}.sidebar-open svg{width:20px;height:20px;fill:none;background:transparent!important}
+@media(max-width:900px){.sidebar-open{display:inline-flex}.sidebar{transform:translateX(110%);transition:transform .22s ease;box-shadow:-12px 0 36px rgba(0,0,0,.18)}body.sidebar-open .sidebar{display:flex!important;transform:translateX(0)}body.sidebar-open:after{content:"";position:fixed;inset:0;background:rgba(8,14,28,.42);z-index:19}body.sidebar-open{overflow:hidden}}
+@media(prefers-reduced-motion:reduce){.sidebar{transition:none!important}}
