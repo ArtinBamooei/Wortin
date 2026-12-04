@@ -380,15 +380,15 @@ function renderStudy(){
     $("goDict").onclick=()=>changeView("dictionary");
     studyNode("studyCounter").textContent="کارت ۰ از ۰";
     studyNode("studyProgress").style.width="100%";
-    $("studyProgress").parentElement?.setAttribute("aria-valuenow","100");
+    studyNode("studyProgress").parentElement?.setAttribute("aria-valuenow","100");
     return;
   }
   const w=study.cards[study.index];
   const current=study.index+1,total=study.cards.length;
-  $("studyCounter").textContent="کارت "+faNum(current)+" از "+faNum(total);
+  studyNode("studyCounter").textContent="کارت "+faNum(current)+" از "+faNum(total);
   const pct=Math.round(current/total*100);
-  $("studyProgress").style.width=pct+"%";
-  $("studyProgress").parentElement?.setAttribute("aria-valuenow",String(pct));
+  studyNode("studyProgress").style.width=pct+"%";
+  studyNode("studyProgress").parentElement?.setAttribute("aria-valuenow",String(pct));
   if(study.mode==="quiz"){shell?.classList.remove("is-revealed");renderQuiz(w);return}
   shell?.classList.toggle("is-revealed",study.revealed);
   const ex=firstExample(w);
@@ -484,7 +484,7 @@ function renderStudy(){
 function buildQuizOptions(w){const targetMeaning=String(w.meaning_fa||"").trim(),pool=shuffleItems(words.filter(x=>String(x.id)!==String(w.id)&&String(x.meaning_fa||"").trim()&&String(x.meaning_fa).trim()!==targetMeaning)),sameType=pool.filter(x=>x.word_type===w.word_type),others=[],usedIds=new Set([String(w.id)]),usedMeanings=new Set(targetMeaning?[targetMeaning]:[]);for(const candidate of [...sameType,...pool]){if(others.length>=3)break;const id=String(candidate.id),meaning=String(candidate.meaning_fa||"").trim();if(usedIds.has(id)||!meaning||usedMeanings.has(meaning))continue;usedIds.add(id);usedMeanings.add(meaning);others.push(candidate)}return shuffleItems([w,...others])}
 function renderQuiz(w){
   const options=buildQuizOptions(w);
-  $("studyContent").innerHTML=
+  studyNode("studyContent").innerHTML=
     '<div class="quiz-stage">'+
       '<section class="quiz-prompt-card">'+
         '<div class="quiz-prompt-header"><span class="quiz-question-kicker">MEANING CHECK</span><button class="quiz-audio-button" id="studyAudio" type="button">'+svg("volume")+' شنیدن تلفظ</button></div>'+
@@ -520,7 +520,7 @@ function scheduleReview(p,correct,now=Date.now()){const seen=Math.max(0,Number(p
 function formatReviewDate(timestamp){return new Date(timestamp).toLocaleString("fa-IR",{dateStyle:"medium",timeStyle:"short"})}
 function sessionReviewSummary(cards){const uniqueDue=new Map(cards.map(w=>[String(w.id),Number(pFor(w).due)||0]));const scheduled=[...uniqueDue.values()].filter(t=>t>Date.now()).sort((a,b)=>a-b);if(!scheduled.length)return'<div class="session-review-summary" role="status">برای واژه‌های این جلسه زمان مرور بعدی ثبت نشده است.</div>';return'<div class="session-review-summary" role="status"><span>نوبت مرور بعدی</span><strong>'+safe(formatReviewDate(scheduled[0]))+'</strong><small>'+faNum(scheduled.length)+' کارت زمان‌بندی شد؛ کارت‌های موعددار را در جلسه‌ی بعد مرور کن.</small></div>'}
 function gradeWord(w,grade){saveWordState(w,scheduleReview(pFor(w),grade!=="again"));nextCard()}
-function nextCard(){if(study.index<study.cards.length-1){study.index++;study.revealed=false;study.locked=false;renderStudy()}else{study.index=study.cards.length;$("studyContent").innerHTML='<div class="review-empty"><svg><use href="#i-spark"/></svg><h3>جلسه به پایان رسید.</h3><p>'+faNum(study.cards.length)+' کارت بررسی شد. پاسخ‌های درست این آزمون: '+(study.mode==="quiz"?faNum(study.correct)+" از "+faNum(study.cards.length):"فلش‌کارت‌ها مرور شدند")+'. استمرار، حافظه را می‌سازد.</p>'+sessionReviewSummary(study.cards)+'<button class="btn-primary" id="sessionAgain">یک جلسه‌ی دیگر</button> <button class="btn-secondary" id="sessionHome">بازگشت به خانه</button></div>';$("sessionAgain").onclick=()=>startSession(study.mode==="quiz"?"quiz":"flash");$("sessionHome").onclick=()=>changeView("home");$("studyCounter").textContent=faNum(study.cards.length)+" / "+faNum(study.cards.length);$("studyProgress").style.width="100%";progress.sessions++;recordActivity();persistProgress();renderAll()}}
+function nextCard(){if(study.index<study.cards.length-1){study.index++;study.revealed=false;study.locked=false;renderStudy()}else{study.index=study.cards.length;studyNode("studyContent").innerHTML='<div class="review-empty"><svg><use href="#i-spark"/></svg><h3>جلسه به پایان رسید.</h3><p>'+faNum(study.cards.length)+' کارت بررسی شد. پاسخ‌های درست این آزمون: '+(study.mode==="quiz"?faNum(study.correct)+" از "+faNum(study.cards.length):"فلش‌کارت‌ها مرور شدند")+'. استمرار، حافظه را می‌سازد.</p>'+sessionReviewSummary(study.cards)+'<button class="btn-primary" id="sessionAgain">یک جلسه‌ی دیگر</button> <button class="btn-secondary" id="sessionHome">بازگشت به خانه</button></div>';$("sessionAgain").onclick=()=>startSession(study.mode==="quiz"?"quiz":"flash");$("sessionHome").onclick=()=>changeView("home");studyNode("studyCounter").textContent=faNum(study.cards.length)+" / "+faNum(study.cards.length);studyNode("studyProgress").style.width="100%";progress.sessions++;recordActivity();persistProgress();renderAll()}}
 let modalReturnFocus=null;
 function setModalBackgroundInert(open){const app=document.querySelector(".app"),footer=document.querySelector(".site-footer");if(app){app.inert=open;app.setAttribute("aria-hidden",String(open))}if(footer){footer.inert=open;footer.setAttribute("aria-hidden",String(open))}document.body.classList.toggle("modal-open",open)}
 function hasOpenModal(){return!!document.querySelector(".detail-overlay.open,.command-overlay.open,.auth-overlay.open")}
