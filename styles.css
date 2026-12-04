@@ -3048,7 +3048,8 @@ button:active{transform:translateY(1px)}
 ::selection{background:var(--lime);color:#fff}
 .brand-mark{background:var(--lime)!important;color:#fff!important;box-shadow:0 8px 26px color-mix(in srgb,var(--lime) 22%,transparent)!important}
 .nav button.active{background:color-mix(in srgb,var(--lime) 10%,var(--panel2));border-color:color-mix(in srgb,var(--lime) 20%,var(--line))}
-.nav button.active:before,.nav button.active svg{color:var(--lime);background:var(--lime)}
+.nav button.active:before{color:var(--lime);background:var(--lime)}
+.nav button.active svg{color:var(--lime);background:transparent!important;fill:none!important}
 .auth-open-button,.btn-primary{background:var(--lime);border-color:var(--lime);color:#fff;box-shadow:0 6px 20px color-mix(in srgb,var(--lime) 18%,transparent)}
 :root[data-theme="dark"] .auth-open-button,:root[data-theme="dark"] .btn-primary{color:#111a31}
 .hero{background:#171f45}
