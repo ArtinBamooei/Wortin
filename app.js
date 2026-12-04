@@ -485,20 +485,33 @@ function buildQuizOptions(w){const targetMeaning=String(w.meaning_fa||"").trim()
 function renderQuiz(w){
   const options=buildQuizOptions(w);
   const isLast=study.index>=study.cards.length-1;
+  const count=study.cards.length||12;
+  const rail=Array.from({length:count},(_,i)=>'<span class="quiz-rail-step '+(i<study.index?'is-done':i===study.index?'is-current':'')+'" '+(i===study.index?'aria-current="step"':'')+'><i></i></span>').join("");
   studyNode("studyContent").innerHTML=
     '<div class="quiz-stage">'+
+      '<aside class="quiz-step-rail" aria-hidden="true">'+rail+'</aside>'+
       '<section class="quiz-prompt-card">'+
-        '<div class="quiz-prompt-header"><button class="quiz-audio-button" id="studyAudio" type="button">'+svg("volume")+' شنیدن تلفظ</button></div>'+
-        '<span class="quiz-prompt-label">معنی درست این واژه کدام است؟</span>'+
-        '<h2 class="quiz-question" lang="de" dir="auto">'+safe(w.word)+'</h2>'+
+        '<div class="quiz-prompt-header"><span class="quiz-prompt-label">معنی این واژه چیست؟</span><button class="quiz-audio-button" id="studyAudio" type="button" aria-label="پخش تلفظ آلمانی"><span class="quiz-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="quiz-audio-play" aria-hidden="true">▶</span></button></div>'+
+        '<div class="quiz-word-panel"><span class="quiz-word-accent" aria-hidden="true"></span><h2 class="quiz-question" lang="de" dir="auto">'+safe(w.word)+'</h2></div>'+
         '<div class="quiz-answer-grid">'+
-          options.map((o,i)=>'<button class="quiz-option" data-quiz-id="'+safe(o.id)+'" type="button"><span class="quiz-option-index">'+faNum(i+1)+'</span><span>'+safe(o.meaning_fa||"—")+'</span></button>').join("")+
+          options.map((o,i)=>'<button class="quiz-option" data-quiz-id="'+safe(o.id)+'" type="button"><span class="quiz-option-index">'+faNum(i+1)+'</span><span class="quiz-option-text">'+safe(o.meaning_fa||"—")+'</span><span class="quiz-option-mark" aria-hidden="true"></span></button>').join("")+
         '</div>'+
-        '<p class="quiz-instruction" id="quizFeedback" role="status" aria-live="polite">یکی از گزینه‌ها را انتخاب کن.</p>'+
-        '<div class="quiz-next-wrap"><button class="btn-primary quiz-next-button" id="quizNext" type="button" disabled>'+ (isLast?"پایان آزمون":"سؤال بعدی") +'<span aria-hidden="true">←</span></button></div>'+
+        '<p class="quiz-instruction" id="quizFeedback" role="status" aria-live="polite"></p>'+
+        '<div class="quiz-next-wrap"><button class="btn-primary quiz-next-button" id="quizNext" type="button" hidden>'+ (isLast?"پایان آزمون":"سؤال بعدی") +'<span aria-hidden="true">←</span></button></div>'+
       '</section>'+
     '</div>';
-  $("studyAudio").onclick=()=>speak(w);
+  const audioButton=$("studyAudio");
+  let activeUtterance=null;
+  audioButton.onclick=()=>{
+    if(!("speechSynthesis" in window)){toast("قابلیت تلفظ در این مرورگر پشتیبانی نمی‌شود.");return}
+    if(speechSynthesis.speaking&&activeUtterance){speechSynthesis.cancel();activeUtterance=null;audioButton.classList.remove("is-speaking");audioButton.setAttribute("aria-pressed","false");return}
+    const text=pronunciationText(w);if(!text)return;
+    speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(text);utterance.lang="de-DE";utterance.rate=.84;activeUtterance=utterance;
+    const stop=()=>{if(activeUtterance!==utterance)return;activeUtterance=null;audioButton.classList.remove("is-speaking");audioButton.setAttribute("aria-pressed","false")};
+    utterance.onstart=()=>{audioButton.classList.add("is-speaking");audioButton.setAttribute("aria-pressed","true")};
+    utterance.onend=stop;utterance.onerror=stop;speechSynthesis.speak(utterance);
+  };
   $("quizNext").onclick=()=>{if(!study.locked)return;nextCard()};
   document.querySelectorAll("[data-quiz-id]").forEach(btn=>btn.onclick=()=>{
     if(study.locked)return;
@@ -506,21 +519,18 @@ function renderQuiz(w){
     const correct=String(w.id)===btn.dataset.quizId;
     if(correct){
       study.correct++;progress.quizCorrect++;btn.classList.add("correct","quiz-correct-pop");
-      $("quizFeedback").innerHTML='<span class="quiz-result-sticker quiz-result-correct" aria-hidden="true">✓</span>';
-      $("quizFeedback").setAttribute("aria-label","پاسخ درست");
-      $("quizFeedback").classList.add("quiz-feedback-correct");
+      btn.querySelector(".quiz-option-mark").textContent="✓";
+      $("quizFeedback").textContent="پاسخ درست";$("quizFeedback").classList.add("quiz-feedback-correct");
       saveWordState(w,scheduleReview(pFor(w),true));
     }else{
-      btn.classList.add("wrong");
+      btn.classList.add("wrong");btn.querySelector(".quiz-option-mark").textContent="×";
       const answer=[...document.querySelectorAll("[data-quiz-id]")].find(x=>x.dataset.quizId===String(w.id));
-      if(answer)answer.classList.add("correct");
-      $("quizFeedback").innerHTML='<span class="quiz-result-sticker quiz-result-wrong" aria-hidden="true">×</span>';
-      $("quizFeedback").setAttribute("aria-label","پاسخ نادرست");
-      $("quizFeedback").classList.add("quiz-feedback-wrong");
+      if(answer){answer.classList.add("correct");answer.querySelector(".quiz-option-mark").textContent="✓"}
+      $("quizFeedback").textContent="پاسخ نادرست";$("quizFeedback").classList.add("quiz-feedback-wrong");
       saveWordState(w,scheduleReview(pFor(w),false));
     }
     document.querySelectorAll("[data-quiz-id]").forEach(x=>x.disabled=true);
-    $("quizNext").disabled=false;
+    $("quizNext").hidden=false;
     persistProgress();
   });
 }
