@@ -1273,6 +1273,14 @@ button:focus-visible,[role="button"]:focus-visible,a:focus-visible,input:focus-v
 #view-learn .quiz-option.wrong{border-color:var(--study-warning);background:color-mix(in srgb,var(--orange) 11%,var(--panel));color:var(--orange)}
 #view-learn .quiz-option:disabled{cursor:default;opacity:1}
 .quiz-instruction{margin:19px 0 0;color:var(--muted);font-size:12px;text-align:center}
+.quiz-next-wrap{display:flex;justify-content:center;margin-top:18px}
+.quiz-next-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:180px;min-height:48px;padding:12px 22px}
+.quiz-next-button:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.55)}
+.quiz-feedback-correct{color:var(--study-accent-strong);font-weight:650}
+.quiz-correct-pop{animation:quizCorrectPop .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes quizCorrectPop{0%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--study-accent) 0%,transparent)}45%{transform:scale(1.025);box-shadow:0 0 0 5px color-mix(in srgb,var(--study-accent) 12%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--study-accent) 0%,transparent)}}
+@media(prefers-reduced-motion:reduce){.quiz-correct-pop{animation:none}}
+
 @media(min-width:1500px){
   #view-learn .flash-word{font-size:clamp(76px,5vw,96px)}
   #view-learn .flash-meaning{font-size:34px}
