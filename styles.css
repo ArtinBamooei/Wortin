@@ -2834,18 +2834,26 @@ html,body{width:100%;min-height:100%;overflow-x:hidden;overflow-y:auto}
 }
 
 
-/* Database status lamp — subtle, low-cost breathing pulse. */
+/* Database status: fixed frame, pulsing status dot only. */
+#dbStatus.connection{
+  border-color:var(--line);
+  box-shadow:none;
+}
 #dbStatus.connection b{
   transform:scale(1);
-  animation:dbLampBreath 2.4s ease-in-out infinite!important;
+  opacity:1;
+  animation:dbStatusDotPulse 2.2s ease-in-out infinite!important;
+  transform-origin:center;
   will-change:transform,opacity;
 }
-@keyframes dbLampBreath{
+#dbStatus.connection.ok b{animation-duration:2.6s!important}
+#dbStatus.connection.loading b{animation-duration:1.7s!important}
+#dbStatus.connection.offline b,
+#dbStatus.connection.error b{animation-duration:2.8s!important}
+@keyframes dbStatusDotPulse{
   0%,100%{transform:scale(1);opacity:1}
-  50%{transform:scale(1.13);opacity:.82}
+  50%{transform:scale(1.32);opacity:.72}
 }
-#dbStatus.connection.ok b{animation:dbLampBreath 2.8s ease-in-out infinite!important}
-#dbStatus.connection.loading b{animation:dbLampBreath 1.8s ease-in-out infinite!important}
 @media(prefers-reduced-motion:reduce){
-  #dbStatus.connection b{animation:none!important;transform:none;will-change:auto}
+  #dbStatus.connection b{animation:none!important;transform:none;opacity:1;will-change:auto}
 }
