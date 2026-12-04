@@ -28,7 +28,7 @@ test("dashboard first-session guidance appears only before progress", () => {
   const html = read("index.html"), app = read("app.js");
   assert.ok(html.includes('id="homeEmptyState" hidden'));
   assert.ok(html.includes('id="homeEmptyStart"'));
-  assert.ok(app.includes("function renderHomeEmptyState()"));
+  assert.ok(app.includes("function renderHomeEmptyState()"));\n  assert.ok(app.includes("Array.isArray(daily.studied)&&daily.studied.length>0"));\n  assert.ok(app.includes("Object.values(progress.days||{}).some(entry=>Number(entry?.count||entry)>0)"));
   assert.ok(app.includes('$("homeEmptyStart").onclick=()=>startSession("flash")'));
   assert.ok(app.includes("renderHomeEmptyState();renderStats()"));
 });
