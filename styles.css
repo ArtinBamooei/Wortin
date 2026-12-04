@@ -1276,10 +1276,16 @@ button:focus-visible,[role="button"]:focus-visible,a:focus-visible,input:focus-v
 .quiz-next-wrap{display:flex;justify-content:center;margin-top:18px}
 .quiz-next-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:180px;min-height:48px;padding:12px 22px}
 .quiz-next-button:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.55)}
-.quiz-feedback-correct{color:var(--study-accent-strong);font-weight:650}
+.quiz-feedback-correct,.quiz-feedback-wrong{display:flex;justify-content:center;align-items:center;min-height:150px;margin:12px 0 0}
+.quiz-result-sticker{display:grid;place-items:center;width:124px;height:124px;border-radius:38px;font:800 88px/1 system-ui,sans-serif;transform:translateZ(0);filter:drop-shadow(0 13px 10px rgba(20,35,48,.16));animation:quizResultStickerIn .62s cubic-bezier(.18,.85,.25,1.18) both}
+.quiz-result-correct{color:#fff;background:radial-gradient(circle at 30% 20%,#c9ffdf 0,#62e99b 26%,#16b765 62%,#07884a 100%);text-shadow:0 3px 0 #087c43,0 6px 9px rgba(0,65,35,.28);box-shadow:inset 0 3px 2px rgba(255,255,255,.7),inset 0 -7px 10px rgba(0,70,35,.2),0 8px 0 #087d47,0 16px 24px rgba(8,136,74,.24)}
+.quiz-result-wrong{color:#fff;background:radial-gradient(circle at 30% 20%,#ffd5d5 0,#ff8a8a 27%,#ed4545 63%,#b91f35 100%);font-size:82px;text-shadow:0 3px 0 #a51d31,0 6px 9px rgba(85,10,20,.25);box-shadow:inset 0 3px 2px rgba(255,255,255,.65),inset 0 -7px 10px rgba(90,0,20,.2),0 8px 0 #ad2436,0 16px 24px rgba(185,31,53,.22)}
+.quiz-feedback-correct{color:#087d47}.quiz-feedback-wrong{color:#b91f35}
 .quiz-correct-pop{animation:quizCorrectPop .34s cubic-bezier(.2,.8,.2,1) both}
 @keyframes quizCorrectPop{0%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--study-accent) 0%,transparent)}45%{transform:scale(1.025);box-shadow:0 0 0 5px color-mix(in srgb,var(--study-accent) 12%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--study-accent) 0%,transparent)}}
-@media(prefers-reduced-motion:reduce){.quiz-correct-pop{animation:none}}
+@keyframes quizResultStickerIn{0%{opacity:0;transform:translateY(12px) scale(.55) rotate(-8deg)}58%{opacity:1;transform:translateY(-3px) scale(1.07) rotate(2deg)}78%{transform:translateY(1px) scale(.98) rotate(-1deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@media(max-width:600px){.quiz-feedback-correct,.quiz-feedback-wrong{min-height:124px}.quiz-result-sticker{width:104px;height:104px;font-size:74px;border-radius:32px}.quiz-result-wrong{font-size:68px}}
+@media(prefers-reduced-motion:reduce){.quiz-correct-pop,.quiz-result-sticker{animation:none}}
 
 @media(min-width:1500px){
   #view-learn .flash-word{font-size:clamp(76px,5vw,96px)}
