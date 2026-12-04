@@ -57,7 +57,6 @@ function toast(message){$("toast").textContent=message;$("toast").classList.add(
 function setDbStatus(mode,msg){
   const el=$("dbStatus");if(!el)return;
   const label=String(msg||"");
-  const visible=mode==="error"||mode==="offline";
   el.className="connection "+mode;
   el.hidden=false;
   el.querySelector("span").textContent=label||"اتصال به واژگان برقرار نیست";
