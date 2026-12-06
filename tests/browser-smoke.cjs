@@ -3,7 +3,9 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
-const BASE_URL = (process.env.WORTIN_TEST_URL || "http://127.0.0.1:4173/").replace(/\\/?$/, "/");
+const BASE_URL = (process.env.WORTIN_TEST_URL || "http://127.0.0.1:4173/").replace(/\/?$/, "/");
+const fa = value => String(value).replace(/[0-9]/g, digit => "۰۱۲۳۴۵۶۷۸۹"[digit]);
+const latin = value => String(value).replace(/[۰-۹]/g, digit => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit)).replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit));
 
 async function assertNoHorizontalOverflow(page, width, path) {
   await page.setViewportSize({ width, height: 844 });
@@ -36,15 +38,15 @@ async function testQuiz(browser, failures) {
     if (question < 9) {
       await page.locator("#btn").click();
       await page.waitForFunction(expected => document.querySelector("#count")?.textContent.includes(expected),
-        String(question + 2));
+        fa(question + 2));
       assert.equal(await page.locator("#opts .opt").count(), 4);
     }
   }
 
   await page.locator("#result").waitFor({ state: "visible" });
-  assert.equal(await page.locator("#correct-count").innerText() !== "", true);
-  assert.equal(await page.locator("#wrong-count").innerText() !== "", true);
-  const finalScore = Number((await page.locator("#rbig").innerText()).replace(/[^0-9]/g, ""));
+  assert.notEqual(await page.locator("#correct-count").innerText(), "");
+  assert.notEqual(await page.locator("#wrong-count").innerText(), "");
+  const finalScore = Number(latin(await page.locator("#rbig").innerText()));
   assert.ok(finalScore >= 0 && finalScore <= 100, "Final score must be within 0–100.");
 
   await page.locator("#again").click();
@@ -94,13 +96,13 @@ async function run() {
     await testQuiz(browser, failures);
     await testFlashcards(browser, failures);
 
-    const quizMobile = await browser.newPage({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true });
-    quizMobile.on("pageerror", error => failures.push("Mobile quiz page error: " + error.message));
-    await quizMobile.goto(BASE_URL + "quiz.html", { waitUntil: "domcontentloaded" });
+    const mobileQuiz = await browser.newPage({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true });
+    mobileQuiz.on("pageerror", error => failures.push("Mobile quiz page error: " + error.message));
+    await mobileQuiz.goto(BASE_URL + "quiz.html", { waitUntil: "domcontentloaded" });
     for (const width of [320, 360, 390, 430, 768, 900, 1024]) {
-      await assertNoHorizontalOverflow(quizMobile, width, "Quiz");
+      await assertNoHorizontalOverflow(mobileQuiz, width, "Quiz");
     }
-    await quizMobile.close();
+    await mobileQuiz.close();
 
     assert.deepEqual(failures, [], "Pages must not emit uncaught browser errors.");
     console.log("Wortin browser smoke tests passed: dashboard links, quiz answers/results/restart/keyboard/theme, flashcard reveal/bookmark/theme, and responsive widths.");
