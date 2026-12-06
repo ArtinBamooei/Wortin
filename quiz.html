@@ -110,7 +110,7 @@ button:disabled{cursor:not-allowed}
 .review-row{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:12px;background:var(--tile);border:1px solid var(--line);font-size:14px}
 .review-row strong{direction:ltr;font-family:Inter,sans-serif}
 .result .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.result .btns button{padding:14px 30px;border-radius:999px;font-weight:800;border:1px solid var(--line2);background:var(--panel)}
+.result .btns button,.result .btns .home-link{display:inline-flex;align-items:center;justify-content:center;padding:14px 30px;border-radius:999px;font-weight:800;border:1px solid var(--line2);background:var(--panel);color:var(--text);text-decoration:none}
 .result .btns .pri{background:linear-gradient(180deg,#d6ff2a,#b5e100);color:#0a0d0a;border:0}
 .fx{position:fixed;left:0;top:0;pointer-events:none;z-index:99;will-change:transform,opacity}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -199,7 +199,7 @@ button:disabled{cursor:not-allowed}
     <div class="big" id="rbig">۰</div><h2 id="rtitle">نتیجه آزمون</h2><p id="rtext"></p>
     <div class="result-stats"><div class="result-stat"><b id="correct-count">۰</b><span>پاسخ درست</span></div><div class="result-stat"><b id="wrong-count">۰</b><span>پاسخ نادرست</span></div><div class="result-stat"><b id="percent-count">۰٪</b><span>درصد موفقیت</span></div></div>
     <div class="review" id="review"></div>
-    <div class="btns"><button class="pri" id="again">تلاش دوباره</button><a class="result-home" href="./index.html"><button type="button">بازگشت به داشبورد</button></a></div>
+    <div class="btns"><button class="pri" id="again">تلاش دوباره</button><a class="home-link" href="./index.html">بازگشت به داشبورد</a></div>
    </section>
   </section>
  </main>
@@ -238,7 +238,7 @@ function makeOption(label,number){
  button.append(indicator,text,ring);return button;
 }
 function render(){
- clearTimeout(badgeTimer);
+ clearTimeout(badgeTimer);cancelAnimationFrame(scoreFrame);
  const q=questions[index];selected=null;locked=false;
  $('word').textContent=q.word;
  $('opts').replaceChildren(...q.options.map(makeOption));
@@ -248,7 +248,7 @@ function render(){
  $('count').textContent=fa(index+1)+' / '+fa(questions.length);
  const progress=(index+1)/questions.length*100;
  $('pbar').style.width=progress+'%';$('pbar').parentElement.setAttribute('aria-valuenow',String(Math.round(progress)));
- $('score').textContent='امتیاز فعلی: '+fa(score);
+ $('score').textContent='امتیاز فعلی: '+fa(score);$('score').dataset.value=String(score);
  setButton('بررسی پاسخ',true);
  const quiz=$('quiz');quiz.classList.remove('in');void quiz.offsetWidth;quiz.classList.add('in');
 }
