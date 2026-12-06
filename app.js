@@ -271,10 +271,28 @@ async function loadWords(){
 
 function renderAll(){$("statTotal").textContent=faNum(words.length);$("dictCount").textContent=faNum(words.length)+" واژه";renderHomeEmptyState();renderStats();if(activeView==="dictionary")renderDictionary();if(activeView==="review")renderSaved();if(activeView==="daily")renderDaily()}
 function renderHomeEmptyState(){const hasDailyProgress=Array.isArray(daily.studied)&&daily.studied.length>0,hasRecordedActivity=Object.values(progress.days||{}).some(entry=>Number(entry?.count||entry)>0),hasProgress=Number(progress.sessions)>0||Number(progress.reviewCount)>0||knownWords().length>0||hasDailyProgress||hasRecordedActivity;$("homeEmptyState").hidden=!words.length||hasProgress}
-function renderStats(){if(!words.length)return;const sets=getDerivedWordSets(),known=sets.mastered.length,due=sets.due.length,saved=sets.saved.length,st=streak(),total=words.length,pct=Math.round(known/Math.max(total,1)*100),accuracy=progress.quizTotal?Math.round(progress.quizCorrect/progress.quizTotal*100):null,learning=sets.learning.length,unseen=sets.unseen.length;$("statKnown").textContent=faNum(known);$("knownPercent").textContent=pct+"%";$("statDue").textContent=faNum(due);if($("homeDueCount"))$("homeDueCount").textContent=faNum(due);$("statSessions").textContent=faNum(progress.sessions);$("dueNav").textContent=faNum(due);$("savedNav").textContent=faNum(saved);$("savedTotal").textContent=faNum(saved);$("reviewTotal").textContent=faNum(due);$("reviewKnown").textContent=faNum(known);$("reviewSessions").textContent=faNum(progress.sessions);$("progressMastery").textContent=pct+"%";$("progressAccuracy").textContent=accuracy===null?"—":accuracy+"%";$("progressReviews").textContent=faNum(progress.reviewCount);$("progressStreak").textContent=faNum(st);$("masteryBar").style.width=pct+"%";$("masteryCaption").textContent=faNum(pct)+"٪";$("statsHeroKnown").textContent=faNum(known);$("statsHeroSessions").textContent=faNum(progress.sessions);$("statsOrbKnown").textContent=faNum(known);$("statsOrbStreak").textContent=faNum(st);$("statsOrbPercent").textContent=faNum(pct)+"٪";$("statsHeroProgressFill").style.width=pct+"%";$("statsHeroProgressFill").parentElement.setAttribute("aria-valuenow",String(pct));$("metricMasteryRing").style.setProperty("--metric-pct",pct+"%");$("metricQuizCount").textContent=faNum(progress.quizTotal)+" پاسخ";$("metricSessionCount").textContent=faNum(progress.sessions)+" جلسه";$("masteryDonut").style.setProperty("--donut-pct",pct+"%");$("masteryDonut").style.setProperty("--donut-learning-pct",Math.round(learning/Math.max(total,1)*100)+"%");$("masteryDonut").style.setProperty("--donut-due-pct",Math.round(due/Math.max(total,1)*100)+"%");$("masteryDonutValue").textContent=faNum(pct)+"٪";$("donutKnown").textContent=faNum(known);$("donutLearning").textContent=faNum(learning);$("donutDue").textContent=faNum(due);$("donutUnseen").textContent=faNum(unseen);$("donutTotal").textContent=faNum(total);if(activeView==="stats")renderTypeStats();renderWeekChart();renderGoal()}
+function renderStats(){if(!words.length)return;const sets=getDerivedWordSets(),known=sets.mastered.length,due=sets.due.length,saved=sets.saved.length,st=streak(),total=words.length,pct=Math.round(known/Math.max(total,1)*100),accuracy=progress.quizTotal?Math.round(progress.quizCorrect/progress.quizTotal*100):null,learning=sets.learning.length,unseen=sets.unseen.length;$("statKnown").textContent=faNum(known);$("knownPercent").textContent=pct+"%";$("statDue").textContent=faNum(due);if($("homeDueCount"))$("homeDueCount").textContent=faNum(due);if($("homeStreak"))$("homeStreak").textContent=faNum(st);if($("homeSavedCount"))$("homeSavedCount").textContent=faNum(saved);if($("homeKnownSummary"))$("homeKnownSummary").textContent=faNum(known)+" از "+faNum(total)+" واژه مسلط‌شده";$("statSessions").textContent=faNum(progress.sessions);$("dueNav").textContent=faNum(due);$("savedNav").textContent=faNum(saved);$("savedTotal").textContent=faNum(saved);$("reviewTotal").textContent=faNum(due);$("reviewKnown").textContent=faNum(known);$("reviewSessions").textContent=faNum(progress.sessions);$("progressMastery").textContent=pct+"%";$("progressAccuracy").textContent=accuracy===null?"—":accuracy+"%";$("progressReviews").textContent=faNum(progress.reviewCount);$("progressStreak").textContent=faNum(st);$("masteryBar").style.width=pct+"%";$("masteryCaption").textContent=faNum(pct)+"٪";$("statsHeroKnown").textContent=faNum(known);$("statsHeroSessions").textContent=faNum(progress.sessions);$("statsOrbKnown").textContent=faNum(known);$("statsOrbStreak").textContent=faNum(st);$("statsOrbPercent").textContent=faNum(pct)+"٪";$("statsHeroProgressFill").style.width=pct+"%";$("statsHeroProgressFill").parentElement.setAttribute("aria-valuenow",String(pct));$("metricMasteryRing").style.setProperty("--metric-pct",pct+"%");$("metricQuizCount").textContent=faNum(progress.quizTotal)+" پاسخ";$("metricSessionCount").textContent=faNum(progress.sessions)+" جلسه";$("masteryDonut").style.setProperty("--donut-pct",pct+"%");$("masteryDonut").style.setProperty("--donut-learning-pct",Math.round(learning/Math.max(total,1)*100)+"%");$("masteryDonut").style.setProperty("--donut-due-pct",Math.round(due/Math.max(total,1)*100)+"%");$("masteryDonutValue").textContent=faNum(pct)+"٪";$("donutKnown").textContent=faNum(known);$("donutLearning").textContent=faNum(learning);$("donutDue").textContent=faNum(due);$("donutUnseen").textContent=faNum(unseen);$("donutTotal").textContent=faNum(total);if(activeView==="stats")renderTypeStats();renderWeekChart();renderGoal()}
 
-function renderWeekChart(){const labels=["ش","ی","د","س","چ","پ","ج"],today=new Date(),items=[];let max=1;for(let i=6;i>=0;i--){const d=new Date(today);d.setUTCDate(d.getUTCDate()-i);const v=dayWordCount(dayKey(d));items.push({label:labels[(d.getUTCDay()+1)%7],v});max=Math.max(max,v)}$("weekChart").innerHTML=items.map((x,i)=>'<div class="chart-day"><div class="bar-stack"><div class="bar accent" style="height:'+Math.max(x.v?5:2,x.v/max*90)+'px"></div></div><span>'+x.label+'</span></div>').join("")}
-function renderGoal(){const count=dayWordCount(dayKey()),pct=Math.min(100,Math.round(count/10*100));$("goalRing").style.setProperty("--progress",pct+"%");$("goalPercent").textContent=pct+"%";$("goalBar").style.width=pct+"%";$("goalCount").textContent=faNum(Math.min(count,10))+" از ۱۰ واژه"}
+function renderWeekChart(){
+  const el=$("weekChart");if(!el)return;
+  const labels=["ش","ی","د","س","چ","پ","ج"],today=new Date(),items=[];
+  for(let i=6;i>=0;i--){const d=new Date(today);d.setUTCDate(d.getUTCDate()-i);items.push({label:labels[(d.getUTCDay()+1)%7],value:dayWordCount(dayKey(d))})}
+  const width=700,height=230,left=48,right=16,top=18,bottom=34,graphW=width-left-right,graphH=height-top-bottom;
+  const maxValue=Math.max(1,...items.map(item=>item.value)),max=Math.max(4,Math.ceil(maxValue/4)*4);
+  const x=i=>left+graphW*i/6,y=value=>top+graphH*(1-value/max);
+  const ticks=[max,max*.75,max*.5,max*.25,0];
+  let markup="<defs><linearGradient id=\"dhChartGradient\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"var(--dh-primary)\" stop-opacity=\".24\"/><stop offset=\"100%\" stop-color=\"var(--dh-primary)\" stop-opacity=\"0\"/></linearGradient></defs>";
+  ticks.forEach(tick=>{const yy=y(tick);markup+='<line class="dh-grid-line" x1="'+left+'" x2="'+(width-right)+'" y1="'+yy+'" y2="'+yy+'"/><text class="dh-tick" x="'+(left-9)+'" y="'+(yy+4)+'" text-anchor="end">'+faNum(Math.round(tick))+'</text>'});
+  let line="M"+x(0)+","+y(items[0].value);
+  for(let i=1;i<items.length;i++){const mid=(x(i-1)+x(i))/2;line+=" C"+mid+","+y(items[i-1].value)+" "+mid+","+y(items[i].value)+" "+x(i)+","+y(items[i].value)}
+  const area=line+" L"+x(6)+","+y(0)+" L"+x(0)+","+y(0)+" Z";
+  markup+='<path d="'+area+'" fill="url(#dhChartGradient)"/><path class="dh-line" d="'+line+'"/>';
+  items.forEach((item,i)=>{markup+='<circle class="dh-point '+(i===6?"dh-point-current":"")+'" cx="'+x(i)+'" cy="'+y(item.value)+'" r="'+(i===6?6:4.5)+'"/><text class="dh-day" x="'+x(i)+'" y="'+(height-8)+'" text-anchor="middle">'+item.label+'</text>'});
+  const current=items[6],pillY=Math.max(2,y(current.value)-31),pillX=Math.max(left,Math.min(width-right-52,x(6)-48));
+  markup+='<rect class="dh-value-pill" x="'+pillX+'" y="'+pillY+'" width="50" height="23" rx="8"/><text class="dh-value-text" x="'+(pillX+25)+'" y="'+(pillY+16)+'" text-anchor="middle">'+faNum(current.value)+'</text>';
+  el.setAttribute("viewBox","0 0 "+width+" "+height);el.innerHTML=markup;
+}
+function renderGoal(){const count=dayWordCount(dayKey()),pct=Math.min(100,Math.round(count/10*100));if($("goalRing"))$("goalRing").style.setProperty("--progress",pct+"%");if($("goalPercent"))$("goalPercent").textContent=faNum(pct)+"٪";if($("goalBar"))$("goalBar").style.width=pct+"%";if($("goalCount"))$("goalCount").textContent=faNum(Math.min(count,10))+" از ۱۰ واژه"}
 function typeCounts(){const a={};for(const w of words){const k=String(w.word_type||"نوع نامشخص");a[k]=(a[k]||0)+1}return a}
 function renderTypeStats(){const a=typeCounts(),sum=Math.max(words.length,1),colors={Nomen:"var(--stats-lilac)",Verb:"var(--stats-mint)",Adjektiv:"var(--stats-blue)",Adverb:"var(--stats-cyan)",Präposition:"var(--stats-mint)",Konjunktion:"var(--stats-peach)",Pronomen:"var(--stats-blue)",Determinativ:"var(--stats-peach)",Partikel:"var(--stats-peach)",Interjektion:"var(--stats-mint)",Numerale:"var(--stats-cyan)",Wortgruppe:"var(--stats-lilac)",Wortbildungselement:"var(--stats-peach)",Verbpartikel:"var(--stats-mint)",Operator:"var(--stats-blue)",Abkürzung:"var(--muted)"};$("typeStats").innerHTML=Object.keys(a).sort((x,y)=>a[y]-a[x]).map(k=>'<div class="stats-type-row"><div class="stats-type-row-head"><span>'+safe(typeLabel(k))+'</span><span>'+faNum(a[k])+' <b>'+Math.round(a[k]/sum*100)+'٪</b></span></div><div class="stats-type-track"><span style="width:'+a[k]/sum*100+'%;background:'+(colors[k.split(" / ")[0]]||"var(--stats-blue)")+'"></span></div></div>').join("");$("heatmap").innerHTML=Array.from({length:98},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(97-i));const raw=dayWordCount(dayKey(d)),n=Number.isFinite(Number(raw))?Math.max(0,Math.min(1000000,Math.trunc(Number(raw)))):0,l=n===0?0:n<3?1:n<6?2:n<10?3:4,day=safe(dayKey(d));return'<i class="heat-cell l'+l+'" title="'+day+': '+n+' واژه" aria-label="'+day+': '+n+' واژه"></i>'}).join("");const days=Array.from({length:98},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(97-i));return dayWordCount(dayKey(d))});$("statsActiveDays").textContent=faNum(days.filter(n=>n>0).length)+" روز فعال";renderStatsWeekChart();const weekTotal=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return dayWordCount(dayKey(d))}).reduce((a,b)=>a+b,0);$("statsWeekTotal").textContent="مجموع این هفته: "+faNum(weekTotal)+" واژه";const today=dayWordCount(),known=knownWords().length;$("statsInsightTitle").textContent=known===words.length?"دایره‌ی واژگانت کامل شده؛ فوق‌العاده است.":today>=10?"هدف امروزت را پشت سر گذاشتی.":"استمرار از سرعت مهم‌تر است.";$("statsInsightText").textContent=known===words.length?"همین روند مرور را حفظ کن تا واژه‌ها در حافظه بمانند.":today>=10?"امروز "+faNum(today)+" واژه ثبت کرده‌ای. اگر انرژی داری، مرور را ادامه بده؛ در غیر این صورت استراحت هم بخشی از یادگیری است.":"امروز "+faNum(today)+" واژه ثبت کرده‌ای. یک تمرین کوتاه می‌تواند به حفظ روندت کمک کند."}
 function renderStatsWeekChart(){const labels=["ش","ی","د","س","چ","پ","ج"],today=new Date(),items=[];let max=1;for(let i=6;i>=0;i--){const d=new Date(today);d.setUTCDate(d.getUTCDate()-i);const v=dayWordCount(dayKey(d));items.push({label:labels[(d.getUTCDay()+1)%7],v,today:i===0});max=Math.max(max,v)}$("statsWeekChart").innerHTML=items.map((x,i)=>'<div class="stats-week-day" style="--bar-delay:'+i*65+'ms"><div class="stats-bar-value">'+faNum(x.v)+'</div><div class="stats-bar-track"><span class="'+(x.today?'today':'')+'" style="--bar-height:'+Math.max(x.v?5:2,x.v/max*100)+'%"></span></div><span class="'+(x.today?'today-label':'')+'">'+x.label+'</span></div>').join("")}
@@ -352,7 +370,7 @@ function speak(entry){
   const u=new SpeechSynthesisUtterance(text);
   u.lang="de-DE";u.rate=.84;speechSynthesis.speak(u);
 }
-function toggleSaved(w){const p=pFor(w);progress.words[String(w.id)]={...p,saved:!p.saved,_updatedAt:Date.now()};persistProgress();renderStats();renderDictionary();renderSaved();toast(!p.saved?"به واژه‌های نشان‌شده اضافه شد.":"از واژه‌های نشان‌شده حذف شد.")}
+function toggleSaved(w){const p=pFor(w),key=wordProgressKey(w);progress.words[key]={...p,saved:!p.saved,_updatedAt:Date.now()};persistProgress();renderStats();renderDictionary();renderSaved();toast(!p.saved?"به واژه‌های نشان‌شده اضافه شد.":"از واژه‌های نشان‌شده حذف شد.")}
 
 function loadDaily(){const base={cursor:0,studied:[],days:{},mode:"learn",reviewQueue:[],reviewIndex:0,reviewAnswers:[],reviewCorrect:0,lastCheckpoint:0};try{const saved=JSON.parse(localStorage.getItem(DAILY_KEY)||"null");if(!saved||typeof saved!=="object")return base;return{...base,...saved,cursor:Number.isInteger(saved.cursor)&&saved.cursor>=0?saved.cursor:0,studied:Array.isArray(saved.studied)?saved.studied.map(String):[],days:saved.days&&typeof saved.days==="object"?saved.days:{},reviewQueue:Array.isArray(saved.reviewQueue)?saved.reviewQueue:[],reviewAnswers:Array.isArray(saved.reviewAnswers)?saved.reviewAnswers:[]}}catch{return base}}
 function saveDaily(){try{localStorage.setItem(DAILY_KEY,JSON.stringify(daily))}catch(err){console.warn("Could not persist daily-learning state",err)}markLocalProgressDirty();queueCloudSync()}
@@ -367,16 +385,16 @@ function closeMobileMore(returnFocus=false){const panel=$("mobileMorePanel"),tog
 function ensureListeningAssets(){const loadScript=()=>{if(document.getElementById("learningMediaScript"))return;const script=document.createElement("script");script.id="learningMediaScript";script.src="./learning-media.js?v=3";script.defer=true;document.body.appendChild(script)};let style=document.getElementById("learningMediaStyles");if(style){if(style.dataset.loaded==="true")loadScript();else style.addEventListener("load",loadScript,{once:true});return}style=document.createElement("link");style.id="learningMediaStyles";style.rel="stylesheet";style.href="./learning-media.css?v=4";style.addEventListener("load",()=>{style.dataset.loaded="true";loadScript()},{once:true});style.addEventListener("error",loadScript,{once:true});document.head.appendChild(style)}
 const VALID_VIEWS=new Set(["home","learn","quiz","daily","listening","reading","dictionary","review","stats","official-exams"]);
 function viewFromHash(){let key=location.hash.slice(1);try{key=decodeURIComponent(key)}catch{return "home"}return VALID_VIEWS.has(key)?key:"home"}
-function changeView(view,options={}){if(!VALID_VIEWS.has(view))view="home";const historyMode=options.historyMode||"push";if(historyMode!=="none"&&location.hash!=="#"+view){const method=historyMode==="replace"?"replaceState":"pushState";history[method]({view},"","#"+view)}if(historyMode==="none"&&view===activeView)return;if(view==="listening")ensureListeningAssets();activeView=view;document.querySelectorAll(".view").forEach(el=>{const active=el.id==="view-"+view;el.classList.toggle("active",active);el.inert=!active;el.setAttribute("aria-hidden",String(!active))});document.querySelectorAll("[data-view]").forEach(el=>{const active=el.dataset.view===view;el.classList.toggle("active",active);if(active)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")});const more=$("mobileMoreToggle");if(more)more.classList.toggle("active",!["home","learn","daily","listening"].includes(view));closeMobileMore(false);const names={home:"داشبورد",learn:"فلش‌کارت‌ها",quiz:"آزمون چهارگزینه‌ای",daily:"یادگیری روزانه",listening:"شنیداری",reading:"خواندن",dictionary:"واژه‌نامه",review:"واژه‌های نشان‌شده",stats:"پیشرفت من","official-exams":"نمونه آزمون‌های رسمی"};$("crumbCurrent").textContent=names[view]||"داشبورد";window.scrollTo({top:0,behavior:"smooth"});if(view==="dictionary")renderDictionary();if(view==="review")renderSaved();if(view==="stats")renderStats();if(view==="daily")renderDaily();if(view==="learn"&&words.length&&(!study.cards.length||study.index>=study.cards.length))startSession("flash");if(view==="quiz"&&words.length&&(!study.cards.length||study.index>=study.cards.length||study.mode!=="quiz"))startSession("quiz")}
+function changeView(view,options={}){if(!VALID_VIEWS.has(view))view="home";const historyMode=options.historyMode||"push";if(historyMode!=="none"&&location.hash!=="#"+view){const method=historyMode==="replace"?"replaceState":"pushState";history[method]({view},"","#"+view)}if(historyMode==="none"&&view===activeView)return;if(view==="listening")ensureListeningAssets();activeView=view;document.body.classList.toggle("flashcard-focus-mode",view==="learn");document.querySelectorAll(".view").forEach(el=>{const active=el.id==="view-"+view;el.classList.toggle("active",active);el.inert=!active;el.setAttribute("aria-hidden",String(!active))});document.querySelectorAll("[data-view]").forEach(el=>{const active=el.dataset.view===view;el.classList.toggle("active",active);if(active)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")});const more=$("mobileMoreToggle");if(more)more.classList.toggle("active",!["home","learn","daily","listening"].includes(view));closeMobileMore(false);const names={home:"داشبورد",learn:"فلش‌کارت‌ها",quiz:"آزمون چهارگزینه‌ای",daily:"یادگیری روزانه",listening:"شنیداری",reading:"خواندن",dictionary:"واژه‌نامه",review:"واژه‌های نشان‌شده",stats:"پیشرفت من","official-exams":"نمونه آزمون‌های رسمی"};$("crumbCurrent").textContent=names[view]||"داشبورد";window.scrollTo({top:0,behavior:"smooth"});if(view==="dictionary")renderDictionary();if(view==="review")renderSaved();if(view==="stats")renderStats();if(view==="daily")renderDaily();if(view==="learn"&&words.length&&(!study.cards.length||study.index>=study.cards.length))startSession("flash");if(view==="quiz"&&words.length&&(!study.cards.length||study.index>=study.cards.length||study.mode!=="quiz"))startSession("quiz")}
 
 $("statsStartLearning").addEventListener("click",()=>startSession("flash"));
 function resumeStudyViewAfterVocabularyLoad(){if(!words.length)return;if(activeView==="learn"&&(!study.cards.length||study.index>=study.cards.length))startSession("flash");else if(activeView==="quiz"&&(!study.cards.length||study.index>=study.cards.length||study.mode!=="quiz"))startSession("quiz")}
-function startSession(mode="flash",specified=null){if(!words.length){if(vocabularyLoading){changeView(mode==="quiz"?"quiz":"learn");return}toast("دریافت واژگان ناموفق بود. اتصال اینترنت را بررسی و دوباره بارگذاری کن.");return}const currentDue=dueWords().length;let pool;if(Array.isArray(specified)){pool=[...specified]}else if(mode==="saved"){pool=shuffleItems(savedWords())}else{const overdue=[...dueWords()].sort((a,b)=>(Number(pFor(a).due)||0)-(Number(pFor(b).due)||0));const unseen=shuffleItems(getDerivedWordSets().unseen);pool=[...overdue,...unseen];if(!pool.length)pool=shuffleItems(getDerivedWordSets().learning);if(!pool.length)pool=shuffleItems(words)}const unique=new Set();pool=pool.filter(w=>{const id=String(w.id);if(unique.has(id))return false;unique.add(id);return true});if(!pool.length)pool=shuffleItems(words);study.mode=mode;study.cards=pool.slice(0,mode==="single"?1:12);study.index=0;study.revealed=false;study.correct=0;study.answered=0;study.locked=false;const dueCount=$("studyDueCount");if(dueCount)dueCount.textContent=currentDue?faNum(currentDue)+" واژه موعد مرور دارند":"فعلاً واژه‌ی موعددار برای مرور نیست";changeView(mode==="quiz"?"quiz":"learn");renderStudy()}
+function startSession(mode="flash",specified=null){if(!words.length){if(vocabularyLoading){changeView(mode==="quiz"?"quiz":"learn");return}toast("دریافت واژگان ناموفق بود. اتصال اینترنت را بررسی و دوباره بارگذاری کن.");return}const currentDue=dueWords().length;let pool;if(Array.isArray(specified)){pool=[...specified]}else if(mode==="saved"){pool=shuffleItems(savedWords())}else{const overdue=[...dueWords()].sort((a,b)=>(Number(pFor(a).due)||0)-(Number(pFor(b).due)||0));const unseen=shuffleItems(getDerivedWordSets().unseen);pool=[...overdue,...unseen];if(!pool.length)pool=shuffleItems(getDerivedWordSets().learning);if(!pool.length)pool=shuffleItems(words)}const unique=new Set();pool=pool.filter(w=>{const id=String(w.id);if(unique.has(id))return false;unique.add(id);return true});if(!pool.length)pool=shuffleItems(words);study.mode=mode;study.cards=pool.slice(0,mode==="single"?1:12);study.index=0;study.revealed=false;study.correct=0;study.answered=0;study.locked=false;study.maxVisitedIndex=0;const dueCount=$("studyDueCount");if(dueCount)dueCount.textContent=currentDue?faNum(currentDue)+" واژه موعد مرور دارند":"فعلاً واژه‌ی موعددار برای مرور نیست";changeView(mode==="quiz"?"quiz":"learn");renderStudy()}
 function renderStudy(){
   const shell=document.querySelector(study.mode==="quiz"?"#view-quiz .study-shell":"#view-learn .study-shell");
+  const content=studyNode("studyContent");
   if(!study.cards.length){
-    shell?.classList.remove("is-revealed");
-    studyNode("studyContent").innerHTML='<div class="review-empty"><svg><use href="#i-check"/></svg><h3>برای این مرحله واژه‌ای باقی نمانده است.</h3><p>این بخش را کامل کرده‌ای. برای یادگیری بیشتر از واژه‌نامه یک مسیر تازه انتخاب کن.</p><button class="btn-primary" id="goDict">رفتن به واژه‌نامه</button></div>';
+    content.innerHTML='<div class="fc-empty"><h3>برای این مرحله واژه‌ای باقی نمانده است.</h3><p>واژه‌ای برای نمایش در این جلسه پیدا نشد. از واژه‌نامه می‌توانی مسیر تازه‌ای انتخاب کنی.</p><button class="btn-primary" id="goDict" type="button">رفتن به واژه‌نامه</button></div>';
     $("goDict").onclick=()=>changeView("dictionary");
     studyNode("studyCounter").textContent="کارت ۰ از ۰";
     studyNode("studyProgress").style.width="100%";
@@ -390,96 +408,79 @@ function renderStudy(){
   studyNode("studyProgress").style.width=pct+"%";
   studyNode("studyProgress").parentElement?.setAttribute("aria-valuenow",String(pct));
   if(study.mode==="quiz"){shell?.classList.remove("is-revealed");renderQuiz(w);return}
-  shell?.classList.toggle("is-revealed",study.revealed);
-  const ex=firstExample(w);
-  const grammar=wordGrammarHtml(w);
-  const saved=!!pFor(w).saved;
-  const detailCount=(grammar?1:0)+(ex?1:0);
-  const backDetails=grammar||ex
-    ?'<div class="flash-back-grid '+(detailCount<2?'single':'')+'">'+
-      (grammar?'<section class="flash-detail-block flash-grammar-panel"><span class="flash-section-label">نکتهٔ دستوری</span>'+grammar+'</section>':'')+
-      (ex?'<section class="flash-detail-block flash-example-panel"><span class="flash-section-label">واژه در جمله</span><p class="flash-example" lang="de" dir="ltr">'+safe(ex)+'</p></section>':'')+
-    '</div>'
-    :'<div class="flash-no-detail">برای این مدخل نکتهٔ دستوری یا مثال جداگانه ثبت نشده است.</div>';
-  $("studyContent").innerHTML=
-    '<div class="study-card-scene editorial-scene">'+
-      '<div class="flashcard '+(study.revealed?"flipped":"")+'" id="flashcard" role="button" tabindex="0" aria-roledescription="فلش‌کارت" aria-label="'+(study.revealed?"بازگشت به روی کارت":"نمایش پاسخ کارت")+'" aria-pressed="'+String(study.revealed)+'">'+
-        '<div class="flash-face flash-front">'+
-          '<div class="flash-card-top">'+
-            '<span class="flash-type-chip">'+safe(typeLabel(w.word_type))+(w.record_section==="G"?" · موضوعی":"")+'</span>'+
-            '<span class="flash-card-index">WORT <b>'+faNum(current).padStart(2,"۰")+'</b></span>'+
+
+  const p=pFor(w),example=firstExample(w),grammar=wordGrammarHtml(w);
+  const type=typeLabel(w.word_type)+(w.record_section==="G"?" · گروه موضوعی":"");
+  const maxVisited=Number.isInteger(study.maxVisitedIndex)?study.maxVisitedIndex:study.index;
+  const lastCard=study.index===study.cards.length-1;
+
+  content.innerHTML=
+    '<div class="fc-stage">'+
+      '<button class="fc-nav fc-nav-prev" id="studyPrev" type="button" aria-label="کارت قبلی" '+(study.index===0?"disabled":"")+'><svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
+      '<article class="fc-card flashcard" id="flashcard" aria-label="فلش‌کارت '+safe(w.word)+'">'+
+        '<div class="fc-card-content">'+
+          '<div class="fc-meta">'+
+            '<span class="fc-type-pill">'+safe(type)+'</span>'+
+            '<button class="fc-star" id="studyStar" type="button" aria-label="ذخیره در واژگان من" aria-pressed="'+String(!!p.saved)+'"><svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2-6.3-3.7-6.3 3.7 1.6-7.2L2 9.6 9 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>'+
           '</div>'+
-          '<div class="flash-front-content">'+
-            ''+
-            '<div class="flash-word" lang="de" dir="auto">'+safe(w.word)+'</div>'+
-            '<span class="flash-front-divider"></span>'+
+          '<div class="fc-card-main">'+
+            '<div class="fc-word flash-word" lang="de" dir="ltr">'+dailyWordTitleHtml(w.word)+'</div>'+
+            '<div class="fc-word-subline"><span>'+safe(type)+'</span><button class="fc-audio" id="studyAudio" type="button" aria-label="شنیدن تلفظ آلمانی" aria-pressed="false"><svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 4V6l-5 4H3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>'+
+            '<div class="fc-divider"></div>'+
+            (example?'<p class="fc-example" lang="de" dir="ltr">'+safe(example)+'</p>':'<p class="fc-example fc-example-empty">برای این واژه مثالی در دیتابیس ثبت نشده است.</p>')+
+            '<p class="fc-meaning" lang="fa">'+safe(w.meaning_fa||"معنی فارسی ثبت نشده است.")+'</p>'+
+            (grammar?'<div class="fc-grammar-wrap">'+grammar+'</div>':'')+
           '</div>'+
-          '<div class="flash-card-footer"><span>WORTIN</span></div>'+
+          '<div class="fc-card-footer"><span>WORTIN</span><span>'+safe(typeLabel(w.word_type))+'</span></div>'+
         '</div>'+
-        '<div class="flash-face flash-back">'+
-          '<div class="flash-card-top">'+
-            '<span class="flash-type-chip">پاسخ و کاربرد</span>'+
-            '<span class="flash-card-index">BEDEUTUNG</span>'+
-          '</div>'+
-          '<div class="flash-back-content">'+
-            '<section class="flash-meaning-panel">'+
-              '<span class="flash-section-label">معنی فارسی</span>'+
-              '<p class="flash-meaning">'+safe(w.meaning_fa||"معنی ثبت نشده")+'</p>'+
-            '</section>'+
-            backDetails+
-          '</div>'+
-          '<div class="flash-card-footer"><span>DEUTSCH / PERSISCH</span></div>'+
-        '</div>'+
-      '</div>'+
+      '</article>'+
+      '<button class="fc-nav fc-nav-next" id="studyNext" type="button" aria-label="کارت بعدی" '+(study.index>=maxVisited?"disabled":"")+'><svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
     '</div>'+
-    '<div class="flash-rating-inline" role="group" aria-label="ارزیابی یادگیری واژه">'+
-      '<button class="study-rate-known" id="studyKnown" type="button" aria-label="بلدم">'+svg("check")+'<span>بلدم</span></button>'+
-      '<button class="study-rate-missed" id="studyMissed" type="button" aria-label="بلد نبودم">'+svg("close")+'<span>بلد نبودم</span></button>'+
-      '<button class="study-rate-again" id="studyAgain" type="button" aria-label="مرور مجدد">'+svg("clock")+'<span>مرور مجدد</span></button>'+
+    '<div class="study-card-actions" id="study-card-actions" role="group" aria-label="ارزیابی یادگیری واژه">'+
+      '<button class="fc-later" id="studyLater" type="button" '+(lastCard?'aria-describedby="studyLaterHint"':'')+'><svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M3 21v-5h5M21 3v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>بعداً</span></button>'+
+      '<button class="fc-review" id="studyReview" type="button"><svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>نیاز به مرور</span></button>'+
+      '<button class="fc-know" id="studyKnow" type="button"><svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>بلدم</span></button>'+
     '</div>'+
-    '<div class="study-card-actions" role="group" aria-label="کنترل‌های فلش‌کارت">'+
-      '<button class="study-reveal-button" id="studyReveal" type="button">'+svg(study.revealed?"eye-off":"eye")+'<span>'+(study.revealed?"بازگشت به روی کارت":"نمایش پاسخ")+'</span></button>'+
-      '<button class="study-utility-button study-previous-action" id="studyPrevious" type="button" aria-label="رفتن به کارت قبلی" '+(study.index===0?"disabled":"")+'>'+svg("arrow")+'<span>کارت قبلی</span></button>'+
-      '<button class="study-utility-button study-audio-action" id="studyAudio" type="button" aria-label="شنیدن تلفظ واژه">'+svg("volume")+'<span>شنیدن تلفظ</span></button>'+
-      '<button class="study-utility-button study-save-action '+(saved?"is-saved":"")+'" id="studySave" type="button" aria-pressed="'+String(saved)+'">'+svg("bookmark")+'<span>'+(saved?"نشان‌شده":"نشان‌کردن")+'</span></button>'+
-    '</div>';
-  const toggleCard=()=>{
-    study.revealed=!study.revealed;
-    const card=$("flashcard");
-    card.classList.toggle("flipped",study.revealed);
-    card.setAttribute("aria-pressed",String(study.revealed));
-    card.setAttribute("aria-label",study.revealed?"بازگشت به روی کارت":"نمایش پاسخ کارت");
-    shell?.classList.toggle("is-revealed",study.revealed);
-    const reveal=$("studyReveal");
-    if(reveal)reveal.innerHTML=svg(study.revealed?"eye-off":"eye")+'<span>'+(study.revealed?"بازگشت به روی کارت":"نمایش پاسخ")+'</span>';
-  };
-  $("flashcard").onclick=toggleCard;
-  $("flashcard").onkeydown=e=>{
-    if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();toggleCard()}
-  };
-  $("studyReveal").onclick=toggleCard;
-  $("studyAudio").onclick=()=>speak(w);
-  $("studySave").onclick=()=>{
+    (lastCard?'<p class="fc-due-note" id="studyLaterHint">برای آخرین کارت، «نیاز به مرور» یا «بلدم» را انتخاب کن.</p>':'');
+  const previous=$("studyPrev"),next=$("studyNext");
+  if(previous)previous.onclick=()=>navigateStudy(-1);
+  if(next)next.onclick=()=>navigateStudy(1);
+  $("studyStar").onclick=()=>{
     toggleSaved(w);
-    const isSaved=!!pFor(w).saved,button=$("studySave");
-    button.classList.toggle("is-saved",isSaved);
-    button.setAttribute("aria-pressed",String(isSaved));
-    button.innerHTML=svg("bookmark")+'<span>'+(isSaved?"نشان‌شده":"نشان‌کردن")+'</span>';
+    const saved=!!pFor(w).saved,button=$("studyStar");
+    button.setAttribute("aria-pressed",String(saved));
+    button.classList.toggle("is-saved",saved);
+    toast(saved?"به واژگان من اضافه شد.":"از واژگان من حذف شد.");
   };
-  const previousButton=$("studyPrevious");
-  if(previousButton)previousButton.onclick=()=>{
-    if(study.index>0){study.index--;study.revealed=false;study.locked=false;renderStudy()}
-  };
-  $("studyKnown").onclick=e=>{e.stopPropagation();gradeWord(w,"known")};
-  $("studyMissed").onclick=e=>{e.stopPropagation();gradeWord(w,"again")};
-  $("studyAgain").onclick=e=>{
-    e.stopPropagation();
-    saveWordState(w,scheduleReview(pFor(w),false));
-    study.cards.push(w);
-    persistProgress();
-    renderAll();
-    nextCard();
-  };
+  $("studyAudio").onclick=()=>speak(w);
+  $("studyLater").onclick=()=>deferStudyCard();
+  $("studyReview").onclick=()=>gradeWord(w,"again");
+  $("studyKnow").onclick=()=>gradeWord(w,"known");
+
+  const card=$("flashcard");
+  if(card){
+    let startX=0,startY=0,touching=false;
+    card.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;startX=e.touches[0].clientX;startY=e.touches[0].clientY;touching=true},{passive:true});
+    card.addEventListener("touchend",e=>{
+      if(!touching)return;touching=false;
+      const point=e.changedTouches[0],dx=point.clientX-startX,dy=point.clientY-startY;
+      if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)navigateStudy(dx<0?1:-1);
+    },{passive:true});
+    card.addEventListener("touchcancel",()=>{touching=false},{passive:true});
+  }
+}
+function navigateStudy(direction){
+  if(study.mode==="quiz"||!study.cards.length)return;
+  const maxVisited=Number.isInteger(study.maxVisitedIndex)?study.maxVisitedIndex:study.index;
+  const next=study.index+direction;
+  if(next<0||next>maxVisited||next>=study.cards.length)return;
+  study.index=next;study.revealed=false;study.locked=false;renderStudy();
+}
+function deferStudyCard(){
+  if(!study.cards.length||study.mode==="quiz")return;
+  if(study.index>=study.cards.length-1){toast("این آخرین کارت است؛ «بلدم» یا «نیاز به مرور» را انتخاب کن.");return}
+  const [deferred]=study.cards.splice(study.index,1);
+  study.cards.push(deferred);study.revealed=false;study.locked=false;renderStudy();
 }
 function buildQuizOptions(w){const targetMeaning=String(w.meaning_fa||"").trim(),pool=shuffleItems(words.filter(x=>String(x.id)!==String(w.id)&&String(x.meaning_fa||"").trim()&&String(x.meaning_fa).trim()!==targetMeaning)),sameType=pool.filter(x=>x.word_type===w.word_type),others=[],usedIds=new Set([String(w.id)]),usedMeanings=new Set(targetMeaning?[targetMeaning]:[]);for(const candidate of [...sameType,...pool]){if(others.length>=3)break;const id=String(candidate.id),meaning=String(candidate.meaning_fa||"").trim();if(usedIds.has(id)||!meaning||usedMeanings.has(meaning))continue;usedIds.add(id);usedMeanings.add(meaning);others.push(candidate)}return shuffleItems([w,...others])}
 function renderQuiz(w){
@@ -539,7 +540,7 @@ function scheduleReview(p,correct,now=Date.now()){const seen=Math.max(0,Number(p
 function formatReviewDate(timestamp){return new Date(timestamp).toLocaleString("fa-IR",{dateStyle:"medium",timeStyle:"short"})}
 function sessionReviewSummary(cards){const uniqueDue=new Map(cards.map(w=>[String(w.id),Number(pFor(w).due)||0]));const scheduled=[...uniqueDue.values()].filter(t=>t>Date.now()).sort((a,b)=>a-b);if(!scheduled.length)return'<div class="session-review-summary" role="status">برای واژه‌های این جلسه زمان مرور بعدی ثبت نشده است.</div>';return'<div class="session-review-summary" role="status"><span>نوبت مرور بعدی</span><strong>'+safe(formatReviewDate(scheduled[0]))+'</strong><small>'+faNum(scheduled.length)+' کارت زمان‌بندی شد؛ کارت‌های موعددار را در جلسه‌ی بعد مرور کن.</small></div>'}
 function gradeWord(w,grade){saveWordState(w,scheduleReview(pFor(w),grade!=="again"));nextCard()}
-function nextCard(){if(study.index<study.cards.length-1){study.index++;study.revealed=false;study.locked=false;renderStudy()}else{study.index=study.cards.length;studyNode("studyContent").innerHTML='<div class="review-empty"><svg><use href="#i-spark"/></svg><h3>جلسه به پایان رسید.</h3><p>'+faNum(study.cards.length)+' کارت بررسی شد. پاسخ‌های درست این آزمون: '+(study.mode==="quiz"?faNum(study.correct)+" از "+faNum(study.cards.length):"فلش‌کارت‌ها مرور شدند")+'. استمرار، حافظه را می‌سازد.</p>'+sessionReviewSummary(study.cards)+'<button class="btn-primary" id="sessionAgain">یک جلسه‌ی دیگر</button> <button class="btn-secondary" id="sessionHome">بازگشت به خانه</button></div>';$("sessionAgain").onclick=()=>startSession(study.mode==="quiz"?"quiz":"flash");$("sessionHome").onclick=()=>changeView("home");studyNode("studyCounter").textContent=faNum(study.cards.length)+" / "+faNum(study.cards.length);studyNode("studyProgress").style.width="100%";progress.sessions++;recordActivity();persistProgress();renderAll()}}
+function nextCard(){if(study.index<study.cards.length-1){study.index++;study.maxVisitedIndex=Math.max(Number(study.maxVisitedIndex)||0,study.index);study.revealed=false;study.locked=false;renderStudy()}else{study.index=study.cards.length;studyNode("studyContent").innerHTML='<div class="review-empty"><svg><use href="#i-spark"/></svg><h3>جلسه به پایان رسید.</h3><p>'+faNum(study.cards.length)+' کارت بررسی شد. پاسخ‌های درست این آزمون: '+(study.mode==="quiz"?faNum(study.correct)+" از "+faNum(study.cards.length):"فلش‌کارت‌ها مرور شدند")+'. استمرار، حافظه را می‌سازد.</p>'+sessionReviewSummary(study.cards)+'<button class="btn-primary" id="sessionAgain">یک جلسه‌ی دیگر</button> <button class="btn-secondary" id="sessionHome">بازگشت به خانه</button></div>';$("sessionAgain").onclick=()=>startSession(study.mode==="quiz"?"quiz":"flash");$("sessionHome").onclick=()=>changeView("home");studyNode("studyCounter").textContent=faNum(study.cards.length)+" / "+faNum(study.cards.length);studyNode("studyProgress").style.width="100%";progress.sessions++;recordActivity();persistProgress();renderAll()}}
 let modalReturnFocus=null;
 function setModalBackgroundInert(open){const app=document.querySelector(".app"),footer=document.querySelector(".site-footer");if(app){app.inert=open;app.setAttribute("aria-hidden",String(open))}if(footer){footer.inert=open;footer.setAttribute("aria-hidden",String(open))}document.body.classList.toggle("modal-open",open)}
 function hasOpenModal(){return!!document.querySelector(".detail-overlay.open,.command-overlay.open,.auth-overlay.open")}
@@ -562,15 +563,26 @@ if(mobileMoreToggle&&mobileMorePanel){mobileMoreToggle.addEventListener("click",
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mobileMorePanel&&!mobileMorePanel.hidden){e.preventDefault();closeMobileMore(true)}});
 document.querySelectorAll("[data-mode]").forEach(b=>{const run=()=>startSession(b.dataset.mode==="saved"?"saved":b.dataset.mode);b.addEventListener("click",run);b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();run()}})});
 
-$("heroStart").onclick=()=>startSession("flash");$("homeEmptyStart").onclick=()=>startSession("flash");$("heroDictionary").onclick=()=>changeView("dictionary");$("reviewSavedBtn").onclick=()=>{if(savedWords().length)startSession("saved");else toast("هنوز کلمه‌ای نشان نشده است.")};
+$("heroStart").onclick=()=>startSession("flash");$("homeEmptyStart").onclick=()=>startSession("flash");$("heroDictionary").onclick=()=>changeView("dictionary");$("homeReviewStart").onclick=()=>{const due=dueWords();if(due.length)startSession("flash",due);else toast("در حال حاضر واژه‌ای برای مرور زمان‌بندی نشده است.")};$("flashThemeLight").addEventListener("click",()=>setTheme("light"));$("flashThemeDark").addEventListener("click",()=>setTheme("dark"));$("reviewSavedBtn").onclick=()=>{if(savedWords().length)startSession("saved");else toast("هنوز کلمه‌ای نشان نشده است.")};
 let dictSearchDebounce=null;$("dictSearch").addEventListener("input",()=>{dictPage=0;clearTimeout(dictSearchDebounce);dictSearchDebounce=setTimeout(renderDictionary,90)});$("typeFilter").onchange=()=>{dictPage=0;renderDictionary()};$("groupFilter").onchange=()=>{dictPage=0;renderDictionary()};$("prevPage").onclick=()=>{dictPage=Math.max(0,dictPage-1);renderDictionary()};$("nextPage").onclick=()=>{dictPage++;renderDictionary()};
 $("wordList").addEventListener("click",e=>{const save=e.target.closest("[data-save-id]");if(save){e.stopPropagation();const w=wordById.get(save.dataset.saveId);if(w)toggleSaved(w);return}const row=e.target.closest("[data-word-id]");if(row)openDetail(wordById.get(row.dataset.wordId))});
 $("savedList").addEventListener("click",e=>{const pageButton=e.target.closest("[data-saved-page]");if(pageButton){const maxPage=Math.max(0,Math.ceil(savedWords().length/SAVED_PAGE_SIZE)-1);savedPage=Math.max(0,Math.min(maxPage,savedPage+(pageButton.dataset.savedPage==="next"?1:-1)));renderSaved();return}const save=e.target.closest("[data-save-id]");if(save){e.stopPropagation();const w=wordById.get(save.dataset.saveId);if(w)toggleSaved(w);return}const row=e.target.closest("[data-word-id]");if(row)openDetail(wordById.get(row.dataset.wordId))});
 $("openSearch").onclick=openCommand;$("closeSearch").onclick=()=>closeModal("commandOverlay");let commandSearchDebounce=null;$("commandSearch").addEventListener("input",e=>{const value=e.target.value;clearTimeout(commandSearchDebounce);commandSearchDebounce=setTimeout(()=>renderCommand(value),75)});$("commandOverlay").addEventListener("click",e=>{if(e.target===$("commandOverlay"))closeModal("commandOverlay")});$("detailOverlay").addEventListener("click",e=>{if(e.target===$("detailOverlay"))closeModal("detailOverlay")});
-function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(THEME_KEY,t)}catch(err){console.warn("Theme preference could not be saved.",err)}const themeColor=document.querySelector('meta[name="theme-color"]');if(themeColor)themeColor.content=t==="dark"?"#0c1728":"#f3efe6";$("themeToggle").innerHTML=svg(t==="dark"?"sun":"moon");$("themeToggle").setAttribute("aria-label",t==="dark"?"تغییر به پوسته روشن":"تغییر به پوسته تاریک")}
+function setTheme(t){
+  document.documentElement.dataset.theme=t;
+  try{localStorage.setItem(THEME_KEY,t)}catch(err){console.warn("Theme preference could not be saved.",err)}
+  const themeColor=document.querySelector('meta[name="theme-color"]');
+  if(themeColor)themeColor.content=t==="dark"?"#0f0e24":"#f3f4ff";
+  $("themeToggle").innerHTML=svg(t==="dark"?"sun":"moon");
+  $("themeToggle").setAttribute("aria-label",t==="dark"?"تغییر به پوسته روشن":"تغییر به پوسته تاریک");
+  const light=$("flashThemeLight"),dark=$("flashThemeDark");
+  if(light)light.setAttribute("aria-pressed",String(t==="light"));
+  if(dark)dark.setAttribute("aria-pressed",String(t==="dark"));
+}
 $("themeToggle").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 $("exitStudy").onclick=()=>changeView("home");
 $("exitQuiz").onclick=()=>changeView("home");
+document.addEventListener("keydown",e=>{if(activeView==="learn"&&study.mode!=="quiz"&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest("input,textarea,select")){if(e.key==="ArrowLeft"){e.preventDefault();navigateStudy(1)}else if(e.key==="ArrowRight"){e.preventDefault();navigateStudy(-1)}}});
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openCommand()}const modal=document.querySelector(".detail-overlay.open,.command-overlay.open,.auth-overlay.open");if(e.key==="Escape"&&modal){e.preventDefault();closeModal(modal.id);return}if(e.key==="Tab"&&modal){const items=[...modal.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetWidth||el.offsetHeight||el===document.activeElement);if(!items.length){e.preventDefault();modal.focus();return}const first=items[0],last=items[items.length-1];if(e.shiftKey&&(document.activeElement===first||!modal.contains(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){e.preventDefault();first.focus()}}});
 $("authOpen").addEventListener("click",openAuth);$("authSignOutTop").addEventListener("click",()=>signOutWortin($("authSignOutTop")));$("authClose").addEventListener("click",()=>closeModal("authOverlay"));$("authOverlay").addEventListener("click",e=>{if(e.target===$("authOverlay"))closeModal("authOverlay")});$("authLoginTab").addEventListener("click",()=>{authMode="login";renderAuthMode()});$("authSignupTab").addEventListener("click",()=>{authMode="signup";renderAuthMode()});$("authForgot").addEventListener("click",()=>{authMode="recovery";renderAuthMode();$("authEmail").focus()});$("authPasswordToggle").addEventListener("click",()=>togglePasswordVisibility("authPassword","authPasswordToggle"));$("authConfirmToggle").addEventListener("click",()=>togglePasswordVisibility("authConfirm","authConfirmToggle"));$("authForm").addEventListener("submit",submitAuth);$("authSignOut").addEventListener("click",signOutWortin);renderAuthControls();renderAuthMode();
 if(authClient){authClient.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){authMode="updatePassword";setTimeout(()=>{renderAuthControls();renderAuthMode();$("authOverlay").classList.add("open");$("authOverlay").setAttribute("aria-hidden","false");setModalBackgroundInert(true);$("authPassword").focus()},0)}setTimeout(()=>{activateAuthSession(session)},0)});authClient.auth.getSession().then(({data,error})=>{if(error)throw error;return activateAuthSession(data.session)}).catch(err=>{console.warn("Could not initialize auth session.",err)})}else{console.error("Supabase Auth client unavailable; login is disabled.")}

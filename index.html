@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F7F8FC">
+<meta name="theme-color" content="#f3f4ff">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <meta property="og:locale" content="fa_IR">
@@ -32,8 +32,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap">
 <script src="./theme-init.js"></script>
 <link rel="stylesheet" href="./styles.css?v=dec06-theme-foundation-1">
-<link rel="stylesheet" href="./redesign.css?v=dec06-dashboard-1">>
-
+<link rel="stylesheet" href="./redesign.css?v=dec06-dashboard-2">
+<link rel="stylesheet" href="./dashboard.css?v=dec06-dashboard-1">
+<link rel="stylesheet" href="./flashcards.css?v=dec06-flashcards-1">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="icon" type="image/webp" href="./assets/wortin-logo.webp">
 </head>
@@ -120,107 +121,87 @@
   </header>
 
   <section class="view active" id="view-home">
-  <section class="hero" aria-labelledby="heroTitle">
-    <div class="hero-copy">
-      <div class="hero-kicker"><b></b><span>مسیر یادگیری شخصی تو · آلمانی تا B1</span></div>
-      <h1 id="heroTitle">هر روز یک قدم<br><span>قوی‌تر یاد بگیر.</span></h1>
-      <p>با Wortin، واژگان آلمانی را هدفمند تمرین کن؛ با مثال‌های روشن، فلش‌کارت و مرور هوشمند، آموخته‌ها را ماندگار کن.</p>
-      <div class="hero-buttons">
-        <button type="button" class="btn-primary" id="heroStart"><svg><use href="#i-bolt"/></svg>شروع یادگیری</button>
-        <button type="button" class="btn-secondary" id="heroDictionary">مشاهده واژه‌ها <svg><use href="#i-arrow"/></svg></button>
+  <div class="dashboard-view">
+    <section class="dh-hero" aria-labelledby="dashboardHeroTitle">
+      <div class="dh-streak">
+        <svg class="dh-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2c1.7 3.2 5.2 5 5.2 9.2A5.2 5.2 0 1 1 6.8 11c0-1.6.7-3 2-4.4.2 2.2 1.4 3.2 2.2 3.4C10.7 6.8 11.1 4.2 12 2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <strong id="homeStreak">۰</strong><span>روز فعالیت متوالی</span>
       </div>
-    </div>
-    <div class="hero-art">
-      <div class="hero-art-glow" aria-hidden="true"></div>
-      <img class="hero-illustration" src="./assets/hero-learning.webp" alt="هدفون و کتاب‌های سه‌بعدی برای یادگیری زبان" width="768" height="512" fetchpriority="high" decoding="async">
-      <span class="hero-speech-tag" aria-hidden="true">Hallo!</span>
-    </div>
-  </section>
-
-  <div class="stats-grid" aria-label="خلاصه وضعیت یادگیری">
-    <article class="stat-card stat-card-total">
-      <div class="stat-head"><span>واژگان در دسترس</span><span class="stat-icon"><svg><use href="#i-book"/></svg></span></div>
-      <div class="stat-value" id="statTotal">—</div>
-      <div class="stat-foot">واژگان آلمانی تا سطح B1</div>
-    </article>
-    <article class="stat-card stat-card-known">
-      <div class="stat-head"><span>واژه‌های مسلط‌شده</span><span class="stat-icon"><svg><use href="#i-check"/></svg></span></div>
-      <div class="stat-value" id="statKnown">0</div>
-      <div class="stat-foot"><span class="tiny-arrow" id="knownPercent">0%</span> از کل واژه‌ها</div>
-    </article>
-    <article class="stat-card stat-card-due">
-      <div class="stat-head"><span>نیازمند مرور</span><span class="stat-icon"><svg><use href="#i-refresh"/></svg></span></div>
-      <div class="stat-value" id="statDue">0</div>
-      <div class="stat-foot">برای تثبیت در حافظه</div>
-    </article>
-    <article class="stat-card stat-card-sessions">
-      <div class="stat-head"><span>جلسات تمرین</span><span class="stat-icon"><svg><use href="#i-target"/></svg></span></div>
-      <div class="stat-value" id="statSessions">0</div>
-      <div class="stat-foot">جلسات تکمیل‌شده</div>
-    </article>
-  </div>
-
-  <section class="home-empty-state" id="homeEmptyState" hidden aria-labelledby="homeEmptyTitle">
-    <div class="home-empty-copy">
-      <span class="home-empty-kicker">شروع یادگیری</span>
-      <p id="homeEmptyTitle" class="home-empty-title"><strong>اولین تمرینت را شروع کن</strong></p>
-      <p>هنوز تمرینی ثبت نشده است. با چند فلش‌کارت کوتاه شروع کن؛ پیشرفتت از همین‌جا ثبت می‌شود.</p>
-    </div>
-    <button type="button" class="btn-primary" id="homeEmptyStart">شروع با فلش‌کارت</button>
-  </section>
-
-  <div class="section-head home-section-heading"><div><h2>انتخاب کن و شروع کن</h2><p>پیشرفت، ادامه تمرین و مرور واژه‌ها را در یک نگاه دنبال کن.</p></div></div>
-
-  <section class="home-workspace" aria-label="نمای کلی یادگیری">
-    <article class="lower-card weekly-card">
-      <div class="weekly-head">
-        <div><h3>پیشرفت هفتگی</h3><p>تعداد واژه‌های تمرین‌شده در ۷ روز اخیر</p></div>
-        <span class="weekly-period">۷ روز اخیر</span>
-      </div>
-      <div class="chart-bars" id="weekChart" role="img" aria-label="نمودار فعالیت روزانه در هفته اخیر"></div>
-    </article>
-
-    <article class="lower-card continue-card">
-      <div class="home-card-heading">
-        <div class="home-card-icon continue-icon"><svg><use href="#i-layers"/></svg></div>
-        <div><span class="home-card-kicker">ادامه مسیر</span><h3>ادامه یادگیری</h3></div>
-        <span class="home-play-mark" aria-hidden="true"><svg><use href="#i-bolt"/></svg></span>
-      </div>
-      <div class="continue-course">
-        <div class="continue-cover" aria-hidden="true"><svg><use href="#i-book"/></svg><span>DE</span></div>
-        <div class="continue-copy">
-          <span class="course-level">واژگان آلمانی · B1</span>
-          <strong>فلش‌کارت هوشمند</strong>
-          <small>تمرین و مرور فاصله‌دار</small>
+      <div class="dh-hero-copy">
+        <span class="dh-kicker">DEUTSCH · یادگیری هوشمند تا B1</span>
+        <h1 id="dashboardHeroTitle">هر روز <em>قوی‌تر</em> آلمانی یاد بگیر.</h1>
+        <p>با Wortin، واژگان آلمانی را با مثال واقعی، فلش‌کارت و مرور فاصله‌دار تمرین کن؛ هر روز کمی جلوتر برو.</p>
+        <div class="dh-cta">
+          <button type="button" class="dh-button dh-button-lime" id="heroStart"><svg class="dh-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>شروع یادگیری</button>
+          <button type="button" class="dh-button dh-button-line" id="heroDictionary"><svg class="dh-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5V22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>مشاهده واژه‌ها</button>
         </div>
       </div>
-      <div class="continue-goal">
-        <div class="continue-goal-copy"><span>هدف روزانه</span><strong id="goalCount">۰ از ۱۰ واژه</strong></div>
-        <div class="goal-ring" id="goalRing" style="--progress:0%"><b id="goalPercent">0%</b></div>
+      <div class="dh-art" aria-hidden="true">
+        <div class="dh-orbit"></div><div class="dh-headphones"><span></span></div>
+        <div class="dh-book dh-book-back">Wörter</div><div class="dh-book dh-book-front">Deutsch</div>
+        <div class="dh-bubble">Hallo!</div><span class="dh-spark dh-spark-a">✦</span><span class="dh-spark dh-spark-b">✦</span>
       </div>
-      <div class="goal-progress"><span id="goalBar" style="width:0%"></span></div>
-      <button type="button" class="home-card-action" data-mode="flash">ادامه تمرین <svg><use href="#i-arrow"/></svg></button>
-    </article>
+    </section>
 
-    <article class="lower-card review-focus-card">
-      <div class="home-card-heading">
-        <div class="home-card-icon review-icon"><svg><use href="#i-refresh"/></svg></div>
-        <div><span class="home-card-kicker">مرور هوشمند</span><h3>واژگان نیازمند مرور</h3></div>
-      </div>
-      <div class="review-count" id="homeDueCount">0</div>
-      <p class="review-description">واژه‌هایی که زمان مرورشان رسیده است؛ مرور به‌موقع به تثبیت آن‌ها کمک می‌کند.</p>
-      <div class="review-note"><span class="review-note-dot"></span><span>فهرست بر اساس پیشرفت واقعی تو</span></div>
-      <button type="button" class="home-card-action review-action" data-view="review">مشاهده واژه‌ها <svg><use href="#i-arrow"/></svg></button>
-    </article>
-  </section>
-  <section class="home-quick-tools" aria-labelledby="homeQuickTitle">
-    <h3 id="homeQuickTitle">روش‌های دیگر تمرین</h3>
-    <div class="quick-tool-list">
-      <button type="button" class="quick-tool" data-mode="quiz"><span class="quick-tool-icon"><svg><use href="#i-target"/></svg></span><span>آزمون چهارگزینه‌ای</span><svg class="quick-tool-arrow"><use href="#i-arrow"/></svg></button>
-      <button type="button" class="quick-tool" data-mode="saved"><span class="quick-tool-icon"><svg><use href="#i-bookmark"/></svg></span><span>واژه‌های نشان‌شده</span><svg class="quick-tool-arrow"><use href="#i-arrow"/></svg></button>
-      <button type="button" class="quick-tool" data-view="daily"><span class="quick-tool-icon"><svg><use href="#i-spark"/></svg></span><span>یادگیری روزانه</span><svg class="quick-tool-arrow"><use href="#i-arrow"/></svg></button>
+    <div class="dh-stats" aria-label="شاخص‌های واقعی یادگیری">
+      <article class="dh-stat dh-stat-goal">
+        <div class="dh-stat-icon dh-icon-rose"><svg class="dh-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m12 12 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <div class="dh-stat-content"><small>هدف فعالیت روزانه</small><strong id="goalCount">۰ از ۱۰ واژه</strong><div class="dh-stat-bar"><i id="goalBar" style="width:0%"></i></div><span class="dh-stat-note">هدف روزانه بر اساس فعالیت ثبت‌شده</span></div>
+        <div class="dh-goal-ring" id="goalRing" style="--progress:0%"><b id="goalPercent">۰٪</b></div>
+      </article>
+      <article class="dh-stat">
+        <div class="dh-stat-icon dh-icon-sky"><svg class="dh-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5V22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+        <div class="dh-stat-content"><small>واژه‌های مسلط‌شده</small><strong class="dh-stat-number" id="statKnown">۰</strong><span class="dh-stat-note"><b id="knownPercent">۰٪</b> از کل واژگان</span></div>
+      </article>
+      <article class="dh-stat">
+        <div class="dh-stat-icon dh-icon-green"><svg class="dh-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19V5m6 14V9m6 10V3m6 16H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <div class="dh-stat-content"><small>جلسات تکمیل‌شده</small><strong class="dh-stat-number" id="statSessions">۰</strong><span class="dh-stat-note">جلسات تمرینی ثبت‌شده</span></div>
+      </article>
+      <article class="dh-stat">
+        <div class="dh-stat-icon dh-icon-purple"><svg class="dh-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5V22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+        <div class="dh-stat-content"><small>واژگان در دیتابیس</small><strong class="dh-stat-number" id="statTotal">—</strong><span class="dh-stat-note">مجموع واژه‌های دریافت‌شده</span></div>
+      </article>
     </div>
-  </section>
+
+    <section class="home-empty-state" id="homeEmptyState" hidden aria-labelledby="homeEmptyTitle">
+      <div class="home-empty-copy"><span class="home-empty-kicker">شروع یادگیری</span><p id="homeEmptyTitle" class="home-empty-title"><strong>اولین تمرینت را شروع کن</strong></p><p>هنوز تمرینی ثبت نشده است. با چند فلش‌کارت کوتاه شروع کن؛ پیشرفتت از همین‌جا ثبت می‌شود.</p></div>
+      <button type="button" class="btn-primary" id="homeEmptyStart">شروع با فلش‌کارت</button>
+    </section>
+
+    <div class="section-head dh-section-heading"><div><h2>انتخاب کن و شروع کن</h2><p>مرور، ادامه تمرین و فعالیت هفتگی در یک نگاه.</p></div></div>
+
+    <section class="dh-row" aria-label="وضعیت ادامه یادگیری">
+      <article class="dh-card dh-review-card">
+        <div class="dh-card-heading"><h3><svg class="dh-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>واژگان نیازمند مرور</h3></div>
+        <div class="dh-review-count" id="homeDueCount">۰</div><p class="dh-muted">واژه‌هایی که زمان مرورشان رسیده است.</p>
+        <div class="dh-review-foot"><span class="dh-dot"></span><span>بر اساس زمان‌بندی واقعی مرور تو</span></div>
+        <button type="button" class="dh-full-button dh-soft-button" id="homeReviewStart">شروع مرور</button>
+      </article>
+      <article class="dh-card dh-continue-card">
+        <div class="dh-card-heading"><h3><svg class="dh-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>ادامه یادگیری</h3><span class="dh-play-chip"><svg class="dh-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z" fill="currentColor"/></svg></span></div>
+        <div class="dh-lesson">
+          <div class="dh-lesson-art" aria-hidden="true"><div class="dh-lesson-sun"></div><div class="dh-lesson-building"></div><div class="dh-lesson-book"></div></div>
+          <div class="dh-lesson-copy"><small>واژگان آلمانی</small><strong>فلش‌کارت هوشمند</strong><span id="homeKnownSummary">۰ واژه مسلط‌شده</span></div>
+        </div>
+        <div class="dh-continue-footer"><span>واژه‌های نشان‌شده</span><strong id="homeSavedCount">۰</strong></div>
+        <button type="button" class="dh-full-button" data-mode="flash">شروع تمرین <svg class="dh-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </article>
+      <article class="dh-card dh-chart-card">
+        <div class="dh-card-heading"><div><h3><svg class="dh-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m6 7H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>پیشرفت هفتگی</h3><p class="dh-muted">تعداد واژه‌های یکتای تمرین‌شده در هر روز</p></div><span class="dh-period">۷ روز اخیر</span></div>
+        <svg id="weekChart" class="dh-chart" viewBox="0 0 700 230" role="img" aria-label="نمودار فعالیت واقعی هفت روز اخیر" preserveAspectRatio="none"></svg>
+      </article>
+    </section>
+
+    <section class="home-quick-tools" aria-labelledby="homeQuickTitle">
+      <h3 id="homeQuickTitle">روش‌های دیگر تمرین</h3>
+      <div class="quick-tool-list">
+        <button type="button" class="quick-tool" data-mode="quiz"><span class="quick-tool-icon"><svg><use href="#i-target"/></svg></span><span>آزمون چهارگزینه‌ای</span><svg class="quick-tool-arrow"><use href="#i-arrow"/></svg></button>
+        <button type="button" class="quick-tool" data-mode="saved"><span class="quick-tool-icon"><svg><use href="#i-bookmark"/></svg></span><span>واژه‌های نشان‌شده</span><svg class="quick-tool-arrow"><use href="#i-arrow"/></svg></button>
+        <button type="button" class="quick-tool" data-view="daily"><span class="quick-tool-icon"><svg><use href="#i-spark"/></svg></span><span>یادگیری روزانه</span><svg class="quick-tool-arrow"><use href="#i-arrow"/></svg></button>
+      </div>
+    </section>
+    <span id="statDue" hidden aria-hidden="true">۰</span>
+  </div>
 </section>
 
 <section class="view" id="view-listening"><div id="learning-media"><div class="empty">در حال آماده‌سازی بخش شنیداری…</div></div></section>
@@ -235,32 +216,28 @@
     <div class="review-empty"><svg aria-hidden="true"><use href="#i-target"/></svg><h3>بخش آزمون‌ها در حال آماده‌سازی است.</h3><p>نمونه‌ها پس از بررسی و اتصال منابع معتبر در اینجا قرار می‌گیرند؛ فعلاً آزمون رسمی‌ای در سایت بارگذاری نشده است.</p></div>
   </section>
 
-  <section class="view" id="view-learn">
-    <div class="study-shell">
-      <header class="study-heading-row">
-        <div class="study-heading-copy">
-          <div class="study-kicker"><span></span> فضای تمرین</div>
-          <h2>فلش‌کارت‌ها</h2>
-          
+  <section class="view" id="view-learn" aria-labelledby="flashFocusTitle">
+  <div class="study-shell flash-focus-shell">
+    <header class="fc-top">
+      <div class="fc-brand"><img src="./assets/wortin-logo.webp" width="38" height="38" alt=""><span>WORTIN</span></div>
+      <div class="fc-top-actions">
+        <div class="fc-theme-controls" role="group" aria-label="حالت نمایش">
+          <button type="button" id="flashThemeLight" aria-label="حالت روشن" aria-pressed="false"><svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+          <button type="button" id="flashThemeDark" aria-label="حالت تیره" aria-pressed="false"><svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14A8.9 8.9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
         </div>
-        <button class="study-exit-button" id="exitStudy" type="button" aria-label="خروج از تمرین">
-          <svg aria-hidden="true"><use href="#i-close"/></svg><span>خروج از تمرین</span>
-        </button>
-      </header>
-      <div class="study-top">
-        <div class="study-progress-meta">
-          <span>پیشرفت این جلسه</span>
-          <strong class="study-counter" id="studyCounter">کارت ۰ از ۱۲</strong>
-        </div>
-        <div class="progress-line" role="progressbar" aria-label="پیشرفت جلسه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <span id="studyProgress"></span>
-        </div>
+        <button type="button" class="fc-back-button" id="exitStudy"><svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>بازگشت</span></button>
       </div>
-      <div id="studyContent"></div>
+    </header>
+    <div class="fc-progress-row">
+      <div class="fc-progress-track" role="progressbar" aria-label="پیشرفت فلش‌کارت‌ها" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="studyProgress"></span></div>
+      <strong id="studyCounter" class="fc-counter" aria-live="polite">کارت ۰ از ۱۲</strong>
     </div>
-  </section>
+    <p id="studyDueCount" class="fc-due-note" role="status" aria-live="polite"></p>
+    <div id="studyContent"><div class="empty">برای شروع، واژه‌ها از دیتابیس دریافت می‌شوند…</div></div>
+  </div>
+</section>
 
-  <section class="view" id="view-quiz">
+<section class="view" id="view-quiz">
     <div class="study-shell">
       <header class="study-heading-row">
         <div class="study-heading-copy">
@@ -372,7 +349,7 @@
 </section></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
-<script src="./app.js?v=dec06-dashboard-1" defer></script>
+<script src="./app.js?v=dec06-backend-sync-1" defer></script>
 <script src="./pwa-register.js" defer></script>
 
 

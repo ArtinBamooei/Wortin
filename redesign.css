@@ -359,3 +359,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .quick-tool-arrow{margin-right:auto;flex:none;color:var(--muted2)}
 :root[data-theme="dark"] .quick-tool-icon{background:rgba(119,121,255,.15)}
 @media(max-width:620px){.home-quick-tools{padding:13px;border-radius:15px}.quick-tool-list{grid-template-columns:1fr}.quick-tool{font-size:12px}}
+/* Unify the app shell with the palette supplied in the dashboard and flashcard references. */
+:root[data-theme="light"]{--bg:#f4f5ff;--panel:#fff;--panel2:#eceafe;--panel3:#e6e8f5;--line:#e6e8f5;--text:#1b1b3a;--muted:#6b6f8d;--muted2:#6b6f8d;--lime:#c4f542;--lime2:#4f46e5;--violet:#8b5cf6;--orange:#f59e0b;--blue:#0ea5e9;--primary:#4f46e5;--success:#16a34a;--shadow:0 8px 24px rgba(30,27,75,.06)}
+:root[data-theme="dark"]{--bg:#0f0e24;--panel:#191838;--panel2:#2a2766;--panel3:#2c2b5c;--line:#2a2956;--text:#eceafe;--muted:#9a9cc4;--muted2:#9a9cc4;--lime:#bce94a;--lime2:#8b84ff;--violet:#a78bfa;--orange:#fbbf24;--blue:#6ea8ff;--primary:#8b84ff;--success:#34d399;--shadow:0 8px 24px rgba(0,0,0,.35)}
+:root[data-theme="light"] .auth-open-button{color:#172000;background:#c4f542}
+:root[data-theme="dark"] .auth-open-button{color:#1a210a;background:#bce94a}
+:root[data-theme="dark"] .auth-card{background:var(--panel)}
+:root[data-theme="dark"] .topbar{background:color-mix(in srgb,var(--bg) 90%,transparent)}
