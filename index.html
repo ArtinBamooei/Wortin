@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wortin | داشبورد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Inter:wght@500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080a; --bg2:#0b0e10;
+  --panel:#12161835; --card-a:#15191b; --card-b:#0f1214;
+  --tile:#1a1f21; --line:#252b2e; --line2:#2f373a;
+  --text:#f5f7f6; --muted:#9aa4a7; --faint:#6c7679;
+  --lime:#c8f31d; --lime2:#a9d80f; --emerald:#10d9a0; --emerald2:#0bb386;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.8);
+  --grad:linear-gradient(135deg,var(--lime),var(--emerald));
+  --hero-fade:#0e1213;
+}
+[data-theme="light"]{
+  --bg:#eef1f0; --bg2:#f6f8f7; --card-a:#ffffff; --card-b:#f7f9f8;
+  --tile:#eef2f0; --line:#dde3e1; --line2:#cfd7d4;
+  --text:#101516; --muted:#5b6669; --faint:#8a9598;
+  --shadow:0 18px 40px -22px rgba(20,40,30,.35);
+  --hero-fade:#ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Vazirmatn','Inter',system-ui,sans-serif;
+  background:
+    radial-gradient(900px 420px at 70% -10%, rgba(200,243,29,.07), transparent 60%),
+    radial-gradient(700px 400px at 10% 110%, rgba(16,217,160,.06), transparent 60%),
+    var(--bg);
+  color:var(--text); min-height:100vh; line-height:1.5; overflow-x:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.ic{width:1.25em;height:1.25em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ============ LAYOUT ============ */
+.app{display:grid;grid-template-columns:268px 1fr;gap:22px;padding:16px;min-height:100vh;max-width:1680px;margin:0 auto}
+
+/* ============ SIDEBAR (right in RTL) ============ */
+.sidebar{
+  position:sticky;top:16px;height:calc(100vh - 32px);
+  display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid var(--line);border-radius:26px;
+  background:linear-gradient(180deg,var(--card-a),var(--card-b));
+  box-shadow:var(--shadow);
+}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;padding:28px 20px 18px;direction:ltr}
+.brand .name{font:600 30px/1 'Inter',sans-serif;letter-spacing:-.5px}
+.nav{padding:8px 14px;display:flex;flex-direction:column;gap:4px;position:relative;z-index:2}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;
+  color:var(--text);font-weight:500;font-size:15px;width:100%;text-align:right;transition:.2s;
+}
+.nav-item:hover{background:var(--tile)}
+.nav-item .chev{margin-inline-start:auto;color:var(--muted);transition:.25s;width:1em;height:1em}
+.nav-item.open .chev{transform:rotate(180deg)}
+.nav-item.active{
+  background:linear-gradient(90deg,var(--lime) 0%,#7fb810 100%);
+  color:#0a0d0a;font-weight:800;box-shadow:0 10px 26px -10px rgba(200,243,29,.65);
+}
+.nav-item.active .ic{stroke:#0a0d0a;fill:#0a0d0a}
+.nav-item .ic{width:22px;height:22px}
+.sub{display:none;flex-direction:column;gap:2px;padding:2px 14px 6px 0;margin-inline-start:0}
+.sub.open{display:flex}
+.sub a{
+  display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;margin-inline-start:34px;
+  color:var(--muted);font-size:14px;text-decoration:none;border-radius:12px;transition:.2s;
+}
+.sub a:hover{color:var(--text)}
+.sub a::after{content:"";margin-inline-start:auto;width:9px;height:9px;border-radius:50%;background:#4a5356}
+.sub a.on{color:var(--text)}
+.sub a.on::after{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.sep{height:1px;background:var(--line);margin:10px 8px}
+.skyline{margin-top:auto;position:relative;height:260px;pointer-events:none}
+.skyline svg.city{position:absolute;inset:auto 0 0 0;width:100%;height:100%}
+.skyline .glow{position:absolute;inset:0;background:radial-gradient(260px 160px at 50% 100%,rgba(200,243,29,.28),transparent 70%)}
+.viel{
+  position:absolute;bottom:28px;right:26px;font:700 29px/1 'Caveat',cursive;color:var(--lime);
+  transform:rotate(-9deg);direction:ltr;text-shadow:0 0 14px rgba(200,243,29,.45);white-space:nowrap;
+}
+.viel svg{position:absolute;left:-6px;bottom:-14px;width:150px;height:18px}
+
+/* ============ MAIN ============ */
+.main{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+/* topbar (forced LTR so controls sit on the left like the design) */
+.topbar{
+  direction:ltr;position:relative;display:flex;align-items:center;gap:14px;
+  padding:6px 8px 16px;border-bottom:1px solid var(--line);
+}
+.topbar::after{
+  content:"";position:absolute;right:0;top:-20px;width:46%;height:90px;pointer-events:none;
+  background:
+   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 90' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%23c8f31d' stop-opacity='0'/><stop offset='1' stop-color='%23c8f31d'/></linearGradient></defs><path d='M0 90 C 240 90, 420 70, 600 0' fill='none' stroke='url(%23g)' stroke-width='2.5'/></svg>") no-repeat right top/100% 100%;
+}
+.user{display:flex;align-items:center;gap:12px;padding-right:18px;border-right:1px solid var(--line);}
+.avatar{
+  width:58px;height:58px;border-radius:50%;padding:3px;background:conic-gradient(var(--lime),var(--emerald),var(--lime));
+  display:grid;place-items:center;
+}
+.avatar span{
+  width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font:700 22px 'Inter';color:#0a0d0a;
+  background:radial-gradient(circle at 35% 30%,#e8ffa0,#9ccf10 70%);
+}
+.user .uname{display:flex;align-items:center;gap:6px;font:500 17px 'Inter'}
+.bell{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--tile)}
+.bell .ic{width:22px;height:22px}
+.bell i{position:absolute;top:9px;right:11px;width:10px;height:10px;border-radius:50%;background:#ff3b3b;border:2px solid var(--card-a)}
+.theme{display:flex;padding:4px;border-radius:999px;background:var(--tile);border:1px solid var(--line)}
+.theme button{width:38px;height:34px;border-radius:999px;display:grid;place-items:center;color:var(--muted);transition:.25s}
+.theme button.on{background:var(--line2);color:var(--text)}
+.theme .ic{width:19px;height:19px}
+
+/* cards */
+.card{
+  position:relative;border:1px solid var(--line);border-radius:24px;padding:20px 24px;
+  background:linear-gradient(180deg,var(--card-a),var(--card-b));box-shadow:var(--shadow);
+}
+.card h3{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin-bottom:14px}
+.card h3 .ic{width:26px;height:26px;color:var(--lime)}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative;overflow:hidden;min-height:258px;border-radius:26px;border:1px solid var(--line);
+  display:flex;align-items:center;padding:28px 40px;background:#0e1213;box-shadow:var(--shadow);isolation:isolate;
+}
+.hero .bg{
+  position:absolute;inset:0;z-index:-3;
+  background:
+    linear-gradient(180deg,rgba(255,150,40,.25),rgba(10,12,13,.1) 50%,rgba(10,12,13,.55)),
+    radial-gradient(500px 220px at 30% 85%,#b8691f55,transparent 70%),
+    linear-gradient(120deg,#22140a,#3a2412 40%,#101516);
+}
+.hero img{
+  position:absolute;left:0;top:0;width:68%;height:100%;object-fit:cover;object-position:50% 42%;z-index:-2;
+  filter:saturate(1.15) contrast(1.05) brightness(.95);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(to left,var(--hero-fade) 0%,var(--hero-fade) 30%,rgba(14,18,19,.75) 48%,rgba(14,18,19,0) 74%);
+}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,.45),transparent 40%)}
+.hero .curve{position:absolute;left:0;bottom:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.hero-text{margin-right:0;max-width:560px;position:relative;z-index:2;margin-inline-start:0}
+.hero-grid{display:flex;width:100%;justify-content:flex-start}
+.hero h1{display:flex;align-items:center;gap:12px;font-size:34px;font-weight:800;margin-bottom:12px}
+.hero h1 .wave{font-size:42px;filter:drop-shadow(0 4px 14px rgba(255,190,40,.5))}
+.hero p{color:#d5dbd9;font-size:17px;margin-bottom:26px}
+[data-theme="light"] .hero p{color:#3b4548}
+.cta{
+  display:inline-flex;align-items:center;gap:14px;padding:15px 36px;border-radius:999px;font-weight:800;font-size:19px;color:#0a0d0a;
+  background:linear-gradient(90deg,#d6ff2a,#aedc0e);box-shadow:0 14px 34px -10px rgba(200,243,29,.7),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:.25s;
+}
+.cta:hover{transform:translateY(-2px);box-shadow:0 18px 40px -10px rgba(200,243,29,.9)}
+.cta .ic{fill:#0a0d0a;stroke:#0a0d0a;width:22px;height:22px;transform:scaleX(-1)}
+.level{
+  position:absolute;left:30px;bottom:24px;z-index:3;direction:ltr;
+  padding:12px 22px 12px 18px;border-radius:20px;background:rgba(12,15,16,.72);
+  border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);
+}
+.level small{display:block;direction:rtl;color:#cfd6d4;font-size:13px;margin-bottom:2px}
+.level div{display:flex;align-items:flex-end;gap:14px}
+.level b{font:700 38px/1 'Inter';color:#fff;letter-spacing:-1px}
+.signal{display:flex;align-items:flex-end;gap:4px;height:30px;margin-bottom:4px}
+.signal i{width:7px;border-radius:2px;background:var(--lime);box-shadow:0 0 10px rgba(200,243,29,.6)}
+.signal i:nth-child(1){height:12px}.signal i:nth-child(2){height:20px}.signal i:nth-child(3){height:30px}
+.credit{position:absolute;left:12px;top:8px;font-size:10px;color:#ffffff88;z-index:3;direction:ltr}
+.credit a{color:inherit}
+
+/* ============ GRID ROWS ============ */
+.row2{display:grid;grid-template-columns:1fr 1.3fr 1.62fr;gap:18px}
+.row3{display:grid;grid-template-columns:1fr 1.18fr;gap:18px}
+
+/* streak */
+.streak .body{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.streak .num{text-align:center;flex:1}
+.streak .num b{display:block;font-size:56px;font-weight:800;line-height:1.1}
+.streak .num span{color:var(--muted);font-size:15px}
+.flame{position:relative;width:150px;height:140px;display:grid;place-items:center}
+.flame .e{font-size:112px;filter:drop-shadow(0 0 26px rgba(255,120,20,.65));animation:flick 2.2s ease-in-out infinite;transform-origin:50% 90%}
+.flame::after{content:"";position:absolute;bottom:2px;left:50%;width:130px;height:30px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,150,40,.7),transparent);border:1.5px solid rgba(255,170,60,.5)}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-1deg)}50%{transform:scale(1.06,1.03) rotate(1.5deg)}}
+.chip{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px auto 0;width:fit-content;padding:8px 22px;border-radius:999px;border:1px solid var(--line);background:var(--tile);color:var(--lime);font-size:13px;font-weight:700}
+[data-theme="light"] .chip{color:#6c8a00}
+
+/* ring */
+.progress .body{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px}
+.ring{position:relative;width:184px;height:184px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .tr{stroke:var(--line);fill:none;stroke-width:15}
+.ring .pg{fill:none;stroke:url(#rg);stroke-width:15;stroke-linecap:round;stroke-dasharray:0 999;transition:stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1)}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .mid b{font-size:34px;font-weight:800;color:var(--lime);line-height:1.1}
+.ring .mid span{font-size:13px;color:var(--muted)}
+.stats{display:flex;flex-direction:column;gap:26px;flex:1}
+.stat{display:flex;align-items:center;gap:14px}
+.stat .ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#9aa4a7}
+.stat .ico .ic{width:34px;height:34px}
+.stat b{display:block;font-size:25px;font-weight:700;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+
+/* weekly chart */
+.chart{direction:ltr;position:relative;height:196px;margin-top:10px}
+.plot{position:absolute;inset:22px 0 36px 0;border:1px solid var(--line);border-radius:16px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/7 - 1px),var(--line) calc(100%/7 - 1px) calc(100%/7)),repeating-linear-gradient(0deg,transparent 0 calc(100%/4 - 1px),var(--line) calc(100%/4 - 1px) calc(100%/4));opacity:.9}
+.bars{position:absolute;inset:22px 0 36px 0;display:grid;grid-template-columns:repeat(7,1fr);align-items:end;padding:0 3px}
+.bars .col{height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.bar{width:42px;height:0;border-radius:10px 10px 0 0;transition:height 1s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,#c8f31d,#6f9a0a);box-shadow:0 0 22px -6px rgba(200,243,29,.6)}
+.tip{position:absolute;top:-30px;left:50%;transform:translateX(-50%);padding:3px 14px;border-radius:999px;background:var(--lime);color:#0a0d0a;font:800 15px 'Vazirmatn';white-space:nowrap}
+.tip::after{content:"";position:absolute;bottom:-5px;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--lime);border-bottom:0}
+.days{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:var(--muted);font-size:13px}
+
+/* quick access */
+.quick .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 8px 16px;border-radius:18px;background:var(--tile);border:1px solid var(--line);font-size:14px;font-weight:500;transition:.25s}
+.tile:hover{transform:translateY(-4px);border-color:var(--lime);box-shadow:0 14px 28px -14px rgba(200,243,29,.5)}
+.tile .em{font-size:44px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+
+/* review words */
+.words{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.word{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 10px;border-radius:18px;background:var(--tile);border:1px solid var(--line);min-height:140px;transition:.25s}
+.word:hover{border-color:var(--emerald)}
+.word .em{font-size:44px;line-height:1.1;margin-bottom:4px}
+.word b{font:600 17px 'Inter';direction:ltr}
+.word span{font-size:13px;color:var(--muted)}
+.word .re{position:absolute;right:12px;bottom:12px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#c8f31d1c;color:var(--lime);transition:.3s}
+.word .re:hover{transform:rotate(180deg);background:#c8f31d33}
+[data-theme="light"] .word .re{color:#6c8a00}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1180px){
+  .row2,.row3{grid-template-columns:1fr 1fr}
+  .row2 .weekly{grid-column:1/-1}
+  .row3{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;padding:10px}
+  .sidebar{position:relative;height:auto;top:0}
+  .skyline{display:none}
+  .row2{grid-template-columns:1fr}
+  .hero{padding:22px;min-height:300px}
+  .hero img{width:100%;opacity:.55}
+  .hero h1{font-size:26px}
+  .level{left:16px;bottom:14px}
+  .quick .tiles{grid-template-columns:repeat(2,1fr)}
+  .words{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8f31d"/><stop offset="1" stop-color="#10d9a0"/></linearGradient>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.2 12 3l9 8.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 13l2 2 4-4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.8 6.6 19.8l1.1-6.1-4.5-4.3 6.1-.8z"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4" stroke-width="3.2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5v.1a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></symbol>
+    <symbol id="i-ring" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3-1.7-5-3-7-.5 1.5-1.5 2.5-2.5 3 .5-3-1-6.5-4-9 0 4-5 6-5 12 0 4.2 3.1 8 7.5 8z"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="m12 4 10 5-10 5L2 9z" fill="currentColor"/><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 6.5V12l3.5 2" stroke="#0e1213" stroke-width="2.2"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></symbol>
+    <symbol id="i-cycle" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4M4 13a8 8 0 0 0 14.5 4"/><path d="M5.5 3v4h4M18.5 21v-4h-4"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="62" height="40" viewBox="0 0 62 40"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#c8f31d"/><stop offset="1" stop-color="#10d9a0"/></linearGradient></defs><path d="M2 4h11l7 20 7-20h8l7 20 7-20h11L47 38H38l-7-19-7 19h-9z" fill="url(#lg)"/></svg>
+      <span class="name">Wortin</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active"><svg class="ic"><use href="#i-home"/></svg>داشبورد</button>
+      <button class="nav-item open" data-toggle="g1"><svg class="ic"><use href="#i-book"/></svg>یادگیری<svg class="ic chev"><use href="#i-chev"/></svg></button>
+      <div class="sub open" id="g1"><a href="#">فلش کارت‌ها</a><a href="#">آزمون واژگان</a><a href="#" class="on">یادگیری روزانه</a></div>
+      <div class="sep"></div>
+      <button class="nav-item" data-toggle="g2"><svg class="ic"><use href="#i-clip"/></svg>آزمون<svg class="ic chev"><use href="#i-chev"/></svg></button>
+      <div class="sub" id="g2"><a href="#">آزمون سطح‌بندی</a><a href="#">آزمون‌های من</a></div>
+      <button class="nav-item" data-toggle="g3"><svg class="ic"><use href="#i-star"/></svg>واژگان من<svg class="ic chev"><use href="#i-chev"/></svg></button>
+      <div class="sub" id="g3"><a href="#">ذخیره‌شده‌ها</a><a href="#">نیازمند مرور</a></div>
+      <button class="nav-item" data-toggle="g4"><svg class="ic"><use href="#i-bars"/></svg>پیشرفت من<svg class="ic chev"><use href="#i-chev"/></svg></button>
+      <div class="sub" id="g4"><a href="#">آمار هفتگی</a><a href="#">دستاوردها</a></div>
+      <div class="sep"></div>
+      <button class="nav-item"><svg class="ic"><use href="#i-gear"/></svg>تنظیمات</button>
+    </nav>
+    <div class="skyline"><div class="glow"></div>
+      <svg class="city" viewBox="0 0 268 260" preserveAspectRatio="xMidYEnd slice" fill="#0a0d0e">
+        <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a10"/><stop offset="1" stop-color="#050707"/></linearGradient></defs>
+        <g fill="url(#sk)" stroke="#c8f31d" stroke-opacity=".35" stroke-width=".8">
+          <path d="M126 20h3v95h-3zM122 112h11v-6l-4-8-3 8z"/><ellipse cx="127.5" cy="82" rx="9" ry="7"/>
+          <rect x="0" y="190" width="22" height="70"/><rect x="26" y="170" width="18" height="90"/><rect x="48" y="200" width="26" height="60"/><rect x="78" y="180" width="20" height="80"/><rect x="102" y="205" width="16" height="55"/><rect x="136" y="190" width="22" height="70"/><rect x="162" y="165" width="20" height="95"/><rect x="186" y="195" width="26" height="65"/><rect x="216" y="175" width="18" height="85"/><rect x="238" y="198" width="30" height="62"/>
+        </g><g fill="#c8f31d" opacity=".55"><rect x="30" y="180" width="3" height="3"/><rect x="36" y="196" width="3" height="3"/><rect x="82" y="192" width="3" height="3"/><rect x="166" y="178" width="3" height="3"/><rect x="172" y="198" width="3" height="3"/><rect x="220" y="188" width="3" height="3"/><rect x="190" y="210" width="3" height="3"/></g>
+      </svg>
+      <div class="viel">Viel Erfolg!<svg viewBox="0 0 150 18"><path d="M2 14C40 4 90 2 148 8" fill="none" stroke="#c8f31d" stroke-width="3" stroke-linecap="round"/></svg></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="user"><div class="avatar"><span>A</span></div><div class="uname">Artin <svg class="ic" style="width:16px;height:16px"><use href="#i-chev"/></svg></div></div>
+      <button class="bell" aria-label="اعلان‌ها"><svg class="ic"><use href="#i-bell"/></svg><i></i></button>
+      <div class="theme" id="theme"><button data-t="dark" class="on" aria-label="تیره"><svg class="ic"><use href="#i-moon"/></svg></button><button data-t="light" aria-label="روشن"><svg class="ic"><use href="#i-sun"/></svg></button></div>
+    </header>
+
+    <section class="hero">
+      <div class="bg"></div>
+      <img alt="Brandenburger Tor" src="https://commons.wikimedia.org/wiki/Special:FilePath/Brandenburger_Tor_abends.jpg?width=1600" onerror="this.style.display='none'">
+      <svg class="curve" viewBox="0 0 1000 260" preserveAspectRatio="none"><defs><linearGradient id="hc" x1="0" x2="1"><stop offset="0" stop-color="#c8f31d" stop-opacity="0"/><stop offset=".6" stop-color="#c8f31d" stop-opacity=".9"/><stop offset="1" stop-color="#c8f31d" stop-opacity="0"/></linearGradient></defs><path d="M560 260 C 700 250, 760 120, 880 110 S 990 120, 1000 120" fill="none" stroke="url(#hc)" stroke-width="2.5"/></svg>
+      <div class="hero-grid"><div class="hero-text"><h1><span class="wave">👋</span>سلام آرتین!</h1><p>بیایید امروز یک قدم دیگر به تسلط بر زبان آلمانی نزدیک‌تر شویم.</p><button class="cta"><svg class="ic"><use href="#i-play"/></svg>ادامه یادگیری</button></div></div>
+      <div class="level"><small>سطح فعلی شما</small><div><b>B1</b><span class="signal"><i></i><i></i><i></i></span></div></div>
+      <span class="credit">Photo: Der Wolf im Wald · <a href="https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_abends.jpg" target="_blank" rel="noopener">CC BY-SA 3.0</a></span>
+    </section>
+
+    <section class="row2">
+      <article class="card streak"><h3><svg class="ic"><use href="#i-fire"/></svg>روند یادگیری شما</h3><div class="body"><div class="num"><b>۱۳</b><span>روز متوالی</span></div><div class="flame"><span class="e">🔥</span></div></div><div class="chip"><svg class="ic" style="width:18px;height:18px"><use href="#i-cup"/></svg>عالیه! به مسیر ادامه بده</div></article>
+      <article class="card progress"><h3><svg class="ic"><use href="#i-ring"/></svg>پیشرفت کل دوره</h3><div class="body"><div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="50"/><circle class="pg" id="pg" cx="60" cy="60" r="50" data-p="67"/></svg><div class="mid"><b>۶۷٪</b><span>تکمیل شده</span></div></div><div class="stats"><div class="stat"><div class="ico"><svg class="ic"><use href="#i-cap"/></svg></div><div><b>۸۵۰</b><span>واژه یادگرفته‌شده</span></div></div><div class="stat"><div class="ico"><svg class="ic"><use href="#i-clock"/></svg></div><div><b>۲۴h</b><span>زمان مطالعه</span></div></div></div></div></article>
+      <article class="card weekly"><h3><svg class="ic"><use href="#i-cal"/></svg>فعالیت یادگیری هفته</h3><div class="chart"><div class="plot"></div><div class="bars" id="bars"></div><div class="days"><span>شنبه</span><span>یکشنبه</span><span>دوشنبه</span><span>سه‌شنبه</span><span>چهارشنبه</span><span>پنجشنبه</span><span>جمعه</span></div></div></article>
+    </section>
+
+    <section class="row3">
+      <article class="card quick"><h3><svg class="ic"><use href="#i-bolt"/></svg>دسترسی سریع</h3><div class="tiles"><button class="tile"><span class="em">📖</span>گرامر و قواعد</button><button class="tile"><span class="em">🃏</span>فلش کارت‌ها</button><button class="tile"><span class="em">📝</span>آزمون واژگان</button><button class="tile"><span class="em">🎧</span>یادگیری روزانه</button></div></article>
+      <article class="card"><h3><svg class="ic"><use href="#i-cycle"/></svg>واژگان نیازمند مرور</h3><div class="words"><div class="word"><span class="em">🌳</span><b>der Baum</b><span>درخت</span><button class="re" aria-label="مرور"><svg class="ic"><use href="#i-cycle"/></svg></button></div><div class="word"><span class="em">☕</span><b>der Kaffee</b><span>قهوه</span><button class="re" aria-label="مرور"><svg class="ic"><use href="#i-cycle"/></svg></button></div><div class="word"><span class="em">🏠</span><b>das Haus</b><span>خانه</span><button class="re" aria-label="مرور"><svg class="ic"><use href="#i-cycle"/></svg></button></div></div></article>
+    </section>
+  </main>
+</div>
+
+<script>
+const data=[40,52,78,50,72,62,95];
+const bars=document.getElementById('bars');
+data.forEach((v,i)=>{bars.insertAdjacentHTML('beforeend',`<div class="col"><div class="bar" data-h="${v}">${i===6?'<span class="tip">۹۵٪</span>':''}</div></div>`)});
+requestAnimationFrame(()=>setTimeout(()=>{document.querySelectorAll('.bar').forEach(b=>b.style.height=b.dataset.h+'%');const pg=document.getElementById('pg'),C=2*Math.PI*50;pg.style.strokeDasharray=`${C*pg.dataset.p/100} ${C}`},80));
+document.querySelectorAll('[data-toggle]').forEach(b=>{b.addEventListener('click',()=>{b.classList.toggle('open');document.getElementById(b.dataset.toggle).classList.toggle('open')})});
+const root=document.documentElement,tbtn=document.querySelectorAll('#theme button');
+function setTheme(t){root.dataset.theme=t;tbtn.forEach(x=>x.classList.toggle('on',x.dataset.t===t));try{localStorage.setItem('wortin-theme',t)}catch(e){}}
+tbtn.forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.t)));
+try{const s=localStorage.getItem('wortin-theme');if(s)setTheme(s)}catch(e){}
+</script>
+</body>
+</html>
