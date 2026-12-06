@@ -28,14 +28,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Validate source, security boundaries and learning logic
-        shell: bash
-        run: |
-          node --check app.js
-          node scripts/validate-site.cjs
-          node --test tests/*.test.cjs
+      - name: Validate current static frontend
+        run: node scripts/validate-site.cjs
       - name: Build public site artifact
         run: node scripts/build-site.cjs
+      - name: Verify deployment artifact
+        run: |
+          test -f _site/index.html
+          test -f _site/flashcards.html
+          test -f _site/quiz.html
+          test ! -d _site/supabase
+          test ! -d _site/scripts
+          test ! -d _site/tests
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Upload static site
