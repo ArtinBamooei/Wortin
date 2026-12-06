@@ -1,17 +1,31 @@
 "use strict";
+
 const fs = require("node:fs");
 const path = require("node:path");
+
 const root = path.resolve(__dirname, "..");
-const out = path.join(root, "_site");
-const files = ["index.html","404.html","app.js","styles.css","redesign.css","dashboard.css","flashcards.css","learning-media.js","learning-media.css","favicon.svg","manifest.webmanifest","sw.js","theme-init.js","pwa-register.js","robots.txt","sitemap.xml"];
-fs.rmSync(out, { recursive: true, force: true });
-fs.mkdirSync(out, { recursive: true });
-for (const file of files) {
-  const source = path.join(root, file);
-  if (!fs.existsSync(source)) throw new Error("Missing deployment asset: " + file);
-  fs.copyFileSync(source, path.join(out, file));
+const output = path.join(root, "_site");
+const pages = ["index.html", "flashcards.html", "quiz.html"];
+
+for (const page of pages) {
+  const source = path.join(root, page);
+  if (!fs.existsSync(source) || !fs.statSync(source).isFile()) {
+    throw new Error("Missing required public page: " + page);
+  }
 }
-const assets = path.join(root, "assets");
-if (!fs.existsSync(assets) || !fs.statSync(assets).isDirectory()) throw new Error("Missing assets directory.");
-fs.cpSync(assets, path.join(out, "assets"), { recursive: true });
-console.log("Built clean GitHub Pages artifact at _site.");
+
+fs.rmSync(output, { recursive: true, force: true });
+fs.mkdirSync(output, { recursive: true });
+
+for (const page of pages) {
+  fs.copyFileSync(path.join(root, page), path.join(output, page));
+}
+
+for (const optional of ["404.html", "robots.txt", "sitemap.xml"]) {
+  const source = path.join(root, optional);
+  if (fs.existsSync(source) && fs.statSync(source).isFile()) {
+    fs.copyFileSync(source, path.join(output, optional));
+  }
+}
+
+console.log("Built Wortin static site: " + pages.join(", "));
