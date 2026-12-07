@@ -62,6 +62,11 @@ async function assertSharedSidebar(page,activeLabel){
     await page.waitForFunction(()=>!document.body.classList.contains("nv-open"));
     assert.equal(await sidebar.getAttribute("aria-hidden"),"true");
     assert.equal(await sidebar.evaluate(node=>node.inert),true);
+    await page.locator("#nvOpen").click();
+    await page.waitForFunction(()=>document.body.classList.contains("nv-open"));
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(()=>!document.body.classList.contains("nv-open"));
+    assert.equal(await page.locator("#nvOpen").getAttribute("aria-expanded"),"false");
   }
 }
 
