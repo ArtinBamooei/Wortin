@@ -79,6 +79,33 @@ async function testFlashcards(browser, failures) {
   await page.close();
 }
 
+async function testWriting(browser, failures) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
+  page.on("pageerror", error => failures.push("Schreiben page error: " + error.message));
+  await page.goto(BASE_URL + "writing.html", { waitUntil: "domcontentloaded" });
+  assert.match(await page.title(), /نوشتن متن/);
+  const levels = page.locator(".levels .lv");
+  assert.equal(await levels.count(), 3, "Schreiben must show exactly the three supplied levels.");
+  assert.deepEqual(await levels.locator(".hd b").allTextContents(), ["A1", "A2", "B1"]);
+  assert.deepEqual(await levels.evaluateAll(cards => cards.map(card => card.getAttribute("href"))),
+    ["#/writing/a1", "#/writing/a2", "#/writing/b1"], "Level routes must remain identical to the supplied source.");
+  assert.equal((await page.locator("#subs .ni.on").innerText()).trim(), "نوشتن (Schreiben)");
+  await page.locator("#grp").click();
+  assert.equal(await page.locator("#grp").getAttribute("aria-expanded"), "false");
+  await page.locator("#grp").click();
+  assert.equal(await page.locator("#grp").getAttribute("aria-expanded"), "true");
+  await page.locator('[data-t="light"]').click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+  for (const width of [320, 360, 390, 430, 720, 768, 900, 1024, 1440]) {
+    await assertNoHorizontalOverflow(page, width, "Schreiben");
+    if (width <= 900) {
+      assert.equal(await page.locator(".mobile-write").evaluate(node => getComputedStyle(node).display !== "none"), true,
+        "A direct Schreiben entry must remain available in the mobile navigation.");
+    }
+  }
+  await page.close();
+}
+
 async function run() {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   const failures = [];
@@ -88,6 +115,7 @@ async function run() {
     await dashboard.goto(BASE_URL, { waitUntil: "domcontentloaded" });
     await dashboard.locator('a[href="./flashcards.html"]').first().waitFor();
     await dashboard.locator('a[href="./quiz.html"]').first().waitFor();
+    await dashboard.locator('a[href="./writing.html"]').first().waitFor();
     for (const width of [320, 360, 390, 430, 768, 900, 1024, 1440]) {
       await assertNoHorizontalOverflow(dashboard, width, "Dashboard");
     }
@@ -95,6 +123,7 @@ async function run() {
 
     await testQuiz(browser, failures);
     await testFlashcards(browser, failures);
+    await testWriting(browser, failures);
 
     const mobileQuiz = await browser.newPage({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true });
     mobileQuiz.on("pageerror", error => failures.push("Mobile quiz page error: " + error.message));
@@ -105,7 +134,7 @@ async function run() {
     await mobileQuiz.close();
 
     assert.deepEqual(failures, [], "Pages must not emit uncaught browser errors.");
-    console.log("Wortin browser smoke tests passed: dashboard links, quiz answers/results/restart/keyboard/theme, flashcard reveal/bookmark/theme, and responsive widths.");
+    console.log("Wortin browser smoke tests passed: dashboard links, quiz answers/results/restart/keyboard/theme, flashcard reveal/bookmark/theme, writing A1/A2/B1 cards, menu/theme toggle, and responsive widths.");
   } finally {
     await browser.close();
   }
