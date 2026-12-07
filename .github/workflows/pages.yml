@@ -37,6 +37,7 @@ jobs:
           test -f _site/index.html
           test -f _site/flashcards.html
           test -f _site/quiz.html
+          test -f _site/writing.html
           test ! -d _site/supabase
           test ! -d _site/scripts
           test ! -d _site/tests
