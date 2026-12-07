@@ -33,7 +33,7 @@
   let drawerOpen=false;
   const setDrawer=open=>{
     const next=Boolean(open&&media.matches);
-    drawerOpen=next;
+    const wasOpen=drawerOpen;\n    drawerOpen=next;
     document.body.classList.toggle("nv-open",next);
     sidebar.inert=media.matches&&!next;
     sidebar.setAttribute("aria-hidden",String(media.matches&&!next));
@@ -45,7 +45,7 @@
     if(next){
       const first=$("a[href],button:not([disabled])",sidebar);
       if(first)first.focus({preventScroll:true});
-    }else if(trigger&&drawerOpen===false&&media.matches){
+    }else if(wasOpen&&trigger&&media.matches){
       trigger.focus({preventScroll:true});
     }
   };
