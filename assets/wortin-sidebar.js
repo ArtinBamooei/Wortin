@@ -33,7 +33,8 @@
   let drawerOpen=false;
   const setDrawer=open=>{
     const next=Boolean(open&&media.matches);
-    const wasOpen=drawerOpen;\n    drawerOpen=next;
+    const wasOpen=drawerOpen;
+    drawerOpen=next;
     document.body.classList.toggle("nv-open",next);
     sidebar.inert=media.matches&&!next;
     sidebar.setAttribute("aria-hidden",String(media.matches&&!next));
