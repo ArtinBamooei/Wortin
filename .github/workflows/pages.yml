@@ -15,12 +15,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  verify-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     permissions:
       contents: read
       pages: write
@@ -28,9 +28,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Validate current static frontend
-        run: node scripts/validate-site.cjs
-      - name: Build public site artifact
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Validate source and JavaScript syntax
+        run: |
+          node scripts/validate-site.cjs
+          node --check scripts/build-site.cjs
+          node --check assets/wortin-sidebar.js
+          node --check scripts/validate-site.cjs
+          node --check tests/browser-smoke.cjs
+      - name: Build public site
         run: node scripts/build-site.cjs
       - name: Verify deployment artifact
         run: |
@@ -43,9 +52,30 @@ jobs:
           test ! -d _site/supabase
           test ! -d _site/scripts
           test ! -d _site/tests
+          test ! -f _site/README.md
+          grep -q 'wortin-sidebar.css?v=' _site/index.html
+          grep -q 'wortin-sidebar.js?v=' _site/index.html
+      - name: Install pinned Playwright
+        run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Serve built application
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory _site >/tmp/wortin-http.log 2>&1 &
+          echo $! >/tmp/wortin-http.pid
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/wortin-http.log
+          exit 1
+      - name: Run desktop, tablet and mobile browser tests
+        run: node tests/browser-smoke.cjs
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - name: Upload static site
+      - name: Upload verified site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
