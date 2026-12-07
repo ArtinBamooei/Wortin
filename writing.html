@@ -191,36 +191,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
 </defs></svg>
 
-<div class="app">
+<div class="app wortin-layout">
 
   <!-- ===== SIDEBAR ===== -->
-  <aside class="sidebar">
-    <div class="brand">
-      <svg width="76" height="46" viewBox="0 0 62 40"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#9bff3a"/><stop offset="1" stop-color="#2fbf5a"/></linearGradient></defs><path d="M2 4h11l7 20 7-20h8l7 20 7-20h11L47 38H38l-7-19-7 19h-9z" fill="url(#lg)"/></svg>
-      <span>Wortin</span>
-    </div>
-    <nav class="nav">
-      <a class="ni" href="./index.html"><svg class="ic"><use href="#i-home"/></svg>داشبورد</a>
-      <div class="sep"></div>
-      <button class="ni grp open" id="grp" type="button" aria-expanded="true" aria-controls="subs"><svg class="ic fill"><use href="#i-book"/></svg>یادگیری<svg class="ic chev"><use href="#i-chev"/></svg></button>
-      <div class="subs" id="subs">
-        <a class="ni" href="./flashcards.html"><svg class="ic"><use href="#i-cards"/></svg>فلش‌کارت‌ها</a>
-        <a class="ni" href="./quiz.html"><svg class="ic"><use href="#i-check"/></svg>آزمون واژگان</a>
-        <a class="ni" href="#"><svg class="ic"><use href="#i-cal"/></svg>یادگیری روزانه</a>
-        <a class="ni" href="#"><svg class="ic"><use href="#i-head"/></svg>شنیداری</a>
-        <a class="ni on" href="./writing.html" aria-current="page"><svg class="ic"><use href="#i-pen"/></svg>نوشتن (Schreiben)</a>
-      </div>
-      <a class="ni mobile-write" href="./writing.html"><svg class="ic"><use href="#i-pen"/></svg>نوشتن</a>
-      <a class="ni" href="#"><svg class="ic"><use href="#i-clip"/></svg>آزمون</a>
-      <a class="ni" href="#"><svg class="ic"><use href="#i-star"/></svg>واژگان من</a>
-      <a class="ni" href="#"><svg class="ic"><use href="#i-bars"/></svg>پیشرفت من</a>
-      <a class="ni set" href="#"><svg class="ic"><use href="#i-gear"/></svg>تنظیمات</a>
-    </nav>
-    <div class="foot">
-      <svg viewBox="0 0 220 60" fill="#8a9a90"><path d="M32 60V30h2V0h1.200v30h2v30zM70 60V42h40v18zM74 42v-4h32v4zM80 38v-3h20v3zM118 60V44h10V30h16v30zM150 60V46h20v14zM176 60V38h14v22zM196 60V48h18v12zM6 60V48h22v12z"/></svg>
-      <div class="viel">Viel Erfolg!<i></i></div>
-    </div>
-  </aside>
+  <!-- WORTIN_SHARED_SIDEBAR -->
 
   <!-- ===== MAIN ===== -->
   <main class="main">
@@ -374,10 +348,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </div>
 
 <script>
-/* sidebar group */
-const grp=document.getElementById('grp'),subs=document.getElementById('subs');
-grp.onclick=()=>{const open=grp.classList.toggle('open');subs.classList.toggle('shut',!open);grp.setAttribute('aria-expanded',String(open))};
-
 /* theme */
 const tb=document.querySelectorAll('#theme button');
 function setTheme(t){document.documentElement.dataset.theme=t;tb.forEach(x=>x.classList.toggle('on',x.dataset.t===t));try{localStorage.setItem('wortin-theme',t)}catch(e){}}
