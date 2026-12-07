@@ -196,3 +196,8 @@ html,body{max-width:100%;overflow-x:hidden}
   .bell{width:40px;height:40px}
   .theme button{width:34px;height:32px}
 }
+
+@media(max-width:680px){
+  .top{flex-wrap:wrap}
+  .progress{flex:1 1 100%}
+}
