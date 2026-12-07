@@ -5,7 +5,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const output = path.join(root, "_site");
-const pages = ["index.html", "flashcards.html", "quiz.html"];
+const pages = ["index.html", "flashcards.html", "quiz.html", "writing.html"];
 
 for (const page of pages) {
   const source = path.join(root, page);
