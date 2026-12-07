@@ -1,19 +1,78 @@
 "use strict";
 (()=>{
- const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
- const current=location.pathname.split("/").pop()||"index.html";
- $$(".nv [data-page]").forEach(a=>{
-   if(a.dataset.page===current){a.classList.add("is-active");a.setAttribute("aria-current","page");const g=a.closest(".nv-g");if(g){g.classList.add("is-open");const b=$("button",g);b.setAttribute("aria-expanded","true")}}
- });
- $$(".nv-g>button").forEach(b=>b.addEventListener("click",()=>{
-   const g=b.parentElement,open=!g.classList.contains("is-open");
-   g.classList.toggle("is-open",open);b.setAttribute("aria-expanded",String(open));
- }));
- const setDrawer=open=>{document.body.classList.toggle("nv-open",open);const b=$("#nvOpen");if(b)b.setAttribute("aria-expanded",String(open));};
- const open=$("#nvOpen"),back=$("#nvBack");
- if(open)open.addEventListener("click",()=>setDrawer(true));
- if(back)back.addEventListener("click",()=>setDrawer(false));
- addEventListener("keydown",e=>{if(e.key==="Escape")setDrawer(false)});
- $$(".nv a").forEach(a=>a.addEventListener("click",()=>setDrawer(false)));
- matchMedia("(min-width:901px)").addEventListener("change",()=>setDrawer(false));
+  const $=(selector,root=document)=>root.querySelector(selector);
+  const $$=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
+  const sidebar=$("#nv"),backdrop=$("#nvBack"),trigger=$("#nvOpen");
+  if(!sidebar)return;
+
+  const media=window.matchMedia("(max-width:1180px)");
+  const current=location.pathname.split("/").pop()||"index.html";
+
+  $$(".nv [data-page]").forEach(link=>{
+    if(link.dataset.page===current){
+      link.classList.add("is-active");
+      link.setAttribute("aria-current","page");
+      const group=link.closest(".nv-g");
+      if(group){
+        group.classList.add("is-open");
+        const button=$(":scope > button",group);
+        if(button)button.setAttribute("aria-expanded","true");
+      }
+    }
+  });
+
+  $$(".nv-g > button").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const group=button.parentElement;
+      const isOpen=!group.classList.contains("is-open");
+      group.classList.toggle("is-open",isOpen);
+      button.setAttribute("aria-expanded",String(isOpen));
+    });
+  });
+
+  let drawerOpen=false;
+  const setDrawer=open=>{
+    const next=Boolean(open&&media.matches);
+    drawerOpen=next;
+    document.body.classList.toggle("nv-open",next);
+    sidebar.inert=media.matches&&!next;
+    sidebar.setAttribute("aria-hidden",String(media.matches&&!next));
+    if(backdrop)backdrop.setAttribute("aria-hidden",String(!next));
+    if(trigger){
+      trigger.setAttribute("aria-expanded",String(next));
+      trigger.setAttribute("aria-label",next?"بستن منو":"باز کردن منو");
+    }
+    if(next){
+      const first=$("a[href],button:not([disabled])",sidebar);
+      if(first)first.focus({preventScroll:true});
+    }else if(trigger&&drawerOpen===false&&media.matches){
+      trigger.focus({preventScroll:true});
+    }
+  };
+
+  if(trigger)trigger.addEventListener("click",()=>setDrawer(!drawerOpen));
+  if(backdrop)backdrop.addEventListener("click",()=>setDrawer(false));
+  $$(".nv a").forEach(link=>link.addEventListener("click",()=>setDrawer(false)));
+
+  document.addEventListener("keydown",event=>{
+    if(!drawerOpen)return;
+    if(event.key==="Escape"){
+      event.preventDefault();
+      setDrawer(false);
+      return;
+    }
+    if(event.key==="Tab"){
+      const focusable=$$("a[href],button:not([disabled])",sidebar).filter(el=>!el.hidden);
+      if(!focusable.length)return;
+      const first=focusable[0],last=focusable[focusable.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    }
+  });
+
+  const onBreakpointChange=()=>setDrawer(false);
+  if(typeof media.addEventListener==="function")media.addEventListener("change",onBreakpointChange);
+  else if(typeof media.addListener==="function")media.addListener(onBreakpointChange);
+
+  setDrawer(false);
 })();
