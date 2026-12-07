@@ -25,3 +25,22 @@
 
 .nv-mobile-bar{display:none;align-items:center;min-height:44px;margin:0 0 10px}
 @media(max-width:900px){.nv-mobile-bar{display:flex}.nv-burger{display:grid!important}}
+
+/* Mobile layout hardening: prevent the desktop sidebar width from constraining the page. */
+@media(max-width:900px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  .app.wortin-layout{
+    display:flex!important;flex-direction:column!important;
+    width:100%!important;max-width:none!important;
+    margin:0!important;padding:10px!important;gap:0!important;
+  }
+  .app.wortin-layout>.main{display:flex!important;flex-direction:column;width:100%!important;max-width:100%!important;min-width:0!important}
+  .nv{position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;width:min(86vw,310px)!important;height:100dvh!important;max-height:100dvh!important;transform:translate3d(110%,0,0)!important}
+  body.nv-open .nv{transform:translate3d(0,0,0)!important}
+  .nv-mobile-bar{width:100%;max-width:100%}
+  .main>*{min-width:0;max-width:100%}
+  .row2,.row3{width:100%;grid-template-columns:minmax(0,1fr)!important}
+  .row2 .weekly{grid-column:auto}
+  .hero{width:100%;min-width:0}
+  .card{min-width:0}
+}
