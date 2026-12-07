@@ -1,81 +1,40 @@
-<!-- Shared Wortin navigation. Page-specific active states are applied by scripts/build-site.cjs. -->
-<aside class="wortin-sidebar" aria-label="منوی اصلی">
-  <div class="wortin-brand">
-    <svg viewBox="0 0 62 40" aria-hidden="true">
-      <defs><linearGradient id="wortin-brand-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8f31d"/><stop offset="1" stop-color="#10d9a0"/></linearGradient></defs>
-      <path d="M2 4h11l7 20 7-20h8l7 20 7-20h11L47 38H38l-7-19-7 19h-9z" fill="url(#wortin-brand-gradient)"/>
-    </svg>
-    <span>Wortin</span>
-  </div>
-
-  <nav class="wortin-nav" aria-label="ناوبری اصلی">
-    <a class="wortin-nav-item {{DASHBOARD_CLASS}}" href="./index.html" {{DASHBOARD_CURRENT}}>
-      <svg class="wortin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3l9 8.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-      <span>داشبورد</span>
-    </a>
-
-    <button class="wortin-nav-item wortin-nav-toggle is-open {{LEARNING_CONTEXT}}" type="button" data-wortin-toggle aria-controls="wortin-learning" aria-expanded="true">
-      <svg class="wortin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></svg>
-      <span>یادگیری</span>
-      <svg class="wortin-icon wortin-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <div class="wortin-sub is-open" id="wortin-learning">
-      <a class="wortin-sub-link {{FLASHCARDS_CLASS}}" href="./flashcards.html" {{FLASHCARDS_CURRENT}}>فلش کارت‌ها</a>
-      <a class="wortin-sub-link {{QUIZ_CLASS}}" href="./quiz.html" {{QUIZ_CURRENT}}>آزمون واژگان</a>
-      <a class="wortin-sub-link" href="#">یادگیری روزانه</a>
-      <a class="wortin-sub-link {{WRITING_CLASS}}" href="./writing.html" {{WRITING_CURRENT}}>نوشتن (Schreiben)</a>
+<!-- Wortin sidebar component: adapted from the supplied .nv reference. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="nvg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8f31d"/><stop offset="1" stop-color="#10d9a0"/></linearGradient>
+  <symbol id="n-home" viewBox="0 0 24 24"><path d="M12 2.8 2.5 11.3h2.9V20a1 1 0 0 0 1 1H10v-6h4v6h3.6a1 1 0 0 0 1-1v-8.7h2.9z"/></symbol>
+  <symbol id="n-book" viewBox="0 0 24 24"><path d="M11.2 6.6C9.4 5.2 6.6 4.6 3 4.9a.9.9 0 0 0-.8.9v12.5c0 .5.4.9.9.9 3.4-.3 6 .3 8.1 1.8zM12.8 6.6c1.8-1.4 4.6-2 8.2-1.7.5 0 .8.4.8.9v12.5c0 .5-.4.9-.9.9-3.4-.3-6 .3-8.1 1.8z"/></symbol>
+  <symbol id="n-cards" viewBox="0 0 24 24"><path d="m4.5 6.5-1.5 11.1a1.5 1.5 0 0 0 1.3 1.7l.9.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="7.5" y="4" width="13" height="16" rx="2.8" transform="rotate(5 14 12)"/></symbol>
+  <symbol id="n-quiz" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="16.5" rx="3"/><path d="M9 4.5V3.2h6v1.3M8.6 13.2l2.5 2.5 4.4-5"/></symbol>
+  <symbol id="n-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 9.8h17M9 15l2 2 4-4"/></symbol>
+  <symbol id="n-head" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="2"/><rect x="16.5" y="14" width="4.5" height="7" rx="2"/></symbol>
+  <symbol id="n-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5zM14.5 6 18 9"/></symbol>
+  <symbol id="n-exam" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="16.5" rx="3"/><path d="M9 4.5V3.2h6v1.3M8.6 13.2l2.5 2.5 4.4-5"/></symbol>
+  <symbol id="n-star" viewBox="0 0 24 24"><path d="m12 3.3 2.7 5.5 6 .9-4.4 4.2 1 6L12 17l-5.3 2.9 1-6-4.4-4.2 6-.9z"/></symbol>
+  <symbol id="n-bars" viewBox="0 0 24 24"><rect x="3.5" y="13" width="4.5" height="8" rx="1.5"/><rect x="9.8" y="8" width="4.5" height="13" rx="1.5"/><rect x="16" y="3" width="4.5" height="18" rx="1.5"/></symbol>
+  <symbol id="n-gear" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.3 2.5h3.4l.5 2.3 1.6.7 2-1.3 2.4 2.4-1.3 2 .7 1.6 2.3.5v3.4l-2.3.5-.7 1.6 1.3 2-2.4 2.4-2-1.3-1.6.7-.5 2.3h-3.4l-.5-2.3-1.6-.7-2 1.3-2.4-2.4 1.3-2-.7-1.6-2.3-.5v-3.4l2.3-.5.7-1.6-1.3-2 2.4-2.4 2 1.3 1.6-.7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></symbol>
+  <symbol id="n-user" viewBox="0 0 24 24"><path d="M12 12.2a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.6zM4.3 20.2c0-4 3.4-6.4 7.7-6.4s7.7 2.4 7.7 6.4c0 .6-.4 1-1 1H5.3c-.6 0-1-.4-1-1z"/></symbol>
+  <symbol id="n-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+</defs></svg>
+<aside class="nv" id="nv" aria-label="منوی اصلی">
+  <a class="nv-brand" href="./index.html" aria-label="Wortin"><svg viewBox="0 0 62 40" aria-hidden="true"><path d="M2 4h11l7 20 7-20h8l7 20 7-20h11L47 38H38l-7-19-7 19h-9z" fill="url(#nvg)"/></svg><span>Wortin</span></a>
+  <nav class="nv-list" aria-label="ناوبری اصلی">
+    <a class="nv-i" href="./index.html" data-page="index.html"><svg class="ic f"><use href="#n-home"/></svg><span>داشبورد</span></a>
+    <div class="nv-g is-open">
+      <button class="nv-i" type="button" aria-expanded="true" aria-controls="nv-learn"><svg class="ic f"><use href="#n-book"/></svg><span class="gt">یادگیری</span><svg class="chev" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+      <div class="nv-sub" id="nv-learn"><div><div class="nv-panel">
+        <a class="nv-s" href="./flashcards.html" data-page="flashcards.html"><svg class="ic"><use href="#n-cards"/></svg><span class="st">فلش‌کارت‌ها</span></a>
+        <a class="nv-s" href="./quiz.html" data-page="quiz.html"><svg class="ic"><use href="#n-quiz"/></svg><span class="st">آزمون واژگان</span></a>
+        <a class="nv-s" href="./daily.html" data-page="daily.html"><svg class="ic"><use href="#n-cal"/></svg><span class="st">یادگیری روزانه</span></a>
+        <a class="nv-s" href="./listening.html" data-page="listening.html"><svg class="ic"><use href="#n-head"/></svg><span class="st">شنیداری</span></a>
+        <a class="nv-s" href="./writing.html" data-page="writing.html"><svg class="ic"><use href="#n-pen"/></svg><span class="st">نوشتن متن</span></a>
+      </div></div></div>
     </div>
-
-    <div class="wortin-separator"></div>
-
-    <button class="wortin-nav-item wortin-nav-toggle" type="button" data-wortin-toggle aria-controls="wortin-tests" aria-expanded="false">
-      <svg class="wortin-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 13l2 2 4-4"/></svg>
-      <span>آزمون</span>
-      <svg class="wortin-icon wortin-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <div class="wortin-sub" id="wortin-tests" hidden>
-      <a class="wortin-sub-link" href="#">آزمون سطح‌بندی</a>
-      <a class="wortin-sub-link" href="#">آزمون‌های من</a>
-    </div>
-
-    <button class="wortin-nav-item wortin-nav-toggle" type="button" data-wortin-toggle aria-controls="wortin-vocabulary" aria-expanded="false">
-      <svg class="wortin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.8 6.6 19.8l1.1-6.1-4.5-4.3 6.1-.8z"/></svg>
-      <span>واژگان من</span>
-      <svg class="wortin-icon wortin-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <div class="wortin-sub" id="wortin-vocabulary" hidden>
-      <a class="wortin-sub-link" href="#">ذخیره‌شده‌ها</a>
-      <a class="wortin-sub-link" href="#">نیازمند مرور</a>
-    </div>
-
-    <button class="wortin-nav-item wortin-nav-toggle" type="button" data-wortin-toggle aria-controls="wortin-progress" aria-expanded="false">
-      <svg class="wortin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg>
-      <span>پیشرفت من</span>
-      <svg class="wortin-icon wortin-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <div class="wortin-sub" id="wortin-progress" hidden>
-      <a class="wortin-sub-link" href="#">آمار هفتگی</a>
-      <a class="wortin-sub-link" href="#">دستاوردها</a>
-    </div>
-
-    <div class="wortin-separator"></div>
-
-    <a class="wortin-nav-item" href="#">
-      <svg class="wortin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5v.1a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-      <span>تنظیمات</span>
-    </a>
+    <a class="nv-i" href="./exam.html" data-page="exam.html"><svg class="ic o"><use href="#n-exam"/></svg><span>آزمون</span></a>
+    <a class="nv-i" href="./words.html" data-page="words.html"><svg class="ic o"><use href="#n-star"/></svg><span>واژگان من</span></a>
+    <a class="nv-i" href="./progress.html" data-page="progress.html"><svg class="ic f"><use href="#n-bars"/></svg><span>پیشرفت من</span></a>
+    <div class="nv-hr"></div>
+    <a class="nv-i" href="./settings.html" data-page="settings.html"><svg class="ic f"><use href="#n-gear"/></svg><span>تنظیمات</span></a>
+    <a class="nv-i" href="./profile.html" data-page="profile.html"><svg class="ic f"><use href="#n-user"/></svg><span>پروفایل</span></a>
   </nav>
-
-  <div class="wortin-skyline" aria-hidden="true">
-    <div class="wortin-skyline-glow"></div>
-    <svg viewBox="0 0 268 260" preserveAspectRatio="xMidYEnd slice">
-      <defs><linearGradient id="wortin-city-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a10"/><stop offset="1" stop-color="#050707"/></linearGradient></defs>
-      <g fill="url(#wortin-city-gradient)" stroke="#c8f31d" stroke-opacity=".35" stroke-width=".8">
-        <path d="M126 20h3v95h-3zM122 112h11v-6l-4-8-3 8z"/><ellipse cx="127.5" cy="82" rx="9" ry="7"/>
-        <rect x="0" y="190" width="22" height="70"/><rect x="26" y="170" width="18" height="90"/><rect x="48" y="200" width="26" height="60"/><rect x="78" y="180" width="20" height="80"/><rect x="102" y="205" width="16" height="55"/><rect x="136" y="190" width="22" height="70"/><rect x="162" y="165" width="20" height="95"/><rect x="186" y="195" width="26" height="65"/><rect x="216" y="175" width="18" height="85"/><rect x="238" y="198" width="30" height="62"/>
-      </g>
-      <g fill="#c8f31d" opacity=".55"><rect x="30" y="180" width="3" height="3"/><rect x="36" y="196" width="3" height="3"/><rect x="82" y="192" width="3" height="3"/><rect x="166" y="178" width="3" height="3"/><rect x="172" y="198" width="3" height="3"/><rect x="220" y="188" width="3" height="3"/><rect x="190" y="210" width="3" height="3"/></g>
-    </svg>
-    <div class="wortin-viel">Viel Erfolg!<svg viewBox="0 0 150 18"><path d="M2 14C40 4 90 2 148 8" fill="none" stroke="#c8f31d" stroke-width="3" stroke-linecap="round"/></svg></div>
-  </div>
 </aside>
+<div class="back" id="nvBack" aria-hidden="true"></div>
