@@ -1,0 +1,192 @@
+/* One canonical sidebar layout shared by every Wortin page. */
+.app.wortin-layout{
+  display:grid!important;
+  grid-template-columns:268px minmax(0,1fr)!important;
+  gap:22px!important;
+  padding:16px!important;
+  min-height:100vh;
+  max-width:1680px!important;
+  margin:0 auto!important;
+}
+.wortin-sidebar{
+  --ws-bg:#15191b;
+  --ws-bg2:#0f1214;
+  --ws-tile:#1a1f21;
+  --ws-line:#252b2e;
+  --ws-line2:#2f373a;
+  --ws-text:#f5f7f6;
+  --ws-muted:#9aa4a7;
+  --ws-accent:#c8f31d;
+  position:sticky;
+  top:16px;
+  align-self:start;
+  height:calc(100vh - 32px);
+  min-height:560px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  color:var(--ws-text);
+  border:1px solid var(--ws-line);
+  border-radius:26px;
+  background:linear-gradient(180deg,var(--ws-bg),var(--ws-bg2));
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.8);
+  direction:rtl;
+  z-index:3;
+}
+[data-theme="light"] .wortin-sidebar{
+  --ws-bg:#fff;
+  --ws-bg2:#f7f9f8;
+  --ws-tile:#eef2f0;
+  --ws-line:#dde3e1;
+  --ws-line2:#cfd7d4;
+  --ws-text:#101516;
+  --ws-muted:#5b6669;
+  box-shadow:0 18px 40px -22px rgba(20,40,30,.35);
+}
+.wortin-brand{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:28px 20px 18px;
+  direction:ltr;
+  flex:none;
+}
+.wortin-brand svg{width:62px;height:40px;flex:none}
+.wortin-brand span{font:600 30px/1 Inter,sans-serif;letter-spacing:-.5px}
+.wortin-nav{
+  padding:8px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  position:relative;
+  z-index:2;
+  min-height:0;
+  overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:var(--ws-line2) transparent;
+}
+.wortin-nav-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 14px;
+  border:0;
+  border-radius:16px;
+  color:var(--ws-text);
+  background:transparent;
+  font:500 15px/1.5 Vazirmatn,system-ui,sans-serif;
+  text-decoration:none;
+  width:100%;
+  min-height:48px;
+  text-align:right;
+  cursor:pointer;
+  transition:background .2s,color .2s,box-shadow .2s;
+}
+.wortin-nav-item:hover{background:var(--ws-tile)}
+.wortin-nav-item:focus-visible,.wortin-sub-link:focus-visible{
+  outline:3px solid var(--ws-accent);
+  outline-offset:2px;
+}
+.wortin-nav-item .wortin-icon{
+  width:22px;
+  height:22px;
+  flex:none;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.wortin-nav-item.is-current{
+  background:linear-gradient(90deg,var(--ws-accent) 0%,#7fb810 100%);
+  color:#0a0d0a;
+  font-weight:800;
+  box-shadow:0 10px 26px -10px rgba(200,243,29,.55);
+}
+.wortin-nav-item.is-current .wortin-icon{stroke:#0a0d0a}
+.wortin-nav-toggle{appearance:none;-webkit-appearance:none}
+.wortin-nav-toggle .wortin-chevron{
+  width:16px;
+  height:16px;
+  margin-inline-start:auto;
+  color:var(--ws-muted);
+  transition:transform .25s;
+}
+.wortin-nav-toggle.is-open .wortin-chevron{transform:rotate(180deg)}
+.wortin-nav-toggle.is-context{color:var(--ws-accent);font-weight:700}
+.wortin-nav-toggle.is-context .wortin-icon:first-child{color:var(--ws-accent)}
+.wortin-sub{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  padding:2px 14px 6px 0;
+  margin:0;
+}
+.wortin-sub[hidden]{display:none!important}
+.wortin-sub-link{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 14px 10px 10px;
+  margin-inline-start:34px;
+  color:var(--ws-muted);
+  font:400 14px/1.5 Vazirmatn,system-ui,sans-serif;
+  text-decoration:none;
+  border-radius:12px;
+  transition:background .2s,color .2s;
+}
+.wortin-sub-link:hover{color:var(--ws-text);background:var(--ws-tile)}
+.wortin-sub-link::after{
+  content:"";
+  margin-inline-start:auto;
+  width:9px;
+  height:9px;
+  flex:none;
+  border-radius:50%;
+  background:#4a5356;
+}
+.wortin-sub-link.is-current{color:var(--ws-text);font-weight:700}
+.wortin-sub-link.is-current::after{
+  background:var(--ws-accent);
+  box-shadow:0 0 10px var(--ws-accent);
+}
+.wortin-separator{height:1px;flex:none;background:var(--ws-line);margin:10px 8px}
+.wortin-skyline{margin-top:auto;position:relative;height:260px;min-height:180px;flex:none;pointer-events:none}
+.wortin-skyline>svg{position:absolute;inset:auto 0 0;width:100%;height:100%}
+.wortin-skyline-glow{position:absolute;inset:0;background:radial-gradient(260px 160px at 50% 100%,rgba(200,243,29,.28),transparent 70%)}
+.wortin-viel{
+  position:absolute;
+  bottom:28px;
+  right:26px;
+  font:700 29px/1 Caveat,cursive;
+  color:var(--ws-accent);
+  transform:rotate(-9deg);
+  direction:ltr;
+  text-shadow:0 0 14px rgba(200,243,29,.45);
+  white-space:nowrap;
+}
+.wortin-viel svg{display:block;width:100%;height:18px}
+.app.wortin-layout>.main{min-width:0}
+@media(max-width:860px){
+  .app.wortin-layout{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:14px!important;
+    padding:10px!important;
+  }
+  .wortin-sidebar{
+    position:relative;
+    top:0;
+    height:auto;
+    min-height:0;
+    max-height:none;
+    overflow:visible;
+    border-radius:22px;
+  }
+  .wortin-nav{overflow:visible;padding:8px 12px}
+  .wortin-skyline{display:none}
+  .app.wortin-layout>.main{padding-bottom:32px}
+}
+@media(prefers-reduced-motion:reduce){
+  .wortin-sidebar *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
