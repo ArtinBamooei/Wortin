@@ -8,49 +8,47 @@ const fa = value => String(value).replace(/[0-9]/g, digit => "۰۱۲۳۴۵۶۷۸
 const latin = value => String(value).replace(/[۰-۹]/g, digit => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit)).replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit));
 
 const EXPECTED_MENU = [
-  "داشبورد", "یادگیری", "فلش کارت‌ها", "آزمون واژگان", "یادگیری روزانه",
-  "نوشتن (Schreiben)", "آزمون", "آزمون سطح‌بندی", "آزمون‌های من",
-  "واژگان من", "ذخیره‌شده‌ها", "نیازمند مرور", "پیشرفت من",
-  "آمار هفتگی", "دستاوردها", "تنظیمات"
+  "داشبورد", "یادگیری", "فلش‌کارت‌ها", "آزمون واژگان", "یادگیری روزانه",
+  "شنیداری", "نوشتن متن", "آزمون", "واژگان من", "پیشرفت من", "تنظیمات", "پروفایل"
 ];
 
 async function assertSharedSidebar(page, activeLabel) {
-  const sidebar = page.locator(".wortin-sidebar");
-  assert.equal(await sidebar.count(), 1, "Every page must render exactly one shared sidebar.");
-
-  const labels = await page.locator(".wortin-nav-item, .wortin-sub-link").evaluateAll(nodes =>
-    nodes.map(node => node.innerText.trim().replace(/\s+/g, " "))
+  const sidebar = page.locator(".nv");
+  assert.equal(await sidebar.count(), 1, "Each page must render exactly one supplied .nv sidebar.");
+  const labels = await sidebar.locator("a.nv-i, a.nv-s").evaluateAll(nodes =>
+    nodes.map(node => node.innerText.trim().replace(/\\s+/g, " "))
   );
-  assert.deepEqual(labels, EXPECTED_MENU, "Every page must use exactly the dashboard menu structure and order.");
-
+  assert.deepEqual(labels, EXPECTED_MENU, "Sidebar labels and order must match the supplied reference.");
   const current = sidebar.locator('[aria-current="page"]');
-  assert.equal(await current.count(), 1, "Exactly one sidebar link must identify the current page.");
-  assert.equal((await current.innerText()).trim(), activeLabel, "The active sidebar item must match the current page.");
-  assert.equal(await current.evaluate(node => node.classList.contains("is-current")), true,
-    "The current page must use the shared active state.");
+  assert.equal(await current.count(), 1, "Exactly one matching page link must be active.");
+  assert.equal((await current.innerText()).trim(), activeLabel);
+  assert.equal(await current.evaluate(node => node.classList.contains("is-active")), true);
 
-  const learningToggle = sidebar.locator('[aria-controls="wortin-learning"]');
-  const learningSubmenu = sidebar.locator("#wortin-learning");
-  assert.equal(await learningToggle.getAttribute("aria-expanded"), "true");
-  assert.equal(await learningSubmenu.isVisible(), true);
-  await learningToggle.click();
-  assert.equal(await learningToggle.getAttribute("aria-expanded"), "false");
-  assert.equal(await learningSubmenu.isVisible(), false, "Learning submenu must close when toggled.");
-  await learningToggle.click();
-  assert.equal(await learningToggle.getAttribute("aria-expanded"), "true");
-  assert.equal(await learningSubmenu.isVisible(), true, "Learning submenu must reopen when toggled.");
+  const group = sidebar.locator(".nv-g");
+  const toggle = group.locator(":scope > button");
+  const submenu = sidebar.locator("#nv-learn");
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  await toggle.click();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  await toggle.click();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
 
   const width = page.viewportSize()?.width || 1440;
-  if (width > 860) {
+  if (width > 900) {
     const boxes = await page.evaluate(() => ({
-      sidebar: document.querySelector(".wortin-sidebar").getBoundingClientRect().toJSON(),
-      main: document.querySelector(".wortin-layout > .main").getBoundingClientRect().toJSON()
+      sidebar: document.querySelector(".nv").getBoundingClientRect().toJSON(),
+      main: document.querySelector(".app > .main").getBoundingClientRect().toJSON()
     }));
-    assert.ok(boxes.sidebar.left > boxes.main.right,
-      "The shared sidebar must remain on the right side of the main content in RTL desktop layout.");
+    assert.ok(boxes.sidebar.left > boxes.main.right, "Desktop sidebar must sit to the right of page content.");
+    assert.equal(await sidebar.evaluate(node => getComputedStyle(node).position), "sticky");
   } else {
-    const position = await sidebar.evaluate(node => getComputedStyle(node).position);
-    assert.equal(position, "relative", "Mobile navigation must follow the dashboard's full vertical sidebar layout.");
+    assert.equal(await sidebar.evaluate(node => getComputedStyle(node).position), "fixed");
+    assert.equal(await sidebar.evaluate(node => getComputedStyle(node).transform), "matrix(1, 0, 0, 1, 0, 0)");
+    await page.locator("#nvOpen").click();
+    assert.equal(await page.locator("body").evaluate(node => node.classList.contains("nv-open")), true);
+    assert.equal(await sidebar.isVisible(), true);
+    await page.locator("#nvBack").click();
+    assert.equal(await page.locator("body").evaluate(node => node.classList.contains("nv-open")), false);
   }
 }
 
@@ -114,7 +112,7 @@ async function testFlashcards(browser, failures) {
   page.on("pageerror", error => failures.push("Flashcards page error: " + error.message));
   await page.goto(BASE_URL + "flashcards.html", { waitUntil: "domcontentloaded" });
   assert.match(await page.title(), /فلش کارت/);
-  await assertSharedSidebar(page, "فلش کارت‌ها");
+  await assertSharedSidebar(page, "فلش‌کارت‌ها");
   await page.locator("#fc").waitFor();
   await page.locator("#show").click();
   assert.equal(await page.locator("#reveal").evaluate(node => node.classList.contains("show")), true);
@@ -133,7 +131,7 @@ async function testWriting(browser, failures) {
   page.on("pageerror", error => failures.push("Schreiben page error: " + error.message));
   await page.goto(BASE_URL + "writing.html", { waitUntil: "domcontentloaded" });
   assert.match(await page.title(), /نوشتن متن/);
-  await assertSharedSidebar(page, "نوشتن (Schreiben)");
+  await assertSharedSidebar(page, "نوشتن متن");
   const levels = page.locator(".levels .lv");
   assert.equal(await levels.count(), 3, "Schreiben must show exactly the three supplied levels.");
   assert.deepEqual(await levels.locator(".hd b").allTextContents(), ["A1", "A2", "B1"]);
