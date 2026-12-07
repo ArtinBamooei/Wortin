@@ -5,7 +5,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
-const pages = ["index.html", "flashcards.html", "quiz.html"];
+const pages = ["index.html", "flashcards.html", "quiz.html", "writing.html"];
 const errors = [];
 const fail = message => errors.push(message);
 
@@ -51,14 +51,22 @@ const dashboard = readPage("index.html");
 const flashcards = readPage("flashcards.html");
 const quiz = readPage("quiz.html");
 
-if (!dashboard.includes("./flashcards.html") || !dashboard.includes("./quiz.html")) fail("Dashboard must link to both learning pages.");
-if (!flashcards.includes("./quiz.html") || !flashcards.includes("./index.html")) fail("Flashcards page navigation is incomplete.");
+if (!dashboard.includes("./flashcards.html") || !dashboard.includes("./quiz.html") || !dashboard.includes("./writing.html")) fail("Dashboard learning menu must link to flashcards, quiz and Schreiben.");
+if (!flashcards.includes("./quiz.html") || !flashcards.includes("./index.html") || !flashcards.includes("./writing.html")) fail("Flashcards page navigation is incomplete.");
+if (!quiz.includes("./writing.html")) fail("Quiz page must link to Schreiben.");
 for (const token of ["function buildQuiz()", "function checkAnswer()", "function finish()", "aria-checked", "data-t"]) {
   if (!quiz.includes(token)) fail("Quiz functionality is missing: " + token);
 }
 for (const token of ["function render()", "function setShown", "speechSynthesis", "data-theme-choice"]) {
   if (!flashcards.includes(token)) fail("Flashcard functionality is missing: " + token);
 }
+
+
+const writing = readPage("writing.html");
+for (const token of ['href="#/writing/a1"', 'href="#/writing/a2"', 'href="#/writing/b1"', "نوشتن (Schreiben)", "function setTheme", "data-tilt"]) {
+  if (!writing.includes(token)) fail("Schreiben page is missing required source feature: " + token);
+}
+if (!writing.includes("./flashcards.html") || !writing.includes("./quiz.html") || !writing.includes("./index.html")) fail("Schreiben navigation is incomplete.");
 
 if (errors.length) {
   for (const error of errors) console.error("Site validation failed: " + error);
