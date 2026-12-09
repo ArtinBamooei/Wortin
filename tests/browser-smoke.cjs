@@ -129,6 +129,9 @@ async function testQuiz(browser,failures){
       await page.locator("#btn").click();
       await page.waitForFunction(expected=>document.querySelector("#count")?.textContent.includes(expected),fa(question+2));
       assert.equal(await page.locator("#opts .opt").count(),4);
+    }else{
+      await page.locator("#btn").click();
+      await page.locator("#result").waitFor({state:"visible"});
     }
   }
 
