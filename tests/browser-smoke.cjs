@@ -108,7 +108,7 @@ async function testResponsiveWidths(page,name){
 async function testQuiz(browser,failures){
   const page=await browser.newPage({viewport:{width:1440,height:950}});
   page.on("pageerror",error=>failures.push("Quiz page error: "+error.message));
-  await page.goto(BASE_URL+"quiz.html",{waitUntil:"domcontentloaded"});
+  await page.goto(BASE_URL+"quiz.html",{waitUntil:"networkidle"});
   assert.match(await page.title(),/آزمون واژگان/);
   await assertSharedSidebar(page,"آزمون واژگان");
   assert.equal(await page.locator("#opts .opt").count(),4,"Each question must have four choices.");
@@ -155,7 +155,7 @@ async function testQuiz(browser,failures){
 async function testFlashcards(browser,failures){
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   page.on("pageerror",error=>failures.push("Flashcards page error: "+error.message));
-  await page.goto(BASE_URL+"flashcards.html",{waitUntil:"domcontentloaded"});
+  await page.goto(BASE_URL+"flashcards.html",{waitUntil:"networkidle"});
   assert.match(await page.title(),/فلش کارت/);
   await assertSharedSidebar(page,"فلش‌کارت‌ها");
   await page.locator("#fc").waitFor();
@@ -175,7 +175,7 @@ async function testFlashcards(browser,failures){
 async function testWriting(browser,failures){
   const page=await browser.newPage({viewport:{width:1440,height:950}});
   page.on("pageerror",error=>failures.push("Writing page error: "+error.message));
-  await page.goto(BASE_URL+"writing.html",{waitUntil:"domcontentloaded"});
+  await page.goto(BASE_URL+"writing.html",{waitUntil:"networkidle"});
   assert.match(await page.title(),/نوشتن متن/);
   await assertSharedSidebar(page,"نوشتن متن");
   const levels=page.locator(".levels .lv");
@@ -195,8 +195,9 @@ async function run(){
   try{
     const dashboard=await browser.newPage({viewport:{width:1440,height:950}});
     dashboard.on("pageerror",error=>failures.push("Dashboard page error: "+error.message));
-    await dashboard.goto(BASE_URL,{waitUntil:"domcontentloaded"});
+    await dashboard.goto(BASE_URL,{waitUntil:"networkidle"});
     await assertSharedSidebar(dashboard,"داشبورد");
+    assert.equal(await dashboard.locator("#nv").evaluate(node=>getComputedStyle(node).position),"sticky","Shared navigation CSS must be applied.");
     await testResponsiveWidths(dashboard,"Dashboard");
     await dashboard.close();
 
