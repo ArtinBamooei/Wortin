@@ -1,4 +1,4 @@
-name: Post-deploy browser verification
+name: Post-deploy quality audit
 
 on:
   workflow_run:
@@ -10,24 +10,44 @@ permissions:
   contents: read
 
 jobs:
-  smoke:
+  audit:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 30
     steps:
-      - name: Checkout deployed source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-      - name: Install pinned Playwright
-        run: npm install --no-save --no-package-lock playwright@1.56.1
-      - name: Install Chromium
-        run: npx playwright install chromium
-      - name: Verify live production pages and interactions
-        env:
-          WORTIN_TEST_URL: https://artinbamooei.github.io/Wortin/
-        run: node tests/browser-smoke.cjs
+      - name: Install Lighthouse
+        run: npm install --no-save --no-package-lock lighthouse@12.8.2
+      - name: Run mobile and desktop Lighthouse audits for every public page
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p lighthouse-reports
+          base="https://artinbamooei.github.io/Wortin"
+          pages=("index.html" "flashcards.html" "quiz.html" "writing.html")
+          for page in "${pages[@]}"; do
+            name="${page%.html}"
+            if [[ "$page" == "index.html" ]]; then name="dashboard"; fi
+            npx lighthouse "$base/$page" --quiet --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="lighthouse-reports/${name}-mobile.json"
+            npx lighthouse "$base/$page" --quiet --preset=desktop --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="lighthouse-reports/${name}-desktop.json"
+          done
+      - name: Summarize Lighthouse scores
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          for (const file of fs.readdirSync('lighthouse-reports').sort()) {
+            const report = JSON.parse(fs.readFileSync('lighthouse-reports/' + file, 'utf8'));
+            const scores = Object.entries(report.categories).map(([key, value]) => key + '=' + Math.round(value.score * 100)).join(' ');
+            console.log(file + ': ' + scores);
+          }
+          NODE
+      - name: Upload Lighthouse reports
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wortin-lighthouse-${{ github.event.workflow_run.head_sha || github.sha }}
+          path: lighthouse-reports/*.json
+          if-no-files-found: error
+          retention-days: 30
