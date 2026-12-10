@@ -6,25 +6,25 @@
   --nv-bg:#0e1217;
   --nv-bg2:#0a0d11;
   --nv-tx:#eef1f4;
-  --nv-mu:#c5cdd3;
+  --nv-mu:#dfe4ea;
   --nv-hair:rgba(255,255,255,.075);
   --nv-glass:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
   --nv-lime:#c6e80f;
   --nv-lime2:#b8d80a;
   --nv-on-lime:#0d1304;
-  --nv-act-bg:rgba(198,232,15,.14);
-  --nv-act-bd:rgba(198,232,15,.34);
+  --nv-act-bg:rgba(198,232,15,.17);
+  --nv-act-bd:rgba(198,232,15,.4);
   --nv-ease:cubic-bezier(.2,.8,.2,1);
 }
 html[data-theme="light"]{
   --nv-bg:#fff;
   --nv-bg2:#f6f8f6;
   --nv-tx:#17201b;
-  --nv-mu:#536159;
+  --nv-mu:#2a3430;
   --nv-hair:rgba(0,0,0,.085);
   --nv-glass:linear-gradient(180deg,#f8faf8,#eff3ef);
-  --nv-act-bg:rgba(150,185,0,.13);
-  --nv-act-bd:rgba(130,165,0,.35);
+  --nv-act-bg:rgba(150,185,0,.16);
+  --nv-act-bd:rgba(130,165,0,.45);
   --nv-on-lime:#182000;
 }
 .nv,.nv *{box-sizing:border-box}
@@ -56,19 +56,19 @@ html,body{overflow-x:clip}
   display:flex;
   flex-direction:column;
   width:var(--nv-w);
-  height:calc(100vh - 32px);
-  height:calc(100dvh - 32px);
-  min-height:380px;
+  height:100vh;
+  height:100dvh;
+  min-height:0;
   overflow:hidden;
-  padding:18px 15px 14px;
+  padding:18px 16px 18px;
   color:var(--nv-tx);
   direction:rtl;
   background:
     radial-gradient(220px 170px at 100% 0%,rgba(198,232,15,.075),transparent 72%),
     linear-gradient(180deg,var(--nv-bg),var(--nv-bg2));
   border:1px solid var(--nv-hair);
-  border-radius:26px;
-  box-shadow:0 20px 46px -30px rgba(0,0,0,.78);
+  border-radius:0;
+  box-shadow:none;
   isolation:isolate;
 }
 .app.wortin-layout>.nv::before{
@@ -95,14 +95,14 @@ html,body{overflow-x:clip}
   gap:10px;
   direction:ltr;
   min-height:58px;
-  margin:0 1px 15px;
-  padding:2px 8px 15px;
+  margin:0 1px 10px;
+  padding:2px 8px 0;
   border-bottom:1px solid var(--nv-hair);
 }
-.nv-brand svg{display:block;width:39px;height:26px;overflow:visible}
+.nv-brand svg{display:block;width:36px;height:23px;overflow:visible}
 .nv-brand span{
   color:var(--nv-tx);
-  font:700 24px/1 Inter,system-ui,sans-serif;
+  font:600 24px/1 Inter,system-ui,sans-serif;
   letter-spacing:-.4px;
 }
 .nv-list{
@@ -113,8 +113,8 @@ html,body{overflow-x:clip}
   min-height:0;
   overflow-x:hidden;
   overflow-y:auto;
-  padding:5px 7px 12px;
-  margin-inline:-7px;
+  padding:8px 10px 8px;
+  margin-inline:-10px;
   overscroll-behavior:contain;
   scrollbar-width:thin;
   scrollbar-color:transparent transparent;
@@ -127,22 +127,22 @@ html,body{overflow-x:clip}
   position:relative;
   display:flex;
   align-items:center;
-  gap:13px;
+  gap:14px;
   width:100%;
-  min-height:53px;
-  padding:0 15px;
+  min-height:56px;
+  padding:0 16px;
   border:1px solid transparent;
-  border-radius:18px;
+  border-radius:22px;
   color:var(--nv-mu);
-  font:500 15px/1.5 Vazirmatn,Inter,system-ui,sans-serif;
+  font:500 15.5px/1.5 Vazirmatn,Inter,system-ui,sans-serif;
   text-align:start;
   transition:background .22s,color .22s,border-color .22s,box-shadow .22s,transform .22s var(--nv-ease);
 }
 .nv-i .ic{
   display:block;
   flex:none;
-  width:24px;
-  height:24px;
+  width:26px;
+  height:26px;
   color:currentColor;
   transition:transform .22s var(--nv-ease);
 }
@@ -156,21 +156,22 @@ html,body{overflow-x:clip}
 .nv-i .ic.f{fill:currentColor;stroke:none}
 .nv-i:hover{color:var(--nv-tx);background:rgba(255,255,255,.045)}
 html[data-theme="light"] .nv-i:hover{background:rgba(0,0,0,.04)}
-.nv-i:hover .ic{transform:scale(1.06)}
-.nv-i:active{transform:scale(.99)}
+.nv-i:hover .ic{transform:scale(1.08)}
+.nv-i:active{transform:scale(1)}
 .nv-i:focus-visible,.nv-s:focus-visible,.nv-burger:focus-visible{
   outline:2px solid rgba(198,232,15,.8);
   outline-offset:2px;
 }
 .nv-i.is-active{
-  min-height:56px;
+  min-height:60px;
+  border-radius:26px;
   color:var(--nv-on-lime);
   font-weight:700;
   background:
     radial-gradient(120% 140% at 12% 0%,rgba(255,255,255,.34),transparent 55%),
     linear-gradient(100deg,var(--nv-lime),var(--nv-lime2));
   border-color:rgba(214,255,40,.48);
-  box-shadow:0 0 0 1px rgba(214,255,40,.22) inset,0 8px 24px -13px rgba(198,232,15,.55);
+  box-shadow:0 0 0 1px rgba(214,255,40,.55) inset,0 10px 30px -10px rgba(198,232,15,.55),0 0 24px -6px rgba(198,232,15,.35);
 }
 .nv-i.is-active .ic{color:var(--nv-on-lime)}
 .nv-g{display:flex;flex-direction:column;gap:3px;margin-top:3px}
@@ -180,8 +181,8 @@ html[data-theme="light"] .nv-i:hover{background:rgba(0,0,0,.04)}
 .nv-g .chev{
   display:block;
   flex:none;
-  width:19px;
-  height:19px;
+  width:20px;
+  height:20px;
   margin-inline-start:auto;
   fill:none;
   stroke:currentColor;
@@ -189,7 +190,7 @@ html[data-theme="light"] .nv-i:hover{background:rgba(0,0,0,.04)}
   stroke-linecap:round;
   stroke-linejoin:round;
   transform:rotate(180deg);
-  transition:transform .28s var(--nv-ease);
+  transition:transform .4s var(--nv-ease);
 }
 .nv-g.is-open .chev{transform:none}
 .nv-sub{
@@ -199,13 +200,13 @@ html[data-theme="light"] .nv-i:hover{background:rgba(0,0,0,.04)}
   opacity:0;
   transition:grid-template-rows .32s var(--nv-ease),opacity .22s,margin .22s;
 }
-.nv-g.is-open .nv-sub{grid-template-rows:1fr;margin-top:5px;opacity:1}
-.nv-sub>div{min-height:0;overflow:hidden;border-radius:19px}
+.nv-g.is-open .nv-sub{grid-template-rows:1fr;margin-top:6px;opacity:1}
+.nv-sub>div{min-height:0;overflow:hidden;border-radius:24px}
 .nv-panel{
   display:flex;
   flex-direction:column;
   gap:2px;
-  padding:5px;
+  padding:6px;
   background:var(--nv-glass);
   border:1px solid var(--nv-hair);
   border-radius:19px;
@@ -216,18 +217,18 @@ html[data-theme="light"] .nv-i:hover{background:rgba(0,0,0,.04)}
   display:flex;
   align-items:center;
   gap:11px;
-  min-height:47px;
-  padding:0 12px;
-  border-radius:14px;
+  min-height:52px;
+  padding:0 14px;
+  border-radius:18px;
   color:var(--nv-mu);
-  font:400 14px/1.5 Vazirmatn,system-ui,sans-serif;
+  font:400 15px/1.5 Vazirmatn,system-ui,sans-serif;
   transition:background .2s,color .2s,transform .2s var(--nv-ease);
 }
 .nv-s .ic{
   display:block;
   flex:none;
-  width:21px;
-  height:21px;
+  width:24px;
+  height:24px;
   fill:none;
   stroke:currentColor;
   stroke-width:1.7;
