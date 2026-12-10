@@ -7,7 +7,6 @@
 
   const media=window.matchMedia("(max-width:1180px)");
   const current=location.pathname.split("/").pop()||"index.html";
-  const validPages=new Set(["index.html","flashcards.html","quiz.html","writing.html"]);
 
   $(".nv [data-page]").forEach(link=>{
     if(link.dataset.page===current){
