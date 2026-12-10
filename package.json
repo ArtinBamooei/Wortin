@@ -6,7 +6,7 @@
   "scripts": {
     "check": "node scripts/validate-site.cjs",
     "validate": "node scripts/validate-site.cjs",
-    "test": "node scripts/validate-site.cjs",
+    "test": "node --test tests/lighthouse-budget.test.cjs && node scripts/validate-site.cjs",
     "build": "node scripts/build-site.cjs",
     "verify": "npm run check && npm run build"
   }

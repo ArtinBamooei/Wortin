@@ -32,6 +32,8 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+      - name: Run focused regression and source validation
+        run: npm test
       - name: Validate source and JavaScript syntax
         run: |
           node scripts/validate-site.cjs
