@@ -53,7 +53,7 @@ jobs:
           test ! -d _site/scripts
           test ! -d _site/tests
           test ! -f _site/README.md
-          grep -q 'wortin-sidebar.css?v=' _site/index.html
+          grep -q 'id="wortin-shared-layout"' _site/index.html
           grep -q 'wortin-sidebar.js?v=' _site/index.html
       - name: Install pinned Playwright
         run: npm install --no-save --no-package-lock playwright@1.56.1
