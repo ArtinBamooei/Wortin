@@ -70,6 +70,7 @@ async function assertResponsiveLayout(page,width,name){
     viewport:document.documentElement.clientWidth,
     document:document.documentElement.scrollWidth,
     app:document.querySelector(".app.wortin-layout")?.getBoundingClientRect().toJSON(),
+    page:document.querySelector(".app.wortin-layout")?.dataset.page,
     main:document.querySelector(".app.wortin-layout > .main")?.getBoundingClientRect().toJSON(),
     sidebar:document.querySelector(".nv")?.getBoundingClientRect().toJSON(),
     sidebarPosition:getComputedStyle(document.querySelector(".nv")).position,
@@ -79,6 +80,7 @@ async function assertResponsiveLayout(page,width,name){
       const r=node.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width};
     })
   }));
+  assert.equal(metrics.page,name==="Dashboard"?"index.html":name==="Quiz"||name==="Mobile quiz"?"quiz.html":name==="Flashcards"?"flashcards.html":"writing.html",name+" must receive its own shared page layout scope.");
   assert.ok(metrics.document<=metrics.viewport+1,
     name+" has horizontal document overflow at "+width+"px: "+JSON.stringify(metrics));
   assert.ok(metrics.main&&metrics.main.left>=-1&&metrics.main.right<=width+1,

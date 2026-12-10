@@ -9,6 +9,11 @@ const pages=["index.html","flashcards.html","quiz.html","writing.html"];
 const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js"];
 const read=file=>fs.readFileSync(path.join(root,file),"utf8");
 const sidebar=read("components/wortin-sidebar.html");
+const menuTargets=[...sidebar.matchAll(/data-page=["']([^"']+)["']/g)].map(match=>match[1]);
+if(!menuTargets.length||new Set(menuTargets).size!==menuTargets.length)throw new Error("Shared navigation routes must be unique and non-empty.");
+for(const target of menuTargets){
+  if(!pages.includes(target))throw new Error("Shared navigation points to a page that is not built: "+target);
+}
 const startMarker="<!-- WORTIN_SHARED_SIDEBAR:BEGIN -->";
 const endMarker="<!-- WORTIN_SHARED_SIDEBAR:END -->";
 const assetUrl=file=>{
@@ -54,6 +59,13 @@ function upsertAsset(html,kind,url,page){
 for(const page of pages){
   let html=read(page);
   html=syncSidebar(html,page);
+  const appTags=[...html.matchAll(/<div\\b[^>]*class=["'][^"']*\\bapp\\b[^"']*\\bwortin-layout\\b[^"']*["'][^>]*>/gi)];
+  if(appTags.length!==1)throw new Error(page+" must contain exactly one shared application layout.");
+  const appTag=appTags[0][0];
+  const taggedApp=/\\bdata-page=["'][^"']*["']/i.test(appTag)
+    ?appTag.replace(/\\bdata-page=["'][^"']*["']/i,'data-page="'+page+'"')
+    :appTag.replace(/>$/,' data-page="'+page+'">');
+  html=html.replace(appTag,taggedApp);
   if((html.match(/<main\b/gi)||[]).length!==1)throw new Error(page+" must contain exactly one main element.");
   if((html.match(/<aside\b(?=[^>]*\bid=["']nv["'])[^>]*>/gi)||[]).length!==1)throw new Error(page+" must render exactly one shared sidebar.");
   if((html.match(/\bid=["']nvBack["']/gi)||[]).length!==1)throw new Error(page+" must render exactly one sidebar backdrop.");

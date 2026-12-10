@@ -31,7 +31,7 @@ for(const rule of ["grid-template-columns:var(--nv-w) minmax(0,1fr)","@media(max
 }
 if(css.includes("inset:auto!important"))fail("Desktop sidebar must not reset sticky offsets with inset:auto.");
 if(!js.includes("max-width:1180px")||!js.includes("sidebar.inert"))fail("Sidebar behavior is not synchronized with the responsive breakpoint.");
-if(!build.includes("inlineSharedStylesheet")||!build.includes("wortin-shared-layout")||!build.includes(startMarker)||!build.includes("wortin-sidebar.js"))fail("Build output must synchronize the shared component and version shared assets.");
+if(!build.includes("createHash")||!build.includes(startMarker)||!build.includes("wortin-sidebar.js"))fail("Build output must synchronize the shared component and version shared assets.");
 
 try{
   new vm.Script(js,{filename:"assets/wortin-sidebar.js"});
@@ -50,7 +50,7 @@ for(const page of pages){
   if((html.match(/<aside\b(?=[^>]*\bid=["']nv["'])[^>]*>/gi)||[]).length!==1)fail(page+": exactly one rendered sidebar is required.");
   if((html.match(/\bid=["']nvOpen["']/gi)||[]).length!==1)fail(page+": mobile navigation button is missing or duplicated.");
   if((html.match(/\bid=["']nvBack["']/gi)||[]).length!==1)fail(page+": mobile navigation backdrop is missing or duplicated.");
-  if(!/<link[^>]*href=["\'][^"\']*wortin-sidebar\.css/i.test(html))fail(page+": source shared stylesheet reference is missing.");
+  if(!/<link[^>]*href=["'][^"']*wortin-sidebar\.css/i.test(html))fail(page+": shared responsive stylesheet is missing.");
   if(!/<script[^>]*src=["'][^"']*wortin-sidebar\.js/i.test(html))fail(page+": shared navigation script is missing.");
   if(!/<meta\s+name=["']viewport["']\s+content=["']width=device-width/i.test(html))fail(page+": responsive viewport meta is missing.");
   if((html.match(/<main\b/gi)||[]).length!==1)fail(page+": exactly one main element is required.");
