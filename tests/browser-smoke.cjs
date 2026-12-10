@@ -159,10 +159,14 @@ async function testFlashcards(browser,failures){
   assert.match(await page.title(),/فلش کارت/);
   await assertSharedSidebar(page,"فلش‌کارت‌ها");
   await page.locator("#fc").waitFor();
+  await page.waitForFunction(()=>document.querySelector("#word")?.textContent.trim().length>0,{timeout:30000});
+  assert.match(await page.locator("#deckinfo").innerText(),/۳۴۰۰|3400/,"Flashcards must load the complete Supabase vocabulary dataset.");
+  const firstWord=(await page.locator("#word").innerText()).trim();
   await page.locator("#show").click();
   assert.equal(await page.locator("#reveal").evaluate(node=>node.classList.contains("show")),true);
   await page.locator("#next").click();
-  assert.match(await page.locator("#word").innerText(),/Haus/);
+  const secondWord=(await page.locator("#word").innerText()).trim();
+  assert.notEqual(secondWord,firstWord,"Next must navigate to a different database vocabulary record.");
   assert.equal(await page.locator("#reveal").evaluate(node=>node.classList.contains("show")),false);
   await page.locator("#bm").click();
   assert.equal(await page.locator("#bm").getAttribute("aria-pressed"),"true");
@@ -171,7 +175,6 @@ async function testFlashcards(browser,failures){
   await testResponsiveWidths(page,"Flashcards");
   await page.close();
 }
-
 async function testWriting(browser,failures){
   const page=await browser.newPage({viewport:{width:1440,height:950}});
   page.on("pageerror",error=>failures.push("Writing page error: "+error.message));
