@@ -30,6 +30,8 @@ html[data-theme="light"]{
 .nv,.nv *{box-sizing:border-box}
 .nv a{color:inherit;text-decoration:none}
 .nv button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* Contain the off-canvas drawer without changing page section sizing. */
+html,body{overflow-x:clip}
 .app.wortin-layout{
   display:grid!important;
   direction:rtl;
