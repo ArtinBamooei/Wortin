@@ -85,3 +85,7 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify live production pages and interactions
+        env:
+          WORTIN_TEST_URL: https://artinbamooei.github.io/Wortin/
+        run: node tests/browser-smoke.cjs
