@@ -252,6 +252,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 </style>
 <style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+  <link rel="stylesheet" href="./assets/wortin-sidebar.css?v=20261210-layoutfix">
 </head>
 <body>
 
@@ -281,9 +282,43 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </svg>
 
 <div class="app wortin-layout">
-  <!-- WORTIN_SHARED_SIDEBAR -->
+  <!-- WORTIN_SHARED_SIDEBAR:BEGIN -->
+<!-- Wortin sidebar component: adapted from the supplied .nv reference. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="nvg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8f31d"/><stop offset="1" stop-color="#10d9a0"/></linearGradient>
+  <symbol id="n-home" viewBox="0 0 24 24"><path d="M12 2.8 2.5 11.3h2.9V20a1 1 0 0 0 1 1H10v-6h4v6h3.6a1 1 0 0 0 1-1v-8.7h2.9z"/></symbol>
+  <symbol id="n-book" viewBox="0 0 24 24"><path d="M11.2 6.6C9.4 5.2 6.6 4.6 3 4.9a.9.9 0 0 0-.8.9v12.5c0 .5.4.9.9.9 3.4-.3 6 .3 8.1 1.8zM12.8 6.6c1.8-1.4 4.6-2 8.2-1.7.5 0 .8.4.8.9v12.5c0 .5-.4.9-.9.9-3.4-.3-6 .3-8.1 1.8z"/></symbol>
+  <symbol id="n-cards" viewBox="0 0 24 24"><path d="m4.5 6.5-1.5 11.1a1.5 1.5 0 0 0 1.3 1.7l.9.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="7.5" y="4" width="13" height="16" rx="2.8" transform="rotate(5 14 12)"/></symbol>
+  <symbol id="n-quiz" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="16.5" rx="3"/><path d="M9 4.5V3.2h6v1.3M8.6 13.2l2.5 2.5 4.4-5"/></symbol>
+  <symbol id="n-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 9.8h17M9 15l2 2 4-4"/></symbol>
+  <symbol id="n-head" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="2"/><rect x="16.5" y="14" width="4.5" height="7" rx="2"/></symbol>
+  <symbol id="n-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5zM14.5 6 18 9"/></symbol>
+  <symbol id="n-exam" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="16.5" rx="3"/><path d="M9 4.5V3.2h6v1.3M8.6 13.2l2.5 2.5 4.4-5"/></symbol>
+  <symbol id="n-star" viewBox="0 0 24 24"><path d="m12 3.3 2.7 5.5 6 .9-4.4 4.2 1 6L12 17l-5.3 2.9 1-6-4.4-4.2 6-.9z"/></symbol>
+  <symbol id="n-bars" viewBox="0 0 24 24"><rect x="3.5" y="13" width="4.5" height="8" rx="1.5"/><rect x="9.8" y="8" width="4.5" height="13" rx="1.5"/><rect x="16" y="3" width="4.5" height="18" rx="1.5"/></symbol>
+  <symbol id="n-gear" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.3 2.5h3.4l.5 2.3 1.6.7 2-1.3 2.4 2.4-1.3 2 .7 1.6 2.3.5v3.4l-2.3.5-.7 1.6 1.3 2-2.4 2.4-2-1.3-1.6.7-.5 2.3h-3.4l-.5-2.3-1.6-.7-2 1.3-2.4-2.4 1.3-2-.7-1.6-2.3-.5v-3.4l2.3-.5.7-1.6-1.3-2 2.4-2.4 2 1.3 1.6-.7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></symbol>
+  <symbol id="n-user" viewBox="0 0 24 24"><path d="M12 12.2a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.6zM4.3 20.2c0-4 3.4-6.4 7.7-6.4s7.7 2.4 7.7 6.4c0 .6-.4 1-1 1H5.3c-.6 0-1-.4-1-1z"/></symbol>
+  <symbol id="n-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+</defs></svg>
+<aside class="nv" id="nv" aria-label="منوی اصلی">
+  <a class="nv-brand" href="./index.html" aria-label="Wortin"><svg viewBox="0 0 62 40" aria-hidden="true"><path d="M2 4h11l7 20 7-20h8l7 20 7-20h11L47 38H38l-7-19-7 19h-9z" fill="url(#nvg)"/></svg><span>Wortin</span></a>
+  <nav class="nv-list" aria-label="ناوبری اصلی">
+    <a class="nv-i" href="./index.html" data-page="index.html"><svg class="ic f"><use href="#n-home"/></svg><span>داشبورد</span></a>
+    <div class="nv-g is-open">
+      <button class="nv-i" type="button" aria-expanded="true" aria-controls="nv-learn"><svg class="ic f"><use href="#n-book"/></svg><span class="gt">یادگیری</span><svg class="chev" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+      <div class="nv-sub" id="nv-learn"><div><div class="nv-panel">
+        <a class="nv-s" href="./flashcards.html" data-page="flashcards.html"><svg class="ic"><use href="#n-cards"/></svg><span class="st">فلش‌کارت‌ها</span></a>
+        <a class="nv-s" href="./quiz.html" data-page="quiz.html"><svg class="ic"><use href="#n-quiz"/></svg><span class="st">آزمون واژگان</span></a>
+        <a class="nv-s" href="./writing.html" data-page="writing.html"><svg class="ic"><use href="#n-pen"/></svg><span class="st">نوشتن متن</span></a>
+      </div></div></div>
+    </div>
+  </nav>
+</aside>
+<div class="back" id="nvBack" aria-hidden="true"></div>
+<!-- WORTIN_SHARED_SIDEBAR:END -->
 
   <main class="main">
+<header class="nv-mobile-bar"><button class="nv-burger" id="nvOpen" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="nv"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-menu"/></svg></button></header>
     <header class="topbar">
       <div class="user"><div class="avatar"><span>A</span></div><div class="uname">Artin <svg class="ic" style="width:16px;height:16px"><use href="#i-chev"/></svg></div></div>
       <button class="bell" aria-label="اعلان‌ها"><svg class="ic"><use href="#i-bell"/></svg><i></i></button>
@@ -323,5 +358,6 @@ function setTheme(t){root.dataset.theme=t;tbtn.forEach(x=>x.classList.toggle('on
 tbtn.forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.t)));
 try{const s=localStorage.getItem('wortin-theme');if(s)setTheme(s)}catch(e){}
 </script>
+  <script src="./assets/wortin-sidebar.js?v=20261210-layoutfix" defer></script>
 </body>
 </html>

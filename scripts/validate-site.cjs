@@ -10,21 +10,28 @@ const component=read("components/wortin-sidebar.html");
 const css=read("assets/wortin-sidebar.css");
 const js=read("assets/wortin-sidebar.js");
 const build=read("scripts/build-site.cjs");
+const startMarker="<!-- WORTIN_SHARED_SIDEBAR:BEGIN -->";
+const endMarker="<!-- WORTIN_SHARED_SIDEBAR:END -->";
+const availablePages=new Set(pages);
 
 for(const file of ["components/wortin-sidebar.html","assets/wortin-sidebar.css","assets/wortin-sidebar.js","scripts/build-site.cjs"]){
   if(!read(file))fail("Missing required shared file: "+file);
 }
-for(const label of ["داشبورد","یادگیری","فلش‌کارت‌ها","آزمون واژگان","یادگیری روزانه","شنیداری","نوشتن متن","آزمون","واژگان من","پیشرفت من","تنظیمات","پروفایل"]){
+for(const label of ["داشبورد","یادگیری","فلش‌کارت‌ها","آزمون واژگان","نوشتن متن"]){
   if(!component.includes(label))fail("Sidebar is missing label: "+label);
 }
 for(const href of ["./index.html","./flashcards.html","./quiz.html","./writing.html"]){
   if(!component.includes('href="'+href+'"'))fail("Sidebar route missing: "+href);
 }
+for(const match of component.matchAll(/href=["']\.\/([^"']+)["']/g)){
+  if(!availablePages.has(match[1]))fail("Sidebar links to a page that is not published: "+match[1]);
+}
 for(const rule of ["grid-template-columns:var(--nv-w) minmax(0,1fr)","@media(max-width:1180px)","@media(max-width:680px)","body.nv-open .app.wortin-layout>.nv"]){
   if(!css.includes(rule))fail("Responsive layout rule missing: "+rule);
 }
+if(css.includes("inset:auto!important"))fail("Desktop sidebar must not reset sticky offsets with inset:auto.");
 if(!js.includes("max-width:1180px")||!js.includes("sidebar.inert"))fail("Sidebar behavior is not synchronized with the responsive breakpoint.");
-if(!build.includes("createHash")||!build.includes("viewport-fit=cover"))fail("Build output must version shared assets and normalize the viewport.");
+if(!build.includes("createHash")||!build.includes(startMarker)||!build.includes("wortin-sidebar.js"))fail("Build output must synchronize the shared component and version shared assets.");
 
 try{
   new vm.Script(js,{filename:"assets/wortin-sidebar.js"});
@@ -34,8 +41,17 @@ try{
 for(const page of pages){
   const html=read(page);
   if(!html){fail("Missing page: "+page);continue;}
-  if(html.split("<!-- WORTIN_SHARED_SIDEBAR -->").length-1!==1)fail(page+": shared sidebar marker missing or duplicated.");
-  if(!html.includes('<div class="app wortin-layout">'))fail(page+": shared app layout missing.");
+  if(html.split(startMarker).length-1!==1||html.split(endMarker).length-1!==1)fail(page+": shared sidebar markers are missing or duplicated.");
+  else{
+    const embedded=html.slice(html.indexOf(startMarker)+startMarker.length,html.indexOf(endMarker)).trim();
+    if(embedded!==component.trim())fail(page+": embedded sidebar is out of sync with the shared component.");
+  }
+  if(html.includes("<!-- WORTIN_SHARED_SIDEBAR -->"))fail(page+": raw sidebar placeholder must not be published.");
+  if((html.match(/<aside\b(?=[^>]*\bid=["']nv["'])[^>]*>/gi)||[]).length!==1)fail(page+": exactly one rendered sidebar is required.");
+  if((html.match(/\bid=["']nvOpen["']/gi)||[]).length!==1)fail(page+": mobile navigation button is missing or duplicated.");
+  if((html.match(/\bid=["']nvBack["']/gi)||[]).length!==1)fail(page+": mobile navigation backdrop is missing or duplicated.");
+  if(!/<link[^>]*href=["'][^"']*wortin-sidebar\.css/i.test(html))fail(page+": shared responsive stylesheet is missing.");
+  if(!/<script[^>]*src=["'][^"']*wortin-sidebar\.js/i.test(html))fail(page+": shared navigation script is missing.");
   if(!/<meta\s+name=["']viewport["']\s+content=["']width=device-width/i.test(html))fail(page+": responsive viewport meta is missing.");
   if((html.match(/<main\b/gi)||[]).length!==1)fail(page+": exactly one main element is required.");
   for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
@@ -45,4 +61,4 @@ for(const page of pages){
 }
 
 if(errors.length){errors.forEach(error=>console.error(error));process.exit(1);}
-console.log("Validated shared navigation, responsive breakpoints, viewport metadata and inline JavaScript across all four pages.");
+console.log("Validated rendered shared navigation, responsive layout, page routes, assets and inline JavaScript across all four pages.");

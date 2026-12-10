@@ -7,10 +7,7 @@ const BASE_URL=(process.env.WORTIN_TEST_URL||"http://127.0.0.1:4173/").replace(/
 const fa=value=>String(value).replace(/[0-9]/g,digit=>"۰۱۲۳۴۵۶۷۸۹"[digit]);
 const latin=value=>String(value).replace(/[۰-۹]/g,digit=>"۰۱۲۳۴۵۶۷۸۹".indexOf(digit)).replace(/[٠-٩]/g,digit=>"٠١٢٣٤٥٦٧٨٩".indexOf(digit));
 const VIEWPORTS=[320,360,390,430,680,720,768,900,1024,1100,1180,1181,1280,1440,1920];
-const EXPECTED_MENU=[
-  "داشبورد","یادگیری","فلش‌کارت‌ها","آزمون واژگان","یادگیری روزانه",
-  "شنیداری","نوشتن متن","آزمون","واژگان من","پیشرفت من","تنظیمات","پروفایل"
-];
+const EXPECTED_MENU=["داشبورد","یادگیری","فلش‌کارت‌ها","آزمون واژگان","نوشتن متن"];
 
 async function assertSharedSidebar(page,activeLabel){
   const sidebar=page.locator(".nv");
@@ -52,13 +49,14 @@ async function assertSharedSidebar(page,activeLabel){
     await page.waitForFunction(()=>document.body.classList.contains("nv-open"));
     assert.equal(await sidebar.getAttribute("aria-hidden"),"false");
     assert.equal(await sidebar.evaluate(node=>node.inert),false);
+    await page.waitForFunction(()=>{const r=document.querySelector(".nv").getBoundingClientRect();return r.left>=-1&&r.right<=window.innerWidth+1;},null,{timeout:4000});
     const opened=await sidebar.evaluate(node=>node.getBoundingClientRect().toJSON());
     assert.ok(opened.left>=-1&&opened.right<=width+1,"Opened mobile drawer must fit inside the viewport.");
     await toggle.click();
     assert.equal(await toggle.getAttribute("aria-expanded"),"false");
     await toggle.click();
     assert.equal(await toggle.getAttribute("aria-expanded"),"true");
-    await page.locator("#nvBack").click();
+    await page.locator("#nvBack").click({position:{x:8,y:200}});
     await page.waitForFunction(()=>!document.body.classList.contains("nv-open"));
     assert.equal(await sidebar.getAttribute("aria-hidden"),"true");
     assert.equal(await sidebar.evaluate(node=>node.inert),true);
