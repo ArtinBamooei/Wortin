@@ -17,7 +17,7 @@ const availablePages=new Set(pages);
 for(const file of ["components/wortin-sidebar.html","assets/wortin-sidebar.css","assets/wortin-sidebar.js","scripts/build-site.cjs"]){
   if(!read(file))fail("Missing required shared file: "+file);
 }
-for(const label of ["داشبورد","یادگیری","فلش‌کارت‌ها","آزمون واژگان","نوشتن متن"]){
+for(const label of ["داشبورد","یادگیری","فلش‌کارت‌ها","آزمون واژگان","یادگیری روزانه","شنیداری","نوشتن متن","آزمون","واژگان من","پیشرفت من","تنظیمات","پروفایل"]){
   if(!component.includes(label))fail("Sidebar is missing label: "+label);
 }
 for(const href of ["./index.html","./flashcards.html","./quiz.html","./writing.html"]){

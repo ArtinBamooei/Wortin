@@ -19,10 +19,10 @@
 html[data-theme="light"]{
   --nv-bg:#fff;
   --nv-bg2:#f6f8f6;
-  --nv-tx:#17201b;
+  --nv-tx:#121816;
   --nv-mu:#2a3430;
   --nv-hair:rgba(0,0,0,.085);
-  --nv-glass:linear-gradient(180deg,#f8faf8,#eff3ef);
+  --nv-glass:linear-gradient(180deg,#f3f6f3,#eef2ee);
   --nv-act-bg:rgba(150,185,0,.16);
   --nv-act-bd:rgba(130,165,0,.45);
   --nv-on-lime:#182000;
@@ -50,7 +50,7 @@ html,body{overflow-x:clip}
   grid-column:1;
   grid-row:1;
   position:sticky;
-  top:16px;
+  top:0;
   align-self:start;
   z-index:40;
   display:flex;
@@ -63,10 +63,9 @@ html,body{overflow-x:clip}
   padding:18px 16px 18px;
   color:var(--nv-tx);
   direction:rtl;
-  background:
-    radial-gradient(220px 170px at 100% 0%,rgba(198,232,15,.075),transparent 72%),
-    linear-gradient(180deg,var(--nv-bg),var(--nv-bg2));
-  border:1px solid var(--nv-hair);
+  background:linear-gradient(180deg,var(--nv-bg),var(--nv-bg2));
+  border:0;
+  border-inline-start:1px solid var(--nv-hair);
   border-radius:0;
   box-shadow:none;
   isolation:isolate;
@@ -95,9 +94,11 @@ html,body{overflow-x:clip}
   gap:10px;
   direction:ltr;
   min-height:58px;
-  margin:0 1px 10px;
-  padding:2px 8px 0;
-  border-bottom:1px solid var(--nv-hair);
+  height:58px;
+  min-height:58px;
+  margin:0 0 10px;
+  padding:0;
+  border:0;
 }
 .nv-brand svg{display:block;width:36px;height:23px;overflow:visible}
 .nv-brand span{
@@ -116,13 +117,10 @@ html,body{overflow-x:clip}
   padding:8px 10px 8px;
   margin-inline:-10px;
   overscroll-behavior:contain;
-  scrollbar-width:thin;
-  scrollbar-color:transparent transparent;
+  scrollbar-width:none;
 }
-.nv-list:hover{scrollbar-color:var(--nv-hair) transparent}
-.nv-list::-webkit-scrollbar{width:4px}
-.nv-list::-webkit-scrollbar-thumb{background:transparent;border-radius:8px}
-.nv-list:hover::-webkit-scrollbar-thumb{background:var(--nv-hair)}
+.nv-list::-webkit-scrollbar{display:none}
+.nv-list{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent)}
 .nv-i{
   position:relative;
   display:flex;
@@ -136,7 +134,7 @@ html,body{overflow-x:clip}
   color:var(--nv-mu);
   font:500 15.5px/1.5 Vazirmatn,Inter,system-ui,sans-serif;
   text-align:start;
-  transition:background .22s,color .22s,border-color .22s,box-shadow .22s,transform .22s var(--nv-ease);
+  transition:background .3s,color .25s,box-shadow .3s,transform .3s var(--nv-ease);
 }
 .nv-i .ic{
   display:block;
@@ -170,8 +168,8 @@ html[data-theme="light"] .nv-i:hover{background:rgba(0,0,0,.04)}
   background:
     radial-gradient(120% 140% at 12% 0%,rgba(255,255,255,.34),transparent 55%),
     linear-gradient(100deg,var(--nv-lime),var(--nv-lime2));
-  border-color:rgba(214,255,40,.48);
-  box-shadow:0 0 0 1px rgba(214,255,40,.55) inset,0 10px 30px -10px rgba(198,232,15,.55),0 0 24px -6px rgba(198,232,15,.35);
+  border-color:transparent;
+  box-shadow:0 0 0 1px rgba(214,255,40,.55) inset,0 10px 30px -10px rgba(198,232,15,.55);
 }
 .nv-i.is-active .ic{color:var(--nv-on-lime)}
 .nv-g{display:flex;flex-direction:column;gap:3px;margin-top:3px}
@@ -205,7 +203,7 @@ html[data-theme="light"] .nv-i:hover{background:rgba(0,0,0,.04)}
 .nv-panel{
   display:flex;
   flex-direction:column;
-  gap:2px;
+  gap:0;
   padding:6px;
   background:var(--nv-glass);
   border:1px solid var(--nv-hair);
@@ -222,13 +220,14 @@ html[data-theme="light"] .nv-i:hover{background:rgba(0,0,0,.04)}
   border-radius:18px;
   color:var(--nv-mu);
   font:400 15px/1.5 Vazirmatn,system-ui,sans-serif;
-  transition:background .2s,color .2s,transform .2s var(--nv-ease);
+  transition:background .3s,color .25s,transform .35s var(--nv-ease);
 }
 .nv-s .ic{
   display:block;
   flex:none;
   width:24px;
   height:24px;
+  transition:transform .35s var(--nv-ease);
   fill:none;
   stroke:currentColor;
   stroke-width:1.7;
@@ -249,13 +248,16 @@ html[data-theme="light"] .nv-s.is-active{color:#5b7000}
 .nv-s.is-active::after{
   content:"";
   flex:none;
-  width:7px;
-  height:7px;
-  margin-inline-start:auto;
+  width:8px;
+  height:8px;
+  margin-inline-start:-2px;
   border-radius:50%;
   background:currentColor;
   box-shadow:0 0 8px currentColor;
 }
+.nv-hr{height:1px;margin:10px 12px;background:linear-gradient(90deg,transparent,var(--nv-hair) 15%,var(--nv-hair) 85%,transparent)}
+.nv-disabled{cursor:not-allowed;opacity:.62;user-select:none}
+.nv-disabled .ic{opacity:.82}
 .back{display:none}
 .nv-mobile-bar{display:none}
 .nv-burger{

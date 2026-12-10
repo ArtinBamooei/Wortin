@@ -7,7 +7,7 @@ const BASE_URL=(process.env.WORTIN_TEST_URL||"http://127.0.0.1:4173/").replace(/
 const fa=value=>String(value).replace(/[0-9]/g,digit=>"۰۱۲۳۴۵۶۷۸۹"[digit]);
 const latin=value=>String(value).replace(/[۰-۹]/g,digit=>"۰۱۲۳۴۵۶۷۸۹".indexOf(digit)).replace(/[٠-٩]/g,digit=>"٠١٢٣٤٥٦٧٨٩".indexOf(digit));
 const VIEWPORTS=[320,360,390,430,680,720,768,900,1024,1100,1180,1181,1280,1440,1920];
-const EXPECTED_MENU=["داشبورد","یادگیری","فلش‌کارت‌ها","آزمون واژگان","نوشتن متن"];
+const EXPECTED_MENU=["داشبورد","یادگیری","فلش‌کارت‌ها","آزمون واژگان","یادگیری روزانه","شنیداری","نوشتن متن","آزمون","واژگان من","پیشرفت من","تنظیمات","پروفایل"];
 
 async function assertSharedSidebar(page,activeLabel){
   const sidebar=page.locator(".nv");

@@ -7,8 +7,9 @@
 
   const media=window.matchMedia("(max-width:1180px)");
   const current=location.pathname.split("/").pop()||"index.html";
+  const validPages=new Set(["index.html","flashcards.html","quiz.html","writing.html"]);
 
-  $$(".nv [data-page]").forEach(link=>{
+  $(".nv [data-page]").forEach(link=>{
     if(link.dataset.page===current){
       link.classList.add("is-active");
       link.setAttribute("aria-current","page");
@@ -53,7 +54,8 @@
 
   if(trigger)trigger.addEventListener("click",()=>setDrawer(!drawerOpen));
   if(backdrop)backdrop.addEventListener("click",()=>setDrawer(false));
-  $$(".nv a").forEach(link=>link.addEventListener("click",()=>setDrawer(false)));
+  $(".nv a[href]").forEach(link=>link.addEventListener("click",()=>setDrawer(false)));
+  $(".nv-disabled").forEach(item=>{item.setAttribute("tabindex","-1");item.setAttribute("aria-disabled","true")});
 
   document.addEventListener("keydown",event=>{
     if(!drawerOpen)return;
