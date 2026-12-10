@@ -26,7 +26,7 @@ for(const href of ["./index.html","./flashcards.html","./quiz.html","./writing.h
 for(const match of component.matchAll(/href=["']\.\/([^"']+)["']/g)){
   if(!availablePages.has(match[1]))fail("Sidebar links to a page that is not published: "+match[1]);
 }
-for(const rule of ["grid-template-columns:var(--nv-width) minmax(0,1fr)","@media(max-width:1180px)","@media(max-width:680px)","body.nv-open .app.wortin-layout>.nv"]){
+for(const rule of ["grid-template-columns:var(--nv-w) minmax(0,1fr)","@media(max-width:1180px)","@media(max-width:680px)","body.nv-open .app.wortin-layout>.nv"]){
   if(!css.includes(rule))fail("Responsive layout rule missing: "+rule);
 }
 if(css.includes("inset:auto!important"))fail("Desktop sidebar must not reset sticky offsets with inset:auto.");
