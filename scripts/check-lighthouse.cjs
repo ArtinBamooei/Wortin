@@ -4,16 +4,16 @@ const fs = require("node:fs");
 
 const BUDGETS = {
   mobile: {
-    scores: { performance: 45, accessibility: 95, "best-practices": 95, seo: 95 },
+    scores: { performance: 70, accessibility: 98, "best-practices": 95, seo: 95 },
     metrics: {
-      "first-contentful-paint": 4500,
-      "largest-contentful-paint": 5500,
+      "first-contentful-paint": 4000,
+      "largest-contentful-paint": 5200,
       "total-blocking-time": 1400,
       "cumulative-layout-shift": 0.05
     }
   },
   desktop: {
-    scores: { performance: 90, accessibility: 95, "best-practices": 95, seo: 95 },
+    scores: { performance: 90, accessibility: 98, "best-practices": 95, seo: 95 },
     metrics: {
       "first-contentful-paint": 1500,
       "largest-contentful-paint": 2000,

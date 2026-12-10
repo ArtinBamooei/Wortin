@@ -6,6 +6,8 @@
 
 <meta name="description" content="داشبورد Wortin برای یادگیری و مرور واژگان زبان آلمانی، پیگیری مسیر آموزشی و دسترسی به ابزارهای تمرین.">
 <meta name="theme-color" content="#06080a">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="alternate icon" href="./favicon.svg">
 <title>Wortin | داشبورد</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,8 +126,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   position:relative;border:1px solid var(--line);border-radius:24px;padding:20px 24px;
   background:linear-gradient(180deg,var(--card-a),var(--card-b));box-shadow:var(--shadow);
 }
-.card h3{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin-bottom:14px}
-.card h3 .ic{width:26px;height:26px;color:var(--lime)}
+.card h2{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin-bottom:14px}
+.card h2 .ic{width:26px;height:26px;color:var(--lime)}
 
 /* ============ HERO ============ */
 .hero{
@@ -135,9 +137,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero .bg{
   position:absolute;inset:0;z-index:-3;
   background:
-    linear-gradient(180deg,rgba(255,150,40,.25),rgba(10,12,13,.1) 50%,rgba(10,12,13,.55)),
-    radial-gradient(500px 220px at 30% 85%,#b8691f55,transparent 70%),
-    linear-gradient(120deg,#22140a,#3a2412 40%,#101516);
+    linear-gradient(180deg,rgba(16,217,160,.12),rgba(10,12,13,.1) 50%,rgba(10,12,13,.55)),
+    radial-gradient(500px 220px at 30% 85%,#10d9a022,transparent 70%),
+    linear-gradient(120deg,#0b1717,#142d2b 40%,#101516);
 }
 .hero img{
   position:absolute;left:0;top:0;width:68%;height:100%;object-fit:cover;object-position:50% 42%;z-index:-2;
@@ -339,22 +341,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
     <section class="hero">
       <div class="bg"></div>
-      <img alt="Brandenburger Tor" src="https://commons.wikimedia.org/wiki/Special:FilePath/Brandenburger_Tor_abends.jpg?width=1200" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Brandenburger_Tor_abends.jpg?width=720 720w, https://commons.wikimedia.org/wiki/Special:FilePath/Brandenburger_Tor_abends.jpg?width=1200 1200w, https://commons.wikimedia.org/wiki/Special:FilePath/Brandenburger_Tor_abends.jpg?width=1600 1600w" sizes="(max-width: 680px) 100vw, (max-width: 1180px) 68vw, 800px" decoding="async" fetchpriority="high" onerror="this.style.display='none'">
+      <img alt="تصویرسازی دروازه براندنبورگ در برلین" src="./assets/brandenburg-gate.svg" width="900" height="560" decoding="async" fetchpriority="high">
       <svg class="curve" viewBox="0 0 1000 260" preserveAspectRatio="none"><defs><linearGradient id="hc" x1="0" x2="1"><stop offset="0" stop-color="#c8f31d" stop-opacity="0"/><stop offset=".6" stop-color="#c8f31d" stop-opacity=".9"/><stop offset="1" stop-color="#c8f31d" stop-opacity="0"/></linearGradient></defs><path d="M560 260 C 700 250, 760 120, 880 110 S 990 120, 1000 120" fill="none" stroke="url(#hc)" stroke-width="2.5"/></svg>
       <div class="hero-grid"><div class="hero-text"><h1><span class="wave">👋</span>سلام آرتین!</h1><p>بیایید امروز یک قدم دیگر به تسلط بر زبان آلمانی نزدیک‌تر شویم.</p><button class="cta"><svg class="ic"><use href="#i-play"/></svg>ادامه یادگیری</button></div></div>
       <div class="level"><small>سطح فعلی شما</small><div><b>B1</b><span class="signal"><i></i><i></i><i></i></span></div></div>
-      <span class="credit">Photo: Der Wolf im Wald · <a href="https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_abends.jpg" target="_blank" rel="noopener">CC BY-SA 3.0</a></span>
     </section>
 
     <section class="row2">
-      <article class="card streak"><h3><svg class="ic"><use href="#i-fire"/></svg>روند یادگیری شما</h3><div class="body"><div class="num"><b>۱۳</b><span>روز متوالی</span></div><div class="flame"><span class="e">🔥</span></div></div><div class="chip"><svg class="ic" style="width:18px;height:18px"><use href="#i-cup"/></svg>عالیه! به مسیر ادامه بده</div></article>
-      <article class="card progress"><h3><svg class="ic"><use href="#i-ring"/></svg>پیشرفت کل دوره</h3><div class="body"><div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="50"/><circle class="pg" id="pg" cx="60" cy="60" r="50" data-p="67"/></svg><div class="mid"><b>۶۷٪</b><span>تکمیل شده</span></div></div><div class="stats"><div class="stat"><div class="ico"><svg class="ic"><use href="#i-cap"/></svg></div><div><b>۸۵۰</b><span>واژه یادگرفته‌شده</span></div></div><div class="stat"><div class="ico"><svg class="ic"><use href="#i-clock"/></svg></div><div><b>۲۴h</b><span>زمان مطالعه</span></div></div></div></div></article>
-      <article class="card weekly"><h3><svg class="ic"><use href="#i-cal"/></svg>فعالیت یادگیری هفته</h3><div class="chart"><div class="plot"></div><div class="bars" id="bars"></div><div class="days"><span>شنبه</span><span>یکشنبه</span><span>دوشنبه</span><span>سه‌شنبه</span><span>چهارشنبه</span><span>پنجشنبه</span><span>جمعه</span></div></div></article>
+      <article class="card streak"><h2><svg class="ic"><use href="#i-fire"/></svg>روند یادگیری شما</h2><div class="body"><div class="num"><b>۱۳</b><span>روز متوالی</span></div><div class="flame"><span class="e">🔥</span></div></div><div class="chip"><svg class="ic" style="width:18px;height:18px"><use href="#i-cup"/></svg>عالیه! به مسیر ادامه بده</div></article>
+      <article class="card progress"><h2><svg class="ic"><use href="#i-ring"/></svg>پیشرفت کل دوره</h2><div class="body"><div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="50"/><circle class="pg" id="pg" cx="60" cy="60" r="50" data-p="67"/></svg><div class="mid"><b>۶۷٪</b><span>تکمیل شده</span></div></div><div class="stats"><div class="stat"><div class="ico"><svg class="ic"><use href="#i-cap"/></svg></div><div><b>۸۵۰</b><span>واژه یادگرفته‌شده</span></div></div><div class="stat"><div class="ico"><svg class="ic"><use href="#i-clock"/></svg></div><div><b>۲۴h</b><span>زمان مطالعه</span></div></div></div></div></article>
+      <article class="card weekly"><h2><svg class="ic"><use href="#i-cal"/></svg>فعالیت یادگیری هفته</h2><div class="chart"><div class="plot"></div><div class="bars" id="bars"></div><div class="days"><span>شنبه</span><span>یکشنبه</span><span>دوشنبه</span><span>سه‌شنبه</span><span>چهارشنبه</span><span>پنجشنبه</span><span>جمعه</span></div></div></article>
     </section>
 
     <section class="row3">
-      <article class="card quick"><h3><svg class="ic"><use href="#i-bolt"/></svg>دسترسی سریع</h3><div class="tiles"><button class="tile"><span class="em">📖</span>گرامر و قواعد</button><a class="tile" href="./flashcards.html" style="text-decoration:none;color:inherit"><span class="em">🃏</span>فلش کارت‌ها</a><a class="tile" href="./quiz.html" style="text-decoration:none;color:inherit"><span class="em">📝</span>آزمون واژگان</a><button class="tile"><span class="em">🎧</span>یادگیری روزانه</button></div></article>
-      <article class="card"><h3><svg class="ic"><use href="#i-cycle"/></svg>واژگان نیازمند مرور</h3><div class="words"><div class="word"><span class="em">🌳</span><b>der Baum</b><span>درخت</span><button class="re" aria-label="مرور"><svg class="ic"><use href="#i-cycle"/></svg></button></div><div class="word"><span class="em">☕</span><b>der Kaffee</b><span>قهوه</span><button class="re" aria-label="مرور"><svg class="ic"><use href="#i-cycle"/></svg></button></div><div class="word"><span class="em">🏠</span><b>das Haus</b><span>خانه</span><button class="re" aria-label="مرور"><svg class="ic"><use href="#i-cycle"/></svg></button></div></div></article>
+      <article class="card quick"><h2><svg class="ic"><use href="#i-bolt"/></svg>دسترسی سریع</h2><div class="tiles"><button class="tile"><span class="em">📖</span>گرامر و قواعد</button><a class="tile" href="./flashcards.html" style="text-decoration:none;color:inherit"><span class="em">🃏</span>فلش کارت‌ها</a><a class="tile" href="./quiz.html" style="text-decoration:none;color:inherit"><span class="em">📝</span>آزمون واژگان</a><button class="tile"><span class="em">🎧</span>یادگیری روزانه</button></div></article>
+      <article class="card"><h2><svg class="ic"><use href="#i-cycle"/></svg>واژگان نیازمند مرور</h2><div class="words"><div class="word"><span class="em">🌳</span><b>der Baum</b><span>درخت</span><button class="re" aria-label="مرور"><svg class="ic"><use href="#i-cycle"/></svg></button></div><div class="word"><span class="em">☕</span><b>der Kaffee</b><span>قهوه</span><button class="re" aria-label="مرور"><svg class="ic"><use href="#i-cycle"/></svg></button></div><div class="word"><span class="em">🏠</span><b>das Haus</b><span>خانه</span><button class="re" aria-label="مرور"><svg class="ic"><use href="#i-cycle"/></svg></button></div></div></article>
     </section>
   </main>
 </div>

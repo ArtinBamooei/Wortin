@@ -54,6 +54,16 @@ jobs:
             console.log(file + ': ' + scores);
           }
           NODE
+      - name: Enforce Lighthouse quality budgets
+        run: |
+          node scripts/check-lighthouse.cjs \
+            lighthouse-reports/dashboard-mobile.json lighthouse-reports/dashboard-desktop.json
+          node scripts/check-lighthouse.cjs \
+            lighthouse-reports/flashcards-mobile.json lighthouse-reports/flashcards-desktop.json
+          node scripts/check-lighthouse.cjs \
+            lighthouse-reports/quiz-mobile.json lighthouse-reports/quiz-desktop.json
+          node scripts/check-lighthouse.cjs \
+            lighthouse-reports/writing-mobile.json lighthouse-reports/writing-desktop.json
       - name: Upload Lighthouse reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
