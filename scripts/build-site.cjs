@@ -54,10 +54,6 @@ for(const page of pages){
   html=html.replace("__MOBILE_BAR__",'<header class="nv-mobile-bar"><button class="nv-burger" id="nvOpen" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="nv"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-menu"/></svg></button></header>');
   html=upsertAsset(html,"css",assetUrl("assets/wortin-sidebar.css"),page);
   html=upsertAsset(html,"js",assetUrl("assets/wortin-sidebar.js"),page);
-  if(!html.includes("wortin-sidebar.js")){
-    html=html.replace("</body>",'  <script src="'+assetUrl("assets/wortin-sidebar.js")+'" defer></script>\n</body>');
-  }
-  if(!html.includes("wortin-sidebar.js"))throw new Error(page+" is missing the shared navigation controller.");
   if(!html.includes("</head>")||!html.includes("</body>"))throw new Error(page+" has an incomplete document.");
   fs.writeFileSync(path.join(output,page),html,"utf8");
 }
