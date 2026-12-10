@@ -59,11 +59,11 @@ function upsertAsset(html,kind,url,page){
 for(const page of pages){
   let html=read(page);
   html=syncSidebar(html,page);
-  const appTags=[...html.matchAll(/<div\\b[^>]*class=["'][^"']*\\bapp\\b[^"']*\\bwortin-layout\\b[^"']*["'][^>]*>/gi)];
+  const appTags=[...html.matchAll(/<div\b[^>]*class=["'][^"']*\bapp\b[^"']*\bwortin-layout\b[^"']*["'][^>]*>/gi)];
   if(appTags.length!==1)throw new Error(page+" must contain exactly one shared application layout.");
   const appTag=appTags[0][0];
-  const taggedApp=/\\bdata-page=["'][^"']*["']/i.test(appTag)
-    ?appTag.replace(/\\bdata-page=["'][^"']*["']/i,'data-page="'+page+'"')
+  const taggedApp=/\bdata-page=["'][^"']*["']/i.test(appTag)
+    ?appTag.replace(/\bdata-page=["'][^"']*["']/i,'data-page="'+page+'"')
     :appTag.replace(/>$/,' data-page="'+page+'">');
   html=html.replace(appTag,taggedApp);
   if((html.match(/<main\b/gi)||[]).length!==1)throw new Error(page+" must contain exactly one main element.");

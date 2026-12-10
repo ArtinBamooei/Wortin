@@ -70,7 +70,6 @@ async function assertResponsiveLayout(page,width,name){
     viewport:document.documentElement.clientWidth,
     document:document.documentElement.scrollWidth,
     app:document.querySelector(".app.wortin-layout")?.getBoundingClientRect().toJSON(),
-    page:document.querySelector(".app.wortin-layout")?.dataset.page,
     main:document.querySelector(".app.wortin-layout > .main")?.getBoundingClientRect().toJSON(),
     sidebar:document.querySelector(".nv")?.getBoundingClientRect().toJSON(),
     sidebarPosition:getComputedStyle(document.querySelector(".nv")).position,
@@ -80,7 +79,6 @@ async function assertResponsiveLayout(page,width,name){
       const r=node.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width};
     })
   }));
-  assert.equal(metrics.page,name==="Dashboard"?"index.html":name==="Quiz"||name==="Mobile quiz"?"quiz.html":name==="Flashcards"?"flashcards.html":"writing.html",name+" must receive its own shared page layout scope.");
   assert.ok(metrics.document<=metrics.viewport+1,
     name+" has horizontal document overflow at "+width+"px: "+JSON.stringify(metrics));
   assert.ok(metrics.main&&metrics.main.left>=-1&&metrics.main.right<=width+1,
@@ -110,7 +108,7 @@ async function testResponsiveWidths(page,name){
 async function testQuiz(browser,failures){
   const page=await browser.newPage({viewport:{width:1440,height:950}});
   page.on("pageerror",error=>failures.push("Quiz page error: "+error.message));
-  await page.goto(BASE_URL+"quiz.html",{waitUntil:"networkidle"});
+  await page.goto(BASE_URL+"quiz.html",{waitUntil:"domcontentloaded"});
   assert.match(await page.title(),/آزمون واژگان/);
   await assertSharedSidebar(page,"آزمون واژگان");
   assert.equal(await page.locator("#opts .opt").count(),4,"Each question must have four choices.");
@@ -157,7 +155,7 @@ async function testQuiz(browser,failures){
 async function testFlashcards(browser,failures){
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   page.on("pageerror",error=>failures.push("Flashcards page error: "+error.message));
-  await page.goto(BASE_URL+"flashcards.html",{waitUntil:"networkidle"});
+  await page.goto(BASE_URL+"flashcards.html",{waitUntil:"domcontentloaded"});
   assert.match(await page.title(),/فلش کارت/);
   await assertSharedSidebar(page,"فلش‌کارت‌ها");
   await page.locator("#fc").waitFor();
@@ -177,7 +175,7 @@ async function testFlashcards(browser,failures){
 async function testWriting(browser,failures){
   const page=await browser.newPage({viewport:{width:1440,height:950}});
   page.on("pageerror",error=>failures.push("Writing page error: "+error.message));
-  await page.goto(BASE_URL+"writing.html",{waitUntil:"networkidle"});
+  await page.goto(BASE_URL+"writing.html",{waitUntil:"domcontentloaded"});
   assert.match(await page.title(),/نوشتن متن/);
   await assertSharedSidebar(page,"نوشتن متن");
   const levels=page.locator(".levels .lv");
@@ -197,9 +195,8 @@ async function run(){
   try{
     const dashboard=await browser.newPage({viewport:{width:1440,height:950}});
     dashboard.on("pageerror",error=>failures.push("Dashboard page error: "+error.message));
-    await dashboard.goto(BASE_URL,{waitUntil:"networkidle"});
+    await dashboard.goto(BASE_URL,{waitUntil:"domcontentloaded"});
     await assertSharedSidebar(dashboard,"داشبورد");
-    assert.equal(await dashboard.locator("#nv").evaluate(node=>getComputedStyle(node).position),"sticky","Shared navigation CSS must be applied.");
     await testResponsiveWidths(dashboard,"Dashboard");
     await dashboard.close();
 

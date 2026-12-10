@@ -148,51 +148,51 @@ html,body{max-width:100%;overflow-x:hidden}
   }
   .nv-burger{display:grid!important}
   .app.wortin-layout>.main>*{min-width:0;max-width:100%}
-  .app.wortin-layout[data-page="index.html"] > .main .row2{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .app.wortin-layout[data-page="index.html"] > .main .row2 .weekly{grid-column:1/-1}
-  .app.wortin-layout[data-page="index.html"] > .main .row3{grid-template-columns:minmax(0,1fr)}
-  .app.wortin-layout[data-page="index.html"] > .main .quick .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .app.wortin-layout[data-page="index.html"] > .main .words{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .row2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row2 .weekly{grid-column:1/-1}
+  .row3{grid-template-columns:minmax(0,1fr)}
+  .quick .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .words{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:680px){
   .app.wortin-layout{padding:9px!important}
   .app.wortin-layout>.main{gap:15px}
-  .app.wortin-layout[data-page="index.html"] > .main .row2,.app.wortin-layout[data-page="index.html"] > .main .row3{grid-template-columns:minmax(0,1fr)!important}
-  .app.wortin-layout[data-page="index.html"] > .main .row2 .weekly{grid-column:auto}
-  .app.wortin-layout[data-page="index.html"] > .main .quick .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .app.wortin-layout[data-page="index.html"] > .main .words{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .app.wortin-layout[data-page="index.html"] > .main .card{padding:16px 15px;border-radius:19px}
-  .app.wortin-layout[data-page="index.html"] > .main .card h3{font-size:15px;margin-bottom:10px}
-  .app.wortin-layout[data-page="index.html"] > .main .hero{min-height:270px;padding:20px 17px}
-  .app.wortin-layout[data-page="index.html"] > .main .hero h1{font-size:clamp(23px,6.5vw,30px)}
-  .app.wortin-layout[data-page="index.html"] > .main .hero p{font-size:14px;max-width:32ch}
-  .app.wortin-layout[data-page="index.html"] > .main .level{left:12px;bottom:12px;padding:9px 14px}
-  .app.wortin-layout[data-page="index.html"] > .main .level b{font-size:30px}
-  .app.wortin-layout[data-page="index.html"] > .main .chart{height:170px}
-  .app.wortin-layout[data-page="index.html"] > .main .days{font-size:clamp(10px,2.7vw,12px)}
-  .app.wortin-layout[data-page="index.html"] > .main .bar{width:min(36px,70%)}
-  .app.wortin-layout[data-page="index.html"] > .main .tile{padding:15px 6px 12px;gap:9px;font-size:12px}
-  .app.wortin-layout[data-page="index.html"] > .main .tile .em{font-size:36px}
-  .app.wortin-layout[data-page="index.html"] > .main .word{min-height:118px;padding:12px 5px}
-  .app.wortin-layout[data-page="index.html"] > .main .word .em{font-size:34px}
-  .app.wortin-layout[data-page="index.html"] > .main .word b{font-size:13px}
-  .app.wortin-layout[data-page="index.html"] > .main .word span{font-size:11px}
+  .row2,.row3{grid-template-columns:minmax(0,1fr)!important}
+  .row2 .weekly{grid-column:auto}
+  .quick .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .words{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .card{padding:16px 15px;border-radius:19px}
+  .card h3{font-size:15px;margin-bottom:10px}
+  .hero{min-height:270px;padding:20px 17px}
+  .hero h1{font-size:clamp(23px,6.5vw,30px)}
+  .hero p{font-size:14px;max-width:32ch}
+  .level{left:12px;bottom:12px;padding:9px 14px}
+  .level b{font-size:30px}
+  .chart{height:170px}
+  .days{font-size:clamp(10px,2.7vw,12px)}
+  .bar{width:min(36px,70%)}
+  .tile{padding:15px 6px 12px;gap:9px;font-size:12px}
+  .tile .em{font-size:36px}
+  .word{min-height:118px;padding:12px 5px}
+  .word .em{font-size:34px}
+  .word b{font-size:13px}
+  .word span{font-size:11px}
 }
 @media(max-width:360px){
-  .app.wortin-layout[data-page="index.html"] > .main .hero{min-height:250px}
-  .app.wortin-layout[data-page="index.html"] > .main .hero p{font-size:13px}
-  .app.wortin-layout[data-page="index.html"] > .main .words{gap:6px}
-  .app.wortin-layout[data-page="index.html"] > .main .word b{font-size:12px}
+  .hero{min-height:250px}
+  .hero p{font-size:13px}
+  .words{gap:6px}
+  .word b{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){
   .nv,.nv *,.back{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 
 @media(max-width:680px){
-  .app.wortin-layout[data-page="index.html"] > .main .topbar{flex-wrap:wrap;gap:8px;padding-inline:0}
-  .app.wortin-layout[data-page="index.html"] > .main .user{gap:8px;padding-right:10px}
-  .app.wortin-layout[data-page="index.html"] > .main .avatar{width:44px;height:44px}
-  .app.wortin-layout[data-page="index.html"] > .main .user .uname{font-size:14px}
-  .app.wortin-layout[data-page="index.html"] > .main .bell{width:40px;height:40px}
-  .app.wortin-layout[data-page="index.html"] > .main .theme button{width:34px;height:32px}
+  .topbar{flex-wrap:wrap;gap:8px;padding-inline:0}
+  .user{gap:8px;padding-right:10px}
+  .avatar{width:44px;height:44px}
+  .user .uname{font-size:14px}
+  .bell{width:40px;height:40px}
+  .theme button{width:34px;height:32px}
 }
