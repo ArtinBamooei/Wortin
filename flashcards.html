@@ -566,14 +566,14 @@ const TOPIC_FA={
 const GENDER_FA={der:'مذکر',die:'مؤنث',das:'خنثی'};
 function normalizeCard(row){
   const source=String(row.word||'').trim();
-  const articleMatch=source.match(/^((?:der|die|das)(?:\\s*\\/\\s*(?:der|die|das))?)\\s+(.+)$/i);
-  const article=articleMatch?articleMatch[1].toLowerCase().replace(/\\s+/g,''):null;
+  const articleMatch=source.match(/^((?:der|die|das)(?:\s*\/\s*(?:der|die|das))?)\s+(.+)$/i);
+  const article=articleMatch?articleMatch[1].toLowerCase().replace(/\s+/g,''):null;
   const lexical=articleMatch?articleMatch[2]:source;
   let headword=source;
   if(row.word_type==='Nomen'){
-    headword=lexical.split(/,\\s*/,1)[0].trim()||lexical;
+    headword=lexical.split(/,\s*/,1)[0].trim()||lexical;
   }else if(row.word_type==='Verb'){
-    headword=source.split(/,\\s*/,1)[0].trim()||source;
+    headword=source.split(/,\s*/,1)[0].trim()||source;
   }
   const examples=Array.isArray(row.examples_de)?row.examples_de:[];
   const example=examples.find(value=>typeof value==='string'&&value.trim())||row.example_de||'';
@@ -633,8 +633,6 @@ async function loadDeck(){
   ['prev','next','show','know','dont','again','listen','bm'].forEach(id=>$(id).disabled=false);
   $('shuffle').disabled=false;
 }
-const GENDER_FA={der:'مذکر',die:'مؤنث',das:'خنثی'};
-
 const fc=$('fc'),tilt=$('tilt'),deck=$('deck'),segs=$('segs');
 
 /* ---------- segmented progress ---------- */
@@ -718,7 +716,7 @@ function render(){
   if(!cards.length){$('stage').hidden=true;$('done').classList.remove('on');return}
   const c=cards[index];
   fc.dataset.g=c.a||'';
-  $('pos').textContent=c.pos;$('pos2').textContent=c.pos;$('lvl').textContent=c.lvl;
+  $('pos').textContent=c.grammar;$('pos2').textContent=c.sourcePos;$('lvl').textContent=c.topic;
   buildWord(c);$('ipa').textContent=c.ipa;$('mean').textContent=c.fa;buildExample(c);buildMeta(c);fitWordText();fitBackText();
   $('bm').setAttribute('aria-pressed',String(marks.has(String(c.key))));
   $('count').textContent='کارت '+digits(index+1)+' از '+digits(cards.length);
@@ -897,6 +895,11 @@ function setTheme(theme){document.documentElement.dataset.theme=theme;themeButto
 themeButtons.forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeChoice)));
 try{const saved=localStorage.getItem('wortin-theme');if(saved==='light'||saved==='dark')setTheme(saved)}catch{}
 
+let cardFitFrame=0;
+addEventListener('resize',()=>{
+  cancelAnimationFrame(cardFitFrame);
+  cardFitFrame=requestAnimationFrame(()=>{fitWordText();fitBackText()});
+},{passive:true});
 loadDeck();
 </script>
   <script src="./assets/wortin-sidebar.js?v=20261210-layoutfix" defer></script>
