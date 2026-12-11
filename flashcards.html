@@ -431,6 +431,7 @@ svg{flex:none}
 </section>
 
 </main></div>
+<script src="./assets/wortin-loader.js"></script>
 <script>
 'use strict';
 
@@ -606,6 +607,7 @@ function normalizeCard(row){
   };
 }
 async function loadDeck(){
+  if(window.WortinLoader)WortinLoader.start(loadDeck);
   $('deckinfo').textContent='در حال اتصال به پایگاه واژگان…';
   $('shuffle').disabled=true;
   let cached=null;
@@ -633,6 +635,7 @@ async function loadDeck(){
       ['prev','next','show','know','dont','again','listen','bm'].forEach(id=>$(id).disabled=true);
       console.error('[Wortin flashcards]',error);
       $('shuffle').disabled=false;
+      if(window.WortinLoader)WortinLoader.fail();
       return;
     }
   }
@@ -642,6 +645,7 @@ async function loadDeck(){
   buildSegs();counters();render();
   ['prev','next','show','know','dont','again','listen','bm'].forEach(id=>$(id).disabled=false);
   $('shuffle').disabled=false;
+  if(window.WortinLoader)WortinLoader.done();
 }
 const fc=$('fc'),tilt=$('tilt'),deck=$('deck'),segs=$('segs');
 
