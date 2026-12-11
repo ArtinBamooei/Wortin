@@ -232,6 +232,49 @@ svg{flex:none}
   .fc-card.is-flipped .fc-back{opacity:1;visibility:visible}
   .fc-card.is-flipped .fc-front{opacity:0;visibility:hidden}
 }
+
+/* ---------- database-aware card typography ---------- */
+.fc-card{min-height:0}
+.fc-face{min-width:0}
+.fc-front{padding-inline:clamp(14px,4vw,48px)}
+.fc-word{max-width:100%;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
+.fc-back{
+  justify-content:center;
+  gap:0;
+  padding:68px clamp(14px,3vw,30px) 82px;
+}
+.fc-meaning{
+  max-width:100%;
+  width:100%;
+  margin:0;
+  line-height:1.2;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  text-wrap:pretty;
+  direction:rtl;
+}
+.fc-rule{flex:none;margin:clamp(8px,1.8vh,16px) 0}
+.fc-example{
+  width:100%;
+  max-width:620px;
+  min-width:0;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  line-height:1.55;
+}
+.fc-bmeta{gap:6px;max-width:100%;padding-inline:8px}
+.fc-bmeta span{max-width:100%;overflow-wrap:anywhere;text-align:center}
+@media(max-width:760px){
+  .fc-back{padding:64px 14px 82px}
+  .fc-meaning{line-height:1.18}
+  .fc-example{max-width:100%}
+}
+@media(max-width:380px){
+  .fc-back{padding-inline:11px;padding-top:62px;padding-bottom:84px}
+}
+@media(max-height:640px){
+  .fc-back{padding-top:56px;padding-bottom:78px}
+}
 </style>
   <link rel="stylesheet" href="./assets/wortin-sidebar.css?v=20261210-layoutfix">
 </head>
@@ -380,10 +423,10 @@ svg{flex:none}
 
 const SUPABASE_URL='https://gfsghvyotfkchjwqhorl.supabase.co';
 const SUPABASE_KEY='sb_publishable_CiAz7Kyz80SC-j3djY0LoQ_ZpPNb1qW';
-const VOCAB_FIELDS='id,word,word_type,meaning_fa,example_de,examples_de,extra_examples_de,record_code,record_section,progress_key';
+const VOCAB_FIELDS='id,word,word_type,meaning_fa,example_de,examples_de,extra_examples_de,record_code,record_section,progress_key,grammar_category,topic_category';
 const PAGE_SIZE=1000;
 const CACHE_DB='wortin-flashcards-cache';
-const CACHE_VERSION=1;
+const CACHE_VERSION=2;
 const PROGRESS_KEY='wortin_progress.anon';
 const $=id=>document.getElementById(id);
 const digits=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -494,21 +537,57 @@ async function fetchVocabulary(rowCount){
   if(rows.length!==rowCount)throw new Error('Vocabulary row count does not match the manifest');
   return rows;
 }
+const TOPIC_FA={
+  'Allgemeiner Wortschatz':'واژگان عمومی',
+  'Wohnen und Haushalt':'خانه و زندگی روزمره',
+  'Arbeit und Beruf':'کار و حرفه',
+  'Bildung':'آموزش',
+  'Gesundheit und Körper':'سلامت و بدن',
+  'Familie und Beziehungen':'خانواده و روابط',
+  'Reisen und Verkehr':'سفر و حمل‌ونقل',
+  'Essen und Trinken':'خوراک و نوشیدنی',
+  'Zeit und Kalender':'زمان و تقویم',
+  'Kommunikation':'ارتباطات',
+  'Geld und Konsum':'پول و خرید',
+  'Freizeit und Kultur':'اوقات فراغت و فرهنگ',
+  'Lehnwörter':'واژه‌های وام‌گرفته',
+  'Politik und Gesellschaft':'سیاست و جامعه',
+  'Länder und Sprachen':'کشورها و زبان‌ها',
+  'Zahlen und Maße':'اعداد و اندازه‌ها',
+  'Tiere und Natur':'حیوانات و طبیعت',
+  'Farben':'رنگ‌ها',
+  'Gefühle und Eigenschaften':'احساسات و ویژگی‌ها',
+  'Prüfungs- und Anweisungssprache':'زبان آزمون و دستورالعمل',
+  'Abkürzungen':'مخفف‌ها',
+  'Technik und Medien':'فناوری و رسانه',
+  'Orientierung und Richtungen':'جهت‌ها و موقعیت',
+  'Feste und Feiertage':'جشن‌ها و تعطیلات'
+};
+const GENDER_FA={der:'مذکر',die:'مؤنث',das:'خنثی'};
 function normalizeCard(row){
   const source=String(row.word||'').trim();
-  const articleMatch=source.match(/^(der|die|das)\s+(.+)$/i);
-  const article=articleMatch?articleMatch[1].toLowerCase():null;
+  const articleMatch=source.match(/^((?:der|die|das)(?:\\s*\\/\\s*(?:der|die|das))?)\\s+(.+)$/i);
+  const article=articleMatch?articleMatch[1].toLowerCase().replace(/\\s+/g,''):null;
   const lexical=articleMatch?articleMatch[2]:source;
-  const headword=lexical.split(/[,;(]/,1)[0].trim()||lexical;
+  let headword=source;
+  if(row.word_type==='Nomen'){
+    headword=lexical.split(/,\\s*/,1)[0].trim()||lexical;
+  }else if(row.word_type==='Verb'){
+    headword=source.split(/,\\s*/,1)[0].trim()||source;
+  }
   const examples=Array.isArray(row.examples_de)?row.examples_de:[];
   const example=examples.find(value=>typeof value==='string'&&value.trim())||row.example_de||'';
+  const grammar=row.grammar_category||row.word_type||'Mehrfachfunktion';
+  const topic=row.topic_category||'Allgemeiner Wortschatz';
   return {
     key:String(row.progress_key||row.record_code||row.id),
     id:String(row.id),
     a:article,
     w:headword,
-    pos:row.word_type||'Wort',
-    lvl:row.record_section==='G'?'موضوعی':'فهرست اصلی',
+    pos:grammar,
+    sourcePos:row.word_type||'Wort',
+    grammar,
+    topic:TOPIC_FA[topic]||topic,
     ipa:'',
     fa:row.meaning_fa||'',
     ex:example,
@@ -593,8 +672,46 @@ function buildExample(c){
 }
 function buildMeta(c){
   const box=$('bmeta');box.replaceChildren();
-  const items=[];if(c.a)items.push(['g',c.a+' · '+GENDER_FA[c.a]]);items.push(['',c.lvl],['',c.pos]);
+  const genderLabel=c.a?c.a.split('/').map(part=>GENDER_FA[part]||part).join(' / '):'';
+  const items=[];
+  if(c.a)items.push(['g',c.a+' · '+genderLabel]);
+  if(c.grammar)items.push(['',c.grammar]);
+  if(c.topic)items.push(['',c.topic]);
   items.forEach(([cls,t])=>{const s=document.createElement('span');if(cls)s.className=cls;s.textContent=t;box.append(s)});
+}
+function fitWordText(){
+  const word=$('word'),front=$('front');
+  if(!word||!front||!word.textContent.trim())return;
+  const max=front.clientWidth<420?68:front.clientWidth<760?82:96;
+  const min=24,available=Math.max(90,front.clientHeight-154);
+  for(let size=max;size>=min;size--){
+    word.style.fontSize=size+'px';
+    if(word.getBoundingClientRect().height<=available)break;
+  }
+}
+function fitBackText(){
+  const back=$('reveal'),meaning=$('mean'),example=$('ex'),rule=back?.querySelector('.fc-rule');
+  if(!back||!meaning||!example||!rule||!meaning.textContent.trim())return;
+  const compact=matchMedia('(max-width:480px)').matches;
+  const mobile=matchMedia('(max-width:760px)').matches;
+  const maxMeaning=compact?34:mobile?38:52;
+  const minMeaning=17;
+  const maxExample=compact?16:mobile?17:19;
+  const minExample=12.5;
+  const available=Math.max(100,back.clientHeight-(mobile?144:148));
+  let fitted=false;
+  for(let m=maxMeaning;m>=minMeaning;m-=1){
+    meaning.style.fontSize=m+'px';
+    for(let e=maxExample;e>=minExample;e-=0.5){
+      example.style.fontSize=e+'px';
+      const total=meaning.getBoundingClientRect().height+
+        rule.getBoundingClientRect().height+
+        example.getBoundingClientRect().height+
+        24;
+      if(total<=available){fitted=true;break;}
+    }
+    if(fitted)break;
+  }
 }
 function snap(){fc.classList.add('snap');fc.classList.remove('is-flipped');void fc.offsetWidth;fc.classList.remove('snap')}
 function render(){
@@ -602,7 +719,7 @@ function render(){
   const c=cards[index];
   fc.dataset.g=c.a||'';
   $('pos').textContent=c.pos;$('pos2').textContent=c.pos;$('lvl').textContent=c.lvl;
-  buildWord(c);$('ipa').textContent=c.ipa;$('mean').textContent=c.fa;buildExample(c);buildMeta(c);
+  buildWord(c);$('ipa').textContent=c.ipa;$('mean').textContent=c.fa;buildExample(c);buildMeta(c);fitWordText();fitBackText();
   $('bm').setAttribute('aria-pressed',String(marks.has(String(c.key))));
   $('count').textContent='کارت '+digits(index+1)+' از '+digits(cards.length);
   const done=answers.filter(Boolean).length,p=Math.round(done/cards.length*100);
@@ -610,7 +727,7 @@ function render(){
   $('prev').disabled=index===0;$('next').disabled=index===cards.length-1;
   deck.classList.toggle('last',index===cards.length-1);
   const sections=[...new Set(cards.map(card=>card.lvl))];
-  $('deckinfo').textContent=digits(cards.length)+' واژه · '+sections.join(' و ')+(deckStatus?' · '+deckStatus:'');
+  $('deckinfo').textContent=digits(cards.length)+' واژه · دسته‌بندی دستوری و موضوعی'+(deckStatus?' · '+deckStatus:'');
   snap();setFlip(false);paintSegs();
 }
 
