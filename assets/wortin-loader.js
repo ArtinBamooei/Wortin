@@ -1,0 +1,24 @@
+/* Wortin Loader - انیمیشن لود دیتابیس */
+(function () {
+'use strict';
+var SHOW_DELAY=120,MIN_VISIBLE=500,SLOW_AFTER=3000,TIMEOUT_AFTER=15000;
+var CSS=':root{--wl-bg:#06080a;--wl-accent:#4f8cff;--wl-card:#10151b;--wl-line:#1e2630;--wl-text:#e8edf3;--wl-muted:#8a96a5}.wl-overlay{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:var(--wl-bg);color:var(--wl-text);direction:rtl;font-family:inherit;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}.wl-overlay.wl-show{opacity:1;visibility:visible}.wl-stage{perspective:900px}.wl-card{position:relative;width:min(280px,72vw);aspect-ratio:3/2;transform-style:preserve-3d;animation:wl-flip 2.6s cubic-bezier(.6,0,.2,1) infinite}.wl-face{position:absolute;inset:0;border-radius:18px;background:var(--wl-card);border:1px solid var(--wl-line);backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.45)}.wl-back{transform:rotateY(180deg)}.wl-bar{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--wl-line) 25%,#2a3441 50%,var(--wl-line) 75%);background-size:200% 100%;animation:wl-shimmer 1.4s linear infinite}.wl-bar.w1{width:60%;height:18px}.wl-bar.w2{width:38%}.wl-bar.w3{width:50%}.wl-progress{width:min(240px,64vw);height:4px;border-radius:2px;background:var(--wl-line);overflow:hidden}.wl-progress i{display:block;height:100%;width:40%;border-radius:2px;background:var(--wl-accent);animation:wl-slide 1.3s ease-in-out infinite}.wl-msg{min-height:1.6em;font-size:15px;color:var(--wl-muted);text-align:center;transition:opacity .25s}.wl-msg.wl-fade{opacity:0}.wl-error{display:none;flex-direction:column;align-items:center;gap:14px;text-align:center}.wl-overlay.wl-failed .wl-stage,.wl-overlay.wl-failed .wl-progress,.wl-overlay.wl-failed .wl-msg{display:none}.wl-overlay.wl-failed .wl-error{display:flex}.wl-error p{margin:0;font-size:15px;color:var(--wl-text)}.wl-btn{cursor:pointer;border:0;border-radius:12px;padding:10px 22px;font:inherit;font-size:15px;background:var(--wl-accent);color:#fff}.wl-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}@keyframes wl-flip{0%,15%{transform:rotateY(0)}45%,65%{transform:rotateY(180deg)}95%,100%{transform:rotateY(360deg)}}@keyframes wl-shimmer{to{background-position:-200% 0}}@keyframes wl-slide{0%{transform:translateX(120%)}100%{transform:translateX(-320%)}}@media(prefers-reduced-motion:reduce){.wl-card,.wl-bar,.wl-progress i{animation:none}.wl-progress i{width:100%;opacity:.5}.wl-overlay{transition:none}}';
+var MSG_1='در حال آماده‌سازی واژه‌های تو…',MSG_2='کمی طول کشید، ولی داریم تمامش می‌کنیم…';
+var el,msgEl,startedAt=0,shown=false,finished=false,tShow,tSlow,tFail,onRetry=null;
+function build(){
+var style=document.createElement('style');style.textContent=CSS;document.head.appendChild(style);
+el=document.createElement('div');el.className='wl-overlay';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+el.innerHTML='<div class="wl-stage"><div class="wl-card"><div class="wl-face"><div class="wl-bar w1"></div><div class="wl-bar w2"></div></div><div class="wl-face wl-back"><div class="wl-bar w3"></div><div class="wl-bar w2"></div><div class="wl-bar w1"></div></div></div></div><div class="wl-progress"><i></i></div><div class="wl-msg">'+MSG_1+'</div><div class="wl-error"><p>بارگذاری واژگان انجام نشد. اینترنت را بررسی کن.</p><button type="button" class="wl-btn">تلاش دوباره</button></div>';
+document.body.appendChild(el);msgEl=el.querySelector('.wl-msg');
+el.querySelector('.wl-btn').addEventListener('click',function(){if(onRetry){WortinLoader.start();onRetry()}else location.reload()});
+}
+function setMsg(text){msgEl.classList.add('wl-fade');setTimeout(function(){msgEl.textContent=text;msgEl.classList.remove('wl-fade')},250)}
+var WortinLoader={
+start:function(retryFn){if(retryFn)onRetry=retryFn;if(!el)build();finished=false;shown=false;el.classList.remove('wl-failed');msgEl.textContent=MSG_1;clearTimeout(tShow);clearTimeout(tSlow);clearTimeout(tFail);
+tShow=setTimeout(function(){if(finished)return;shown=true;startedAt=Date.now();el.classList.add('wl-show')},SHOW_DELAY);
+tSlow=setTimeout(function(){if(!finished)setMsg(MSG_2)},SLOW_AFTER);tFail=setTimeout(function(){if(!finished)WortinLoader.fail()},TIMEOUT_AFTER)},
+done:function(){finished=true;clearTimeout(tShow);clearTimeout(tSlow);clearTimeout(tFail);if(!el||!shown)return;var wait=Math.max(0,MIN_VISIBLE-(Date.now()-startedAt));setTimeout(function(){el.classList.remove('wl-show')},wait)},
+fail:function(){finished=true;clearTimeout(tShow);clearTimeout(tSlow);clearTimeout(tFail);if(!el)build();shown=true;el.classList.add('wl-show','wl-failed')}
+};
+window.WortinLoader=WortinLoader;
+})();
