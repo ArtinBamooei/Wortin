@@ -164,6 +164,25 @@ async function testFlashcards(browser,failures){
   const firstWord=(await page.locator("#word").innerText()).trim();
   await page.locator("#show").click();
   assert.equal(await page.locator("#reveal").evaluate(node=>node.classList.contains("show")),true);
+  await page.evaluate(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open("wortin-flashcards-cache",3);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    const rows=await new Promise((resolve,reject)=>{
+      const tx=db.transaction("cards","readonly");
+      const request=tx.objectStore("cards").getAll();
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+      tx.oncomplete=()=>db.close();
+    });
+    const longest=rows.reduce((best,row)=>String(row.meaning_fa||"").length>String(best?.meaning_fa||"").length?row:best,null);
+    if(!longest)throw new Error("No cached vocabulary rows available for long-text regression.");
+    document.querySelector("#mean").textContent=longest.meaning_fa;
+    window.dispatchEvent(new Event("resize"));
+  });
+  await page.waitForTimeout(80);
   const cardFit=await page.evaluate(()=>{
     const back=document.querySelector("#reveal");
     const meaning=document.querySelector("#mean");
