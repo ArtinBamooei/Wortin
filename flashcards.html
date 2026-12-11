@@ -275,6 +275,16 @@ svg{flex:none}
 @media(max-height:640px){
   .fc-back{padding-top:56px;padding-bottom:78px}
 }
+
+/* Responsive content limits for long dictionary meanings */
+.fc-meaning{font-size:clamp(17px,4.2vw,34px);line-height:1.2;max-width:100%;padding-inline:2px}
+.fc-example{font-size:clamp(12px,3.8vw,18px);line-height:1.5;max-width:100%;padding-inline:2px}
+.fc-back{gap:0;min-width:0}
+.fc-meaning,.fc-example{overscroll-behavior:contain;scrollbar-width:thin}
+@media(min-width:761px){
+ .fc-meaning{font-size:clamp(22px,2.4vw,36px)}
+ .fc-example{font-size:clamp(14px,1.3vw,18px)}
+}
 </style>
   <link rel="stylesheet" href="./assets/wortin-sidebar.css?v=20261210-layoutfix">
 </head>
@@ -423,10 +433,10 @@ svg{flex:none}
 
 const SUPABASE_URL='https://gfsghvyotfkchjwqhorl.supabase.co';
 const SUPABASE_KEY='sb_publishable_CiAz7Kyz80SC-j3djY0LoQ_ZpPNb1qW';
-const VOCAB_FIELDS='id,word,word_type,meaning_fa,example_de,examples_de,extra_examples_de,record_code,record_section,progress_key,grammar_category,topic_category';
+const VOCAB_FIELDS='id,word,word_type,meaning_fa,example_de,examples_de,extra_examples_de,record_code,record_section,progress_key,grammar_category,topic_category,headword,article';
 const PAGE_SIZE=1000;
 const CACHE_DB='wortin-flashcards-cache';
-const CACHE_VERSION=2;
+const CACHE_VERSION=3;
 const PROGRESS_KEY='wortin_progress.anon';
 const $=id=>document.getElementById(id);
 const digits=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -566,15 +576,11 @@ const TOPIC_FA={
 const GENDER_FA={der:'مذکر',die:'مؤنث',das:'خنثی'};
 function normalizeCard(row){
   const source=String(row.word||'').trim();
+  const article=String(row.article||'').trim()||null;
   const articleMatch=source.match(/^((?:der|die|das)(?:\s*\/\s*(?:der|die|das))?)\s+(.+)$/i);
-  const article=articleMatch?articleMatch[1].toLowerCase().replace(/\s+/g,''):null;
   const lexical=articleMatch?articleMatch[2]:source;
-  let headword=source;
-  if(row.word_type==='Nomen'){
-    headword=lexical.split(/,\s*/,1)[0].trim()||lexical;
-  }else if(row.word_type==='Verb'){
-    headword=source.split(/,\s*/,1)[0].trim()||source;
-  }
+  const headword=String(row.headword||'').trim()||
+    (row.word_type==='Nomen'?lexical.split(/,\s*/,1)[0].trim():source.split(/,\s*/,1)[0].trim())||source;
   const examples=Array.isArray(row.examples_de)?row.examples_de:[];
   const example=examples.find(value=>typeof value==='string'&&value.trim())||row.example_de||'';
   const grammar=row.grammar_category||row.word_type||'Mehrfachfunktion';
@@ -696,7 +702,14 @@ function fitBackText(){
   const minMeaning=17;
   const maxExample=compact?16:mobile?17:19;
   const minExample=12.5;
-  const available=Math.max(100,back.clientHeight-(mobile?144:148));
+  const style=getComputedStyle(back);
+  const verticalPadding=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
+  const label=back.querySelector('.fc-blabel');
+  const meta=$('bmeta');
+  const reserved=(label?.getBoundingClientRect().height||18)+(meta?.getBoundingClientRect().height||30)+24;
+  const available=Math.max(92,back.clientHeight-verticalPadding-reserved);
+  meaning.style.maxHeight='none';meaning.style.overflowY='visible';
+  example.style.maxHeight='none';example.style.overflowY='visible';
   let fitted=false;
   for(let m=maxMeaning;m>=minMeaning;m-=1){
     meaning.style.fontSize=m+'px';
@@ -705,10 +718,18 @@ function fitBackText(){
       const total=meaning.getBoundingClientRect().height+
         rule.getBoundingClientRect().height+
         example.getBoundingClientRect().height+
-        24;
+        12;
       if(total<=available){fitted=true;break;}
     }
     if(fitted)break;
+  }
+  if(!fitted){
+    meaning.style.fontSize='15px';
+    example.style.fontSize='12px';
+    meaning.style.maxHeight=Math.max(56,Math.round(available*.62))+'px';
+    example.style.maxHeight=Math.max(36,Math.round(available*.24))+'px';
+    meaning.style.overflowY='auto';
+    example.style.overflowY='auto';
   }
 }
 function snap(){fc.classList.add('snap');fc.classList.remove('is-flipped');void fc.offsetWidth;fc.classList.remove('snap')}
