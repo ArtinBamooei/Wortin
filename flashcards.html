@@ -447,7 +447,7 @@ svg{flex:none}
 
 const SUPABASE_URL='https://gfsghvyotfkchjwqhorl.supabase.co';
 const SUPABASE_KEY='sb_publishable_CiAz7Kyz80SC-j3djY0LoQ_ZpPNb1qW';
-const VOCAB_FIELDS='id,word,word_type,meaning_fa,meaning_parts_fa,example_de,examples_de,extra_examples_de,record_code,record_section,progress_key,grammar_category,topic_category,headword,article';
+const VOCAB_FIELDS='id,word,word_type,meaning_fa,meaning_parts_fa,example_de,examples_de,extra_examples_de,record_code,record_section,progress_key,grammar_category,topic_category,headword,article,entry_kind,review_status,normalized_headword';
 const PAGE_SIZE=1000;
 const CACHE_DB='wortin-flashcards-cache';
 const CACHE_VERSION=5;
@@ -667,8 +667,7 @@ async function loadDeck(){
     }
   }catch(error){
     if(cached&&cached.rows&&cached.rows.length){
-      if(!cached.details)throw error;
-      ALL_CARDS=cached.rows.map(row=>normalizeCard(row,cached.details));
+      ALL_CARDS=cached.rows.map(row=>normalizeCard(row,cached.details||{senses:[],grammar:[],wordClasses:[],classCatalog:[]}));
       deckStatus='نسخه ذخیره‌شده';
     }else{
       deckStatus='اتصال برقرار نشد؛ برای تلاش دوباره بُر زدن را بزنید';
