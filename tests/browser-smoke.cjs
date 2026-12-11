@@ -166,7 +166,7 @@ async function testFlashcards(browser,failures){
   assert.equal(await page.locator("#reveal").evaluate(node=>node.classList.contains("show")),true);
   await page.evaluate(async()=>{
     const db=await new Promise((resolve,reject)=>{
-      const request=indexedDB.open("wortin-flashcards-cache",3);
+      const request=indexedDB.open("wortin-flashcards-cache",4);
       request.onsuccess=()=>resolve(request.result);
       request.onerror=()=>reject(request.error);
     });
@@ -179,7 +179,14 @@ async function testFlashcards(browser,failures){
     });
     const longest=rows.reduce((best,row)=>String(row.meaning_fa||"").length>String(best?.meaning_fa||"").length?row:best,null);
     if(!longest)throw new Error("No cached vocabulary rows available for long-text regression.");
-    document.querySelector("#mean").textContent=longest.meaning_fa;
+    const meaning=document.querySelector("#mean");
+    meaning.replaceChildren();
+    (Array.isArray(longest.meaning_parts_fa)&&longest.meaning_parts_fa.length?longest.meaning_parts_fa:[longest.meaning_fa]).forEach(part=>{
+      const line=document.createElement("span");
+      line.className="fc-meaning-part";
+      line.textContent=part;
+      meaning.append(line);
+    });
     window.dispatchEvent(new Event("resize"));
   });
   await page.waitForTimeout(80);
