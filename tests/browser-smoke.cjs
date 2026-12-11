@@ -164,6 +164,20 @@ async function testFlashcards(browser,failures){
   const firstWord=(await page.locator("#word").innerText()).trim();
   await page.locator("#show").click();
   assert.equal(await page.locator("#reveal").evaluate(node=>node.classList.contains("show")),true);
+  const cardFit=await page.evaluate(()=>{
+    const back=document.querySelector("#reveal");
+    const meaning=document.querySelector("#mean");
+    const example=document.querySelector("#ex");
+    const meta=document.querySelector("#bmeta");
+    const b=back.getBoundingClientRect(),m=meaning.getBoundingClientRect(),e=example.getBoundingClientRect(),tags=meta.getBoundingClientRect();
+    return {meaningFont:getComputedStyle(meaning).fontSize,exampleFont:getComputedStyle(example).fontSize,
+      meaningBottom:m.bottom,exampleTop:e.top,exampleBottom:e.bottom,metaTop:tags.top,backBottom:b.bottom,
+      scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth};
+  });
+  assert.ok(parseFloat(cardFit.meaningFont)<=38,"Meaning typography must scale to the responsive card.");
+  assert.ok(cardFit.meaningBottom<=cardFit.exampleTop+2,"Meaning and example must not overlap.");
+  assert.ok(cardFit.exampleBottom<=cardFit.metaTop+2,"Example must not overlap the category tags.");
+  assert.ok(cardFit.scrollWidth<=cardFit.clientWidth+1,"Long card content must not create horizontal page overflow.");
   await page.locator("#next").click();
   const secondWord=(await page.locator("#word").innerText()).trim();
   assert.notEqual(secondWord,firstWord,"Next must navigate to a different database vocabulary record.");
