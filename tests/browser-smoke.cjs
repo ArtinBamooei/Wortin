@@ -166,7 +166,7 @@ async function testFlashcards(browser,failures){
   assert.equal(await page.locator("#reveal").evaluate(node=>node.classList.contains("show")),true);
   await page.evaluate(async()=>{
     const db=await new Promise((resolve,reject)=>{
-      const request=indexedDB.open("wortin-flashcards-cache",5);
+      const request=indexedDB.open("wortin-flashcards-cache",4);
       request.onsuccess=()=>resolve(request.result);
       request.onerror=()=>reject(request.error);
     });
