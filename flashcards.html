@@ -152,6 +152,16 @@ svg{flex:none}
 .fc-bmeta{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px;z-index:2;flex-wrap:wrap}
 .fc-bmeta span{padding:5px 12px;border-radius:99px;background:var(--tile);border:1px solid var(--line);color:var(--muted);font-size:12.5px}
 .fc-bmeta span.g{color:var(--g);border-color:color-mix(in srgb,var(--g) 40%,var(--line))}
+.fc-back{justify-content:flex-start;padding-top:66px;padding-bottom:18px;overflow-y:auto;scrollbar-width:thin}
+.fc-back .fc-meaning{font-size:clamp(27px,5vw,43px);line-height:1.35;flex:none}.fc-back .fc-rule{margin:12px 0}.fc-back .fc-example{flex:none}
+.fc-bmeta{position:relative;left:auto;right:auto;bottom:auto;margin-top:12px;flex:none}.fc-ipa:empty,.fc-cefr:empty{display:none}
+.fc-cefr{display:inline-flex;align-items:center;padding:4px 9px;border-radius:8px;background:color-mix(in srgb,var(--green) 12%,var(--tile));border:1px solid color-mix(in srgb,var(--green) 35%,var(--line));color:var(--green);font:700 11px Inter,sans-serif;direction:ltr}
+.fc-detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin-top:8px}.fc-detail-item{min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:13px;background:color-mix(in srgb,var(--tile) 72%,transparent)}
+.fc-detail-item small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:3px}.fc-detail-item b{display:block;font-size:13px;font-weight:600;overflow-wrap:anywhere;direction:auto}
+.fc-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:12px;color:var(--muted);font-size:12px}.fc-detail-heading em{font-style:normal;padding:3px 8px;border-radius:99px;background:var(--tile);border:1px solid var(--line)}
+.fc-sense{width:100%;padding:7px 0;border-bottom:1px solid var(--line)}.fc-sense:last-child{border-bottom:0}.fc-sense-label{display:flex;gap:7px;align-items:center;margin-bottom:3px;color:var(--muted);font-size:11px}.fc-sense-label i{font-style:normal;padding:2px 7px;border-radius:99px;background:var(--tile)}
+.fc-example-row{width:100%;margin:5px 0}.fc-example-row .fc-example-de{display:block}
+@media(max-width:480px){.fc-detail-list{grid-template-columns:1fr}.fc-back{padding-top:62px}}
 
 .fc-ghost{position:absolute;inset:0 0 26px 0;z-index:4;pointer-events:none;perspective:1800px;will-change:transform,opacity}
 .fc-ghost .fc-card{height:100%;transition:none}
@@ -377,7 +387,7 @@ svg{flex:none}
             </div>
             <h1 class="fc-word" id="word"></h1>
             <div class="fc-pron">
-              <span class="fc-ipa" id="ipa"></span>
+              <span class="fc-ipa" id="ipa"></span><span class="fc-cefr" id="cefr"></span>
               <button type="button" class="fc-listen" id="listen" aria-label="شنیدن تلفظ"><span class="fc-spk"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13"/></svg></span>Anhören<span class="fc-wave" aria-hidden="true"><i></i><i></i><i></i></span></button>
               <span class="fc-kind" id="pos2"></span>
             </div>
@@ -389,6 +399,7 @@ svg{flex:none}
             <div class="fc-meaning" id="mean"></div>
             <div class="fc-rule"></div>
             <div class="fc-example" id="ex"></div>
+            <div class="fc-detail-list" id="details" hidden></div>
             <div class="fc-bmeta" id="bmeta"></div>
           </div>
         </article>
@@ -439,7 +450,7 @@ const SUPABASE_KEY='sb_publishable_CiAz7Kyz80SC-j3djY0LoQ_ZpPNb1qW';
 const VOCAB_FIELDS='id,word,word_type,meaning_fa,meaning_parts_fa,example_de,examples_de,extra_examples_de,record_code,record_section,progress_key,grammar_category,topic_category,headword,article';
 const PAGE_SIZE=1000;
 const CACHE_DB='wortin-flashcards-cache';
-const CACHE_VERSION=4;
+const CACHE_VERSION=5;
 const PROGRESS_KEY='wortin_progress.anon';
 const $=id=>document.getElementById(id);
 const digits=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -489,6 +500,7 @@ function openCache(){
       const db=request.result;
       if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'key'});
       if(!db.objectStoreNames.contains('cards'))db.createObjectStore('cards',{keyPath:'id'});
+      if(!db.objectStoreNames.contains('details'))db.createObjectStore('details',{keyPath:'key'});
     };
     request.onsuccess=()=>resolve(request.result);
     request.onerror=()=>reject(request.error||new Error('Cache unavailable'));
@@ -497,20 +509,22 @@ function openCache(){
 async function readCachedDeck(){
   const db=await openCache();
   return new Promise((resolve,reject)=>{
-    const tx=db.transaction(['meta','cards'],'readonly');
+    const tx=db.transaction(['meta','cards','details'],'readonly');
     const metaRequest=tx.objectStore('meta').get('manifest');
     const cardsRequest=tx.objectStore('cards').getAll();
-    tx.oncomplete=()=>{db.close();resolve({meta:metaRequest.result||null,rows:cardsRequest.result||[]})};
+    const detailsRequest=tx.objectStore('details').get('relations');
+    tx.oncomplete=()=>{db.close();resolve({meta:metaRequest.result||null,rows:cardsRequest.result||[],details:detailsRequest.result||null})};
     tx.onerror=()=>{db.close();reject(tx.error||new Error('Cache read failed'))};
   });
 }
-async function writeCachedDeck(version,rowCount,rows){
+async function writeCachedDeck(version,rowCount,rows,details){
   const db=await openCache();
   return new Promise((resolve,reject)=>{
-    const tx=db.transaction(['meta','cards'],'readwrite');
+    const tx=db.transaction(['meta','cards','details'],'readwrite');
     const store=tx.objectStore('cards');
     store.clear();
     rows.forEach(row=>store.put(row));
+    tx.objectStore('details').put({key:'relations',...details});
     tx.objectStore('meta').put({key:'manifest',version,rowCount,updatedAt:Date.now()});
     tx.oncomplete=()=>{db.close();resolve()};
     tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||new Error('Cache write failed'))};
@@ -550,6 +564,25 @@ async function fetchVocabulary(rowCount){
   if(rows.length!==rowCount)throw new Error('Vocabulary row count does not match the manifest');
   return rows;
 }
+async function fetchPagedTable(table,select){
+  const rows=[];
+  for(let offset=0;;offset+=PAGE_SIZE){
+    const params=new URLSearchParams({select,order:'vocabulary_id.asc',limit:String(PAGE_SIZE),offset:String(offset)});
+    const page=await apiGet(table+'?'+params.toString());
+    if(!Array.isArray(page))throw new Error('Invalid '+table+' response');
+    rows.push(...page);if(page.length<PAGE_SIZE)break;
+  }
+  return rows;
+}
+async function fetchVocabularyDetails(){
+  const [senses,grammar,wordClasses,classCatalog]=await Promise.all([
+    fetchPagedTable('vocabulary_senses','vocabulary_id,id,sense_order,meaning_fa,examples_de,usage_label,cefr_level,sense_status,source_note'),
+    fetchPagedTable('vocabulary_grammar','vocabulary_id,noun_plural,noun_genitive,verb_infinitive,verb_preterite,verb_participle_ii,verb_auxiliary,verb_is_separable,verb_is_reflexive,verb_valency,adjective_comparative,adjective_superlative,preposition_cases,ipa,cefr_level,verification_status,source_name,source_url,verified_at'),
+    fetchPagedTable('vocabulary_word_classes','vocabulary_id,class_code,source_class_label,is_primary'),
+    apiGet('vocabulary_class_catalog?select=class_code,label_de&order=class_code.asc')
+  ]);
+  return {senses,grammar,wordClasses,classCatalog:Array.isArray(classCatalog)?classCatalog:[]};
+}
 const TOPIC_FA={
   'Allgemeiner Wortschatz':'واژگان عمومی',
   'Wohnen und Haushalt':'خانه و زندگی روزمره',
@@ -577,7 +610,13 @@ const TOPIC_FA={
   'Feste und Feiertage':'جشن‌ها و تعطیلات'
 };
 const GENDER_FA={der:'مذکر',die:'مؤنث',das:'خنثی'};
-function normalizeCard(row){
+function normalizeCard(row,details){
+  details=details||{senses:[],grammar:[],wordClasses:[],classCatalog:[]};
+  const id=String(row.id);
+  const senses=details.senses.filter(x=>String(x.vocabulary_id)===id).sort((a,b)=>a.sense_order-b.sense_order);
+  const grammarInfo=details.grammar.find(x=>String(x.vocabulary_id)===id)||null;
+  const catalog=new Map(details.classCatalog.map(x=>[x.class_code,x.label_de]));
+  const classes=details.wordClasses.filter(x=>String(x.vocabulary_id)===id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)).map(x=>({...x,label_de:catalog.get(x.class_code)||x.source_class_label||x.class_code}));
   const source=String(row.word||'').trim();
   const article=String(row.article||'').trim()||null;
   const articleMatch=source.match(/^((?:der|die|das)(?:\s*\/\s*(?:der|die|das))?)\s+(.+)$/i);
@@ -602,7 +641,11 @@ function normalizeCard(row){
     faParts:Array.isArray(row.meaning_parts_fa)?row.meaning_parts_fa.filter(part=>typeof part==='string'&&part.trim()):[],
     ex:example,
     exfa:'',
-    record_code:row.record_code||''
+    record_code:row.record_code||'',senses,grammarInfo,classes,
+    entryKind:row.entry_kind||'lexical_item',reviewStatus:row.review_status||'imported_unverified',
+    examplesExtra:Array.isArray(row.extra_examples_de)?row.extra_examples_de:[],legacyExamples:examples,
+    cefr:grammarInfo&&grammarInfo.verification_status==='verified'?grammarInfo.cefr_level||'':'',
+    ipa:grammarInfo&&grammarInfo.verification_status==='verified'?grammarInfo.ipa||'':''
   };
 }
 async function loadDeck(){
@@ -612,19 +655,20 @@ async function loadDeck(){
   try{cached=await readCachedDeck()}catch{}
   try{
     const manifest=await fetchManifest();
-    if(cached&&cached.meta&&Number(cached.meta.version)===Number(manifest.version)&&
+    if(cached&&cached.meta&&cached.details&&Number(cached.meta.version)===Number(manifest.version)&&
        Number(cached.meta.rowCount)===Number(manifest.row_count)&&cached.rows.length===Number(manifest.row_count)){
-      ALL_CARDS=cached.rows.map(normalizeCard);
+      ALL_CARDS=cached.rows.map(row=>normalizeCard(row,cached.details));
       deckStatus='نسخه به‌روز';
     }else{
-      const rows=await fetchVocabulary(Number(manifest.row_count));
-      ALL_CARDS=rows.map(normalizeCard);
-      try{await writeCachedDeck(Number(manifest.version),Number(manifest.row_count),rows)}catch{}
+      const [rows,details]=await Promise.all([fetchVocabulary(Number(manifest.row_count)),fetchVocabularyDetails()]);
+      ALL_CARDS=rows.map(row=>normalizeCard(row,details));
+      try{await writeCachedDeck(Number(manifest.version),Number(manifest.row_count),rows,details)}catch{}
       deckStatus='همگام‌سازی شد';
     }
   }catch(error){
     if(cached&&cached.rows&&cached.rows.length){
-      ALL_CARDS=cached.rows.map(normalizeCard);
+      if(!cached.details)throw error;
+      ALL_CARDS=cached.rows.map(row=>normalizeCard(row,cached.details));
       deckStatus='نسخه ذخیره‌شده';
     }else{
       deckStatus='اتصال برقرار نشد؛ برای تلاش دوباره بُر زدن را بزنید';
@@ -672,21 +716,30 @@ function buildWord(c){
   [...c.w].forEach((ch,i)=>{const s=document.createElement('span');s.className='ch';s.style.setProperty('--i',i+1);s.textContent=ch;w.append(s)});
 }
 function buildExample(c){
-  const ex=$('ex');ex.replaceChildren();
-  const i=c.ex.indexOf(c.w);
-  if(i>-1){const m=document.createElement('mark');m.textContent=c.w;ex.append(document.createTextNode(c.ex.slice(0,i)),m,document.createTextNode(c.ex.slice(i+c.w.length)))}
-  else ex.append(document.createTextNode(c.ex));
-  if(c.exfa){const tr=document.createElement('small');tr.textContent=c.exfa;ex.append(tr)}
+  const ex=$('ex');ex.replaceChildren();const examples=[];
+  (c.senses||[]).forEach(s=>(Array.isArray(s.examples_de)?s.examples_de:[]).forEach(v=>{if(typeof v==='string'&&v.trim())examples.push(v.trim())}));
+  [c.ex,...(c.legacyExamples||[]),...(c.examplesExtra||[])].forEach(v=>{if(typeof v==='string'&&v.trim()&&!examples.includes(v.trim()))examples.push(v.trim())});
+  examples.slice(0,6).forEach(value=>{const row=document.createElement('div');row.className='fc-example-row';const line=document.createElement('span');line.className='fc-example-de';line.dir='ltr';line.lang='de';line.textContent=value;row.append(line);ex.append(row)});
 }
 function buildMeaning(c){
-  const box=$('mean');box.replaceChildren();
-  const parts=c.faParts&&c.faParts.length?c.faParts:[c.fa];
-  parts.forEach(part=>{
-    const line=document.createElement('span');
-    line.className='fc-meaning-part';
-    line.textContent=part;
-    box.append(line);
-  });
+  const box=$('mean');box.replaceChildren();const senses=(c.senses||[]).filter(s=>s.meaning_fa&&s.meaning_fa.trim());
+  if(senses.length){senses.forEach((sense,i)=>{const wrap=document.createElement('div');wrap.className='fc-sense';
+    if(senses.length>1||sense.usage_label||sense.sense_status!=='verified'){const label=document.createElement('div');label.className='fc-sense-label';
+      if(senses.length>1){const n=document.createElement('i');n.textContent='معنی '+digits(i+1);label.append(n)}
+      if(sense.usage_label){const u=document.createElement('i');u.textContent=sense.usage_label;label.append(u)}
+      if(sense.sense_status!=='verified'){const st=document.createElement('i');st.textContent='نیازمند بازبینی';label.append(st)}wrap.append(label)}
+    const line=document.createElement('div');line.className='fc-meaning-part';line.textContent=sense.meaning_fa;wrap.append(line);box.append(wrap)})
+  }else{const parts=c.faParts&&c.faParts.length?c.faParts:[c.fa];parts.filter(Boolean).forEach(part=>{const line=document.createElement('div');line.className='fc-meaning-part';line.textContent=part;box.append(line)})}
+}
+function displayGrammarValue(value){if(value===true)return 'بله';if(value===false)return 'خیر';if(Array.isArray(value))return value.map(x=>typeof x==='object'&&x!==null?Object.values(x).filter(Boolean).join(' · '):String(x)).join('، ');if(value&&typeof value==='object')return Object.values(value).filter(Boolean).join(' · ');return String(value??'').trim()}
+function buildDetails(c){
+  const box=$('details');box.replaceChildren();const g=c.grammarInfo||{},items=[];
+  const add=(key,label)=>{const value=displayGrammarValue(g[key]);if(value)items.push([label,value])};
+  add('noun_plural','جمع اسم · Plural');add('noun_genitive','Genitiv');add('verb_infinitive','مصدر فعل');add('verb_preterite','Präteritum');add('verb_participle_ii','Partizip II');add('verb_auxiliary','فعل کمکی');add('verb_is_separable','جداشدنی');add('verb_is_reflexive','بازتابی');add('verb_valency','ساختار متمم فعل');add('adjective_comparative','Komparativ');add('adjective_superlative','Superlativ');add('preposition_cases','حالت دستوری حرف اضافه');
+  if(items.length){const heading=document.createElement('div');heading.className='fc-detail-heading';const title=document.createElement('span');title.textContent='اطلاعات گرامری';heading.append(title);const badge=document.createElement('em');badge.textContent=g.verification_status==='verified'?'تأییدشده':'نیازمند بررسی';heading.append(badge);box.append(heading);const grid=document.createElement('div');grid.className='fc-detail-list';items.forEach(([label,value])=>{const item=document.createElement('div');item.className='fc-detail-item';const l=document.createElement('small');l.textContent=label;const v=document.createElement('b');v.textContent=value;item.append(l,v);grid.append(item)});box.append(grid)}
+  const classLabels=(c.classes||[]).map(x=>x.label_de).filter(Boolean);if(classLabels.length){const heading=document.createElement('div');heading.className='fc-detail-heading';heading.textContent='نقش‌های دستوری';box.append(heading);const grid=document.createElement('div');grid.className='fc-detail-list';classLabels.forEach(label=>{const item=document.createElement('div');item.className='fc-detail-item';item.textContent=label;grid.append(item)});box.append(grid)}
+  if(c.entryKind&&c.entryKind!=='lexical_item'){const item=document.createElement('div');item.className='fc-detail-heading';item.textContent='نوع ورودی: '+c.entryKind;box.append(item)}
+  if(c.reviewStatus&&c.reviewStatus!=='verified'){const item=document.createElement('div');item.className='fc-detail-heading';item.textContent=c.reviewStatus==='needs_review'?'وضعیت واژه: نیازمند بازبینی':'وضعیت واژه: واردشده و تأییدنشده';box.append(item)}box.hidden=!box.childElementCount;
 }
 function buildMeta(c){
   const box=$('bmeta');box.replaceChildren();
@@ -752,7 +805,7 @@ function render(){
   const c=cards[index];
   fc.dataset.g=c.a||'';
   $('pos').textContent=c.grammar;$('pos2').textContent=c.sourcePos;$('lvl').textContent=c.topic;
-  buildWord(c);$('ipa').textContent=c.ipa;buildMeaning(c);buildExample(c);buildMeta(c);fitWordText();fitBackText();
+  buildWord(c);$('ipa').textContent=c.ipa||'';$('cefr').textContent=c.cefr||'';buildMeaning(c);buildExample(c);buildDetails(c);buildMeta(c);fitWordText();fitBackText();
   $('bm').setAttribute('aria-pressed',String(marks.has(String(c.key))));
   $('count').textContent='کارت '+digits(index+1)+' از '+digits(cards.length);
   const done=answers.filter(Boolean).length,p=Math.round(done/cards.length*100);
