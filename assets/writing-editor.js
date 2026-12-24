@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const API_URL="";
+const API_URL="https://gfsghvyotfkchjwqhorl.supabase.co/functions/v1/evaluate-writing";
 const DATA={
  a1:{min:30,topics:[
   ["Meine Familie","خانواده‌ات را معرفی کن: چند نفرند و چه کار می‌کنند؟"],
