@@ -154,9 +154,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}.wave{stroke-dashoffset:0}}
 
+
 /* ===== Writing editor: scoped styles ===== */
 .write-stage{--w-bg:#06080a;--w-card:#0d1512;--w-line:#223029;--w-lime:#c8f31d;--w-em:#10d9a0;--w-text:#fff;--w-muted:#9aa4ae;display:none;min-width:0;color:var(--w-text)}
 .write-stage.is-active{display:block;animation:w-in .35s ease both}
+#writing-editor[hidden],.banner[hidden],.levels[hidden]{display:none!important}
 @keyframes w-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .write-stage .w-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:8px 0 18px}
 .write-stage .w-head h2{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;background:linear-gradient(90deg,#fff,var(--w-lime),var(--w-em),#fff) 0/300%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:w-flow 7s linear infinite}
@@ -201,7 +203,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .write-stage .w-box p{color:var(--w-muted);margin:8px 0 0}
 .write-stage del{color:#ff8f8f;text-decoration:line-through}
 .write-stage ins{color:var(--w-em);text-decoration:none;font-weight:700}
-.write-stage .w-scan .w-paper::after{content:"";position:absolute;inset:-90px 0 auto;height:90px;pointer-events:none;background:linear-gradient(transparent,#b7f34a44);border-bottom:2px solid var(--w-lime);animation:w-scan 1.4s linear infinite}
+.w-scanning .write-stage .w-paper::after{content:"";position:absolute;inset:-90px 0 auto;height:90px;pointer-events:none;background:linear-gradient(transparent,#b7f34a44);border-bottom:2px solid var(--w-lime);animation:w-scan 1.4s linear infinite}
 @keyframes w-scan{to{transform:translateY(520px)}}
 .write-stage .w-in{animation:w-enter .4s both;animation-delay:calc(var(--i)*.12s)}
 @keyframes w-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
