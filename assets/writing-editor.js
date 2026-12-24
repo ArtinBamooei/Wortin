@@ -133,7 +133,7 @@ $("w-check").addEventListener("click",async()=>{
  finally{busy=false;count();document.body.classList.remove("w-scanning")}
 });
 document.querySelectorAll(".levels .lv").forEach(card=>card.addEventListener("click",event=>{
- const match=card.getAttribute("href").match(/^#\\/writing\\/(a1|a2|b1)$/i);
+ const match=card.getAttribute("href").match(/^#\/writing\/(a1|a2|b1)$/i);
  if(!match)return;
  event.preventDefault();
  history.pushState(null,"",card.getAttribute("href"));
