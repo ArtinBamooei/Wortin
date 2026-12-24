@@ -217,11 +217,12 @@ async function testFlashcards(browser,failures){
 }
 async function testWriting(browser,failures){
   const page=await browser.newPage({viewport:{width:1440,height:950}});
-  page.on("pageerror",error=>failures.push("Writing page error: "+error.message));
+  page.on("pageerror",error=>failures.push("Writing page error: "+error.stack));
   const editorResponses=[];
   page.on("response",response=>{if(response.url().includes("writing-editor.js"))editorResponses.push({status:response.status(),url:response.url()})});
   await page.goto(BASE_URL+"writing.html",{waitUntil:"domcontentloaded"});
   assert.ok(editorResponses.some(response=>response.status===200),"Writing editor script must load successfully: "+JSON.stringify(editorResponses));
+  console.log("Writing editor DOM IDs: "+JSON.stringify(await page.evaluate(()=>["w-text","w-own","w-back","w-demo","w-check"].map(id=>[id,!!document.getElementById(id)]))));
   await page.waitForFunction(()=>window.WortinWritingEditorReady===true,{timeout:5000}).catch(async error=>{
     throw new Error("Writing editor did not initialize. Browser errors: "+JSON.stringify(failures)+"; state: "+JSON.stringify(await page.evaluate(()=>({ready:window.WortinWritingEditorReady,stage:!!document.querySelector('#writing-editor'),hash:location.hash}))));
   });
