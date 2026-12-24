@@ -155,9 +155,18 @@ async function testQuiz(browser,failures){
 async function testFlashcards(browser,failures){
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   page.on("pageerror",error=>failures.push("Flashcards page error: "+error.message));
+  await page.route("**/rest/v1/vocabulary_manifest**",async route=>{
+    await new Promise(resolve=>setTimeout(resolve,900));
+    await route.continue();
+  });
   await page.goto(BASE_URL+"flashcards.html",{waitUntil:"domcontentloaded"});
   assert.match(await page.title(),/فلش کارت/);
   await assertSharedSidebar(page,"فلش‌کارت‌ها");
+  const gate=page.locator("#deck .wg");
+  await gate.waitFor({state:"visible",timeout:5000});
+  const gateSvg=await gate.locator("svg").boundingBox();
+  assert.ok(gateSvg&&gateSvg.width>100&&gateSvg.height>100,
+    "Brandenburg Gate loader must render visibly inside the flashcard deck while vocabulary is loading.");
   await page.locator("#fc").waitFor();
   await page.waitForFunction(()=>document.querySelector("#word")?.textContent.trim().length>0,{timeout:30000});
   assert.match(await page.locator("#deckinfo").innerText(),/۳۴۰۰|3400/,"Flashcards must load the complete Supabase vocabulary dataset.");
