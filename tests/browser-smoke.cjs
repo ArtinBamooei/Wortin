@@ -219,6 +219,7 @@ async function testWriting(browser,failures){
   const page=await browser.newPage({viewport:{width:1440,height:950}});
   page.on("pageerror",error=>failures.push("Writing page error: "+error.message));
   await page.goto(BASE_URL+"writing.html",{waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>window.WortinWritingEditorReady===true,{timeout:5000});
   assert.match(await page.title(),/نوشتن متن/);
   await assertSharedSidebar(page,"نوشتن متن");
   const levels=page.locator(".levels .lv");
