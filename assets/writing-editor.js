@@ -1,6 +1,7 @@
 (function(){
 "use strict";
 const API_URL="https://gfsghvyotfkchjwqhorl.supabase.co/functions/v1/evaluate-writing";
+const SUPABASE_PUBLIC_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdmc2dodnlvdGZrY2hqd3Fob3JsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NTA1MDcsImV4cCI6MjEwODIyNjUwN30.U7kVPyTG-HBKgc_4xYvc-SLLiCcIp8Ig2js0P2ukP2s";
 const DATA={
  a1:{min:30,topics:[
   ["Meine Familie","خانواده‌ات را معرفی کن: چند نفرند و چه کار می‌کنند؟"],
@@ -125,11 +126,11 @@ $("w-check").addEventListener("click",async()=>{
  const sent=key()+$("w-text").value;
  busy=true;count();document.body.classList.add("w-scanning");message("در حال بررسی متن…");
  try{
-  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(30000),body:JSON.stringify({level,topic:$("w-own").hidden?list()[topic][0]:$("w-own").value,text:$("w-text").value})});
-  if(!response.ok)throw new Error("Review request failed");
+  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLIC_KEY,"Authorization":"Bearer "+SUPABASE_PUBLIC_KEY},signal:AbortSignal.timeout(65000),body:JSON.stringify({level,topic:$("w-own").hidden?list()[topic][0]:$("w-own").value,text:$("w-text").value})});
   const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"خطای ارتباط با سرویس بررسی");
   if(sent===key()+$("w-text").value)show(data);
- }catch(error){message("بررسی انجام نشد. اتصال را بررسی کن و دوباره تلاش کن.")}
+ }catch(error){message("بررسی انجام نشد: "+(error.message||"خطای نامشخص"))}
  finally{busy=false;count();document.body.classList.remove("w-scanning")}
 });
 document.querySelectorAll(".levels .lv").forEach(card=>card.addEventListener("click",event=>{
