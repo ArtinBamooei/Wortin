@@ -153,6 +153,64 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .banner svg{width:auto;min-width:100%;left:50%;transform:translateX(-50%)}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}.wave{stroke-dashoffset:0}}
+
+/* ===== Writing editor: scoped styles ===== */
+.write-stage{--w-bg:#06080a;--w-card:#0d1512;--w-line:#223029;--w-lime:#c8f31d;--w-em:#10d9a0;--w-text:#fff;--w-muted:#9aa4ae;display:none;min-width:0;color:var(--w-text)}
+.write-stage.is-active{display:block;animation:w-in .35s ease both}
+@keyframes w-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.write-stage .w-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:8px 0 18px}
+.write-stage .w-head h2{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;background:linear-gradient(90deg,#fff,var(--w-lime),var(--w-em),#fff) 0/300%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:w-flow 7s linear infinite}
+@keyframes w-flow{to{background-position:300%}}
+.write-stage .w-head p{color:var(--w-muted);margin-top:4px}
+.write-stage .w-nib{width:180px;max-width:35%;fill:none;stroke:var(--w-lime);stroke-width:3;stroke-linecap:round}
+.write-stage .w-nib path{stroke-dasharray:1;stroke-dashoffset:1;animation:w-draw 2.2s .2s ease forwards}
+@keyframes w-draw{to{stroke-dashoffset:0}}
+.write-stage .w-back{border:1px solid var(--w-line);background:var(--w-card);border-radius:10px;padding:8px 14px;white-space:nowrap}
+.write-stage .w-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.write-stage .w-topics{display:grid;gap:8px}
+.write-stage button,.write-stage textarea,.write-stage input{font:inherit;color:inherit}
+.write-stage button{cursor:pointer;background:var(--w-card);border:1px solid var(--w-line);border-radius:10px;padding:8px 14px;transition:transform .15s,border-color .2s,color .2s}
+.write-stage button:active{transform:scale(.97)}
+.write-stage button:focus-visible,.write-stage textarea:focus-visible,.write-stage input:focus-visible{outline:2px solid var(--w-lime);outline-offset:2px}
+.write-stage button[aria-pressed=true]{border-color:var(--w-lime);color:var(--w-lime)}
+.write-stage .w-topics button{display:flex;direction:ltr;align-items:center;gap:12px;padding:13px;text-align:right}
+.write-stage .w-topics button:hover{transform:translateX(-4px);border-color:var(--w-em)}
+.write-stage .w-topics button span{font-size:1.35rem}
+.write-stage .w-topics button[aria-pressed=true]{background:linear-gradient(90deg,#c8f31d22,var(--w-card));box-shadow:0 0 20px #c8f31d22}
+.write-stage .w-de{font-family:Inter,Vazirmatn,sans-serif;direction:ltr;unicode-bidi:plaintext;text-align:left}
+.write-stage .w-task-title{font-size:1.1rem;margin:0 0 8px}
+.write-stage .w-task{color:var(--w-muted);margin:0 0 12px}
+.write-stage .w-own{width:100%;margin:0 0 8px;padding:10px 12px;border:1px solid var(--w-line);border-radius:10px;background:var(--w-card)}
+.write-stage .w-paper{position:relative;overflow:hidden;border-radius:9px;padding:2px;background:var(--w-line)}
+.write-stage .w-paper::before{content:"";position:absolute;width:200%;aspect-ratio:1;left:-50%;top:50%;translate:0 -50%;background:conic-gradient(transparent 70%,var(--w-em),var(--w-lime),transparent);animation:w-spin 5s linear infinite;opacity:.35}
+.write-stage .w-paper:focus-within::before{opacity:1}
+@keyframes w-spin{to{rotate:1turn}}
+.write-stage textarea{position:relative;display:block;width:100%;min-height:320px;resize:vertical;direction:ltr;text-align:left;border:0;border-left:4px solid var(--w-em);border-radius:8px;padding:8px 16px;line-height:32px;background:repeating-linear-gradient(transparent 0 31px,var(--w-line) 31px 32px) local,var(--w-card)}
+.write-stage .w-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.write-stage .w-primary{background:var(--w-lime);color:#000;border:0;font-weight:800}
+.write-stage .w-primary:not(:disabled){background:linear-gradient(110deg,var(--w-lime) 40%,#fff 50%,var(--w-lime) 60%) 0/250%;animation:w-shine 2.2s linear infinite}
+@keyframes w-shine{from{background-position:100%}to{background-position:-150%}}
+.write-stage button:disabled{opacity:.4;cursor:not-allowed}
+.write-stage .w-count{margin-inline-start:auto;align-self:center;color:var(--w-muted);font-size:13px}
+.write-stage .w-ring{width:44px;height:44px;transform:rotate(-90deg);fill:none;stroke-width:4;flex:none}
+.write-stage .w-ring circle{stroke:var(--w-line)}.write-stage .w-ring .v{stroke:var(--w-lime);stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .4s}
+.write-stage .w-box{background:var(--w-card);border:1px solid var(--w-line);border-radius:12px;padding:16px;margin-top:12px;overflow-wrap:anywhere}
+.write-stage .w-score{width:120px;height:120px;display:block;margin:auto}
+.write-stage .w-score .v{transition-duration:1.2s}
+.write-stage .w-box h3{font-size:1.05rem;margin:0 0 8px}
+.write-stage .w-box p{color:var(--w-muted);margin:8px 0 0}
+.write-stage del{color:#ff8f8f;text-decoration:line-through}
+.write-stage ins{color:var(--w-em);text-decoration:none;font-weight:700}
+.write-stage .w-scan .w-paper::after{content:"";position:absolute;inset:-90px 0 auto;height:90px;pointer-events:none;background:linear-gradient(transparent,#b7f34a44);border-bottom:2px solid var(--w-lime);animation:w-scan 1.4s linear infinite}
+@keyframes w-scan{to{transform:translateY(520px)}}
+.write-stage .w-in{animation:w-enter .4s both;animation-delay:calc(var(--i)*.12s)}
+@keyframes w-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:760px){.write-stage .w-grid{grid-template-columns:1fr}.write-stage .w-topics{grid-template-columns:repeat(2,minmax(0,1fr))}.write-stage .w-topics button{padding:10px;justify-content:flex-start}.write-stage .w-head{align-items:flex-start}.write-stage .w-nib{display:none}.write-stage textarea{min-height:280px}}
+@media(max-width:420px){.write-stage .w-topics{grid-template-columns:1fr}.write-stage .w-row{gap:6px}.write-stage .w-count{width:100%;margin:2px 0;text-align:center}.write-stage .w-back{font-size:13px;padding:7px 10px}}
+@media(prefers-reduced-motion:reduce){.write-stage *, .write-stage *::before,.write-stage *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
+[data-theme="light"] .write-stage{--w-card:#fff;--w-line:#dce4df;--w-text:#101612;--w-muted:#5d6a62;--w-bg:#eef2ef}
+[data-theme="light"] .write-stage .w-head h2{background-image:linear-gradient(90deg,#18251b,#6b9200,#078c69,#18251b)}
+
 </style>
   <link rel="stylesheet" href="./assets/wortin-sidebar.css?v=20261210-layoutfix">
 </head>
@@ -393,6 +451,34 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       </a>
 
     </section>
+
+    <section class="write-stage" id="writing-editor" aria-label="تمرین نوشتن" hidden>
+      <div class="w-head">
+        <div>
+          <h2>تمرین نوشتن</h2>
+          <p>یک موضوع انتخاب کن، به آلمانی بنویس و متن را برای بررسی بفرست.</p>
+        </div>
+        <svg class="w-nib" viewBox="0 0 220 60" aria-hidden="true"><path pathLength="1" d="M5 42C25 5 45 5 38 32S45 55 68 28s25-12 18 6 12 22 32-2 24-14 20 4 20 16 36-6 22-10 41-8"/></svg>
+        <button class="w-back" id="writing-back" type="button">بازگشت به انتخاب سطح</button>
+      </div>
+      <div class="w-grid">
+        <nav class="w-topics" id="w-topics" aria-label="موضوع‌ها"></nav>
+        <section>
+          <h3 class="w-task-title w-de" id="w-title"></h3>
+          <p class="w-task" id="w-task"></p>
+          <input id="w-own" class="w-own w-de" placeholder="Dein Thema …" aria-label="موضوع دلخواه" hidden>
+          <div class="w-paper"><textarea id="w-text" spellcheck="false" lang="de" placeholder="Schreib hier …" aria-label="متن آلمانی تو"></textarea></div>
+          <div class="w-row">
+            <button type="button" data-w-char="ä">ä</button><button type="button" data-w-char="ö">ö</button><button type="button" data-w-char="ü">ü</button><button type="button" data-w-char="ß">ß</button>
+            <span class="w-count" id="w-count"></span>
+            <svg class="w-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle class="v" id="w-progress" cx="20" cy="20" r="16" pathLength="100"/></svg>
+            <button type="button" id="w-demo">نمونه‌ی نتیجه</button>
+            <button type="button" class="w-primary" id="w-check">بررسی متن</button>
+          </div>
+          <div id="w-result" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -420,6 +506,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
   });
 }
 </script>
+  <script src="./assets/writing-editor.js" defer></script>
   <script src="./assets/wortin-sidebar.js?v=20261210-layoutfix" defer></script>
 </body>
 </html>
