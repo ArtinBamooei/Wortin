@@ -39,6 +39,7 @@ jobs:
           node scripts/validate-site.cjs
           node --check scripts/build-site.cjs
           node --check assets/wortin-sidebar.js
+          node --check assets/writing-editor.js
           node --check scripts/validate-site.cjs
           node --check tests/browser-smoke.cjs
       - name: Build public site
@@ -51,6 +52,7 @@ jobs:
           test -f _site/writing.html
           test -f _site/assets/wortin-sidebar.css
           test -f _site/assets/wortin-sidebar.js
+          test -f _site/assets/writing-editor.js
           test ! -d _site/supabase
           test ! -d _site/scripts
           test ! -d _site/tests
