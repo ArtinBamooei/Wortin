@@ -6,7 +6,7 @@ const crypto=require("node:crypto");
 const root=path.resolve(__dirname,"..");
 const output=path.join(root,"_site");
 const pages=["index.html","flashcards.html","quiz.html","writing.html"];
-const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js"];
+const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/writing-editor.js"];
 const read=file=>fs.readFileSync(path.join(root,file),"utf8");
 const sidebar=read("components/wortin-sidebar.html");
 const startMarker="<!-- WORTIN_SHARED_SIDEBAR:BEGIN -->";
