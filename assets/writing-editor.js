@@ -132,6 +132,16 @@ $("w-check").addEventListener("click",async()=>{
  }catch(error){message("بررسی انجام نشد. اتصال را بررسی کن و دوباره تلاش کن.")}
  finally{busy=false;count();document.body.classList.remove("w-scanning")}
 });
+document.querySelectorAll(".levels .lv").forEach(card=>card.addEventListener("click",event=>{
+ const match=card.getAttribute("href").match(/^#\\/writing\\/(a1|a2|b1)$/i);
+ if(!match)return;
+ event.preventDefault();
+ history.pushState(null,"",card.getAttribute("href"));
+ const next=match[1].toLowerCase();
+ if(level!==next)setLevel(next);
+}));
 window.addEventListener("hashchange",route);
+window.addEventListener("popstate",route);
+window.WortinWritingEditorReady=true;
 route();
 })();
