@@ -228,7 +228,30 @@ async function testWriting(browser,failures){
     ["#/writing/a1","#/writing/a2","#/writing/b1"],"Writing level routes must remain unchanged.");
   await page.locator('[data-t="light"]').click();
   assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
-  await testResponsiveWidths(page,"Writing");
+  await testResponsiveWidths(page,"Writing level selection");
+
+  await levels.nth(0).click();
+  await page.locator("#writing-editor").waitFor({state:"visible"});
+  assert.equal(await page.locator("#w-topics button").count(),4,"A1 must show three prompts and a free topic.");
+  assert.equal((await page.locator("#w-title").innerText()).trim(),"Meine Familie");
+  assert.match(await page.locator("#w-count").innerText(),/حداقل ۳۰ کلمه/);
+  assert.equal(await page.locator("#w-check").isDisabled(),true);
+  await page.locator("#w-text").fill(Array(30).fill("Ich lerne Deutsch jeden Tag.").join(" "));
+  assert.equal(await page.locator("#w-check").isDisabled(),false,"The review button must unlock at the level word minimum.");
+  assert.match(await page.locator("#w-count").innerText(),/۳۰ از حداقل ۳۰ کلمه/);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.locator("#writing-editor").waitFor({state:"visible"});
+  assert.equal((await page.locator("#w-text").inputValue()).split(/\\s+/).filter(Boolean).length,30,
+    "Writing draft must persist after reload.");
+  await page.locator("#w-topics button").nth(1).click();
+  assert.equal((await page.locator("#w-title").innerText()).trim(),"Mein Tag");
+  await page.locator("#w-demo").click();
+  await page.locator("#w-result .w-score").waitFor();
+  assert.match(await page.locator("#w-result").innerText(),/متن اصلاح‌شده/);
+  await testResponsiveWidths(page,"Writing editor");
+  await page.locator("#writing-back").click();
+  await page.locator(".levels .lv").first().waitFor({state:"visible"});
+  assert.equal(await page.locator("#writing-editor").isVisible(),false,"Back navigation must return to level selection.");
   await page.close();
 }
 
