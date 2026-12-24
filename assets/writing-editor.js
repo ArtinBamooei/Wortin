@@ -118,7 +118,7 @@ $("w-own").addEventListener("input",()=>{try{localStorage.setItem(key()+":custom
 document.querySelectorAll("[data-w-char]").forEach(button=>button.addEventListener("click",()=>{
  const input=$("w-text");input.setRangeText(button.dataset.wChar,input.selectionStart,input.selectionEnd,"end");input.focus();save();
 }));
-$("w-back").addEventListener("click",()=>{location.hash="#/writing"});
+$("writing-back").addEventListener("click",()=>{location.hash="#/writing"});
 $("w-demo").addEventListener("click",()=>show({score:72,feedback:"این یک نمونه‌ی ثابت است و متن تو بررسی نشده.",errors:[{wrong:"Ich habe nach Berlin gefahren.",right:"Ich bin nach Berlin gefahren.",why:"Perfekt فعل‌های حرکتی با sein ساخته می‌شود."}],corrected:"Ich bin nach Berlin gefahren."}));
 $("w-check").addEventListener("click",async()=>{
  if(!API_URL)return message("سرویس بررسی هوشمند هنوز به این صفحه متصل نشده است.");
