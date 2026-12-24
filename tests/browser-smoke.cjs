@@ -218,8 +218,13 @@ async function testFlashcards(browser,failures){
 async function testWriting(browser,failures){
   const page=await browser.newPage({viewport:{width:1440,height:950}});
   page.on("pageerror",error=>failures.push("Writing page error: "+error.message));
+  const editorResponses=[];
+  page.on("response",response=>{if(response.url().includes("writing-editor.js"))editorResponses.push({status:response.status(),url:response.url()})});
   await page.goto(BASE_URL+"writing.html",{waitUntil:"domcontentloaded"});
-  await page.waitForFunction(()=>window.WortinWritingEditorReady===true,{timeout:5000});
+  assert.ok(editorResponses.some(response=>response.status===200),"Writing editor script must load successfully: "+JSON.stringify(editorResponses));
+  await page.waitForFunction(()=>window.WortinWritingEditorReady===true,{timeout:5000}).catch(async error=>{
+    throw new Error("Writing editor did not initialize. Browser errors: "+JSON.stringify(failures)+"; state: "+JSON.stringify(await page.evaluate(()=>({ready:window.WortinWritingEditorReady,stage:!!document.querySelector('#writing-editor'),hash:location.hash}))));
+  });
   assert.match(await page.title(),/نوشتن متن/);
   await assertSharedSidebar(page,"نوشتن متن");
   const levels=page.locator(".levels .lv");
