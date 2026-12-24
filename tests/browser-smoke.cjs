@@ -234,11 +234,11 @@ async function testWriting(browser,failures){
   await page.locator("#writing-editor").waitFor({state:"visible"});
   assert.equal(await page.locator("#w-topics button").count(),4,"A1 must show three prompts and a free topic.");
   assert.equal((await page.locator("#w-title").innerText()).trim(),"Meine Familie");
-  assert.match(await page.locator("#w-count").innerText(),/حداقل ۳۰ کلمه/);
+  assert.match(await page.locator("#w-count").innerText(),/حداقل 30 کلمه/);
   assert.equal(await page.locator("#w-check").isDisabled(),true);
   await page.locator("#w-text").fill(Array(30).fill("Ich lerne Deutsch jeden Tag.").join(" "));
   assert.equal(await page.locator("#w-check").isDisabled(),false,"The review button must unlock at the level word minimum.");
-  assert.match(await page.locator("#w-count").innerText(),/۳۰ از حداقل ۳۰ کلمه/);
+  assert.match(await page.locator("#w-count").innerText(),/30 از حداقل 30 کلمه/);
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator("#writing-editor").waitFor({state:"visible"});
   assert.equal((await page.locator("#w-text").inputValue()).split(/\\s+/).filter(Boolean).length,30,
