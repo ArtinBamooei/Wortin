@@ -222,7 +222,7 @@ async function testWriting(browser,failures){
   page.on("response",response=>{if(response.url().includes("writing-editor.js"))editorResponses.push({status:response.status(),url:response.url()})});
   await page.goto(BASE_URL+"writing.html",{waitUntil:"domcontentloaded"});
   assert.ok(editorResponses.some(response=>response.status===200),"Writing editor script must load successfully: "+JSON.stringify(editorResponses));
-  console.log("Writing editor DOM IDs: "+JSON.stringify(await page.evaluate(()=>["w-text","w-own","w-back","w-demo","w-check"].map(id=>[id,!!document.getElementById(id)]))));
+  console.log("Writing editor DOM IDs: "+JSON.stringify(await page.evaluate(()=>["w-text","w-own","writing-back","w-demo","w-check"].map(id=>[id,!!document.getElementById(id)]))));
   await page.waitForFunction(()=>window.WortinWritingEditorReady===true,{timeout:5000}).catch(async error=>{
     throw new Error("Writing editor did not initialize. Browser errors: "+JSON.stringify(failures)+"; state: "+JSON.stringify(await page.evaluate(()=>({ready:window.WortinWritingEditorReady,stage:!!document.querySelector('#writing-editor'),hash:location.hash}))));
   });
@@ -245,7 +245,7 @@ async function testWriting(browser,failures){
   assert.equal(await page.locator("#w-check").isDisabled(),true);
   await page.locator("#w-text").fill(Array(30).fill("Ich lerne Deutsch jeden Tag.").join(" "));
   assert.equal(await page.locator("#w-check").isDisabled(),false,"The review button must unlock at the level word minimum.");
-  assert.match(await page.locator("#w-count").innerText(),/30 از حداقل 30 کلمه/);
+  assert.match(await page.locator("#w-count").innerText(),/150 از حداقل 30 کلمه/);
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator("#writing-editor").waitFor({state:"visible"});
   assert.equal((await page.locator("#w-text").inputValue()).split(/\\s+/).filter(Boolean).length,30,
