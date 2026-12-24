@@ -248,7 +248,7 @@ async function testWriting(browser,failures){
   assert.match(await page.locator("#w-count").innerText(),/150 از حداقل 30 کلمه/);
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator("#writing-editor").waitFor({state:"visible"});
-  assert.equal((await page.locator("#w-text").inputValue()).split(/\\s+/).filter(Boolean).length,30,
+  assert.equal((await page.locator("#w-text").inputValue()).split(/\s+/).filter(Boolean).length,150,
     "Writing draft must persist after reload.");
   await page.locator("#w-topics button").nth(1).click();
   assert.equal((await page.locator("#w-title").innerText()).trim(),"Mein Tag");
