@@ -126,8 +126,12 @@ $("w-check").addEventListener("click",async()=>{
  const sent=key()+$("w-text").value;
  busy=true;count();document.body.classList.add("w-scanning");message("در حال بررسی متن…");
  try{
-  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLIC_KEY,"Authorization":"Bearer "+SUPABASE_PUBLIC_KEY},signal:AbortSignal.timeout(65000),body:JSON.stringify({level,topic:$("w-own").hidden?list()[topic][0]:$("w-own").value,text:$("w-text").value})});
-  const data=await response.json();
+  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLIC_KEY,"Authorization":"Bearer "+SUPABASE_PUBLIC_KEY},signal:AbortSignal.timeout(125000),body:JSON.stringify({level,topic:$("w-own").hidden?list()[topic][0]:$("w-own").value,text:$("w-text").value})});
+  const raw=await response.text();
+  let data;
+  try{data=JSON.parse(raw)}catch{
+   throw new Error(`پاسخ سرور قابل‌خواندن نبود (HTTP ${response.status}). احتمالاً ارتباط با سرویس هوش مصنوعی بیش از حد طول کشیده است.`);
+  }
   if(!response.ok)throw new Error(data.error||"خطای ارتباط با سرویس بررسی");
   if(sent===key()+$("w-text").value)show(data);
  }catch(error){message("بررسی انجام نشد: "+(error.message||"خطای نامشخص"))}
