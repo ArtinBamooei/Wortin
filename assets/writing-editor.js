@@ -59,5 +59,5 @@ const ask=$("#w-ask");$("#w-clear").onclick=()=>{if(!area().value)return toast("
 $("#w-timer").onclick=()=>{if(timer)return stop();const total=Number($("#w-min").value)*60,end=Date.now()+total*1000;$("#w-timer").textContent="توقف";$("#w-clock").classList.add("run");const run=()=>{left=Math.max(0,Math.round((end-Date.now())/1000));tick();$("#w-arc").style.strokeDashoffset=100-left/total*100;$("#w-clock").classList.toggle("hurry",left<=60);if(!left){stop();toast("زمان تمام شد")}};run();timer=setInterval(run,1000)};
 $("#w-min").onchange=e=>{if(!timer){$("#w-time").textContent=e.target.value+":00";$("#w-arc").style.strokeDashoffset=0}};
 const bar=$(".nv-mobile-bar");if(bar) $(".top").append(bar);
-addEventListener("hashchange",route);addEventListener("popstate",route);history();route();
+addEventListener("hashchange",route);addEventListener("popstate",route);history();route();window.WortinWritingEditorReady=true;
 })();
