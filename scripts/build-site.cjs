@@ -6,7 +6,7 @@ const crypto=require("node:crypto");
 const root=path.resolve(__dirname,"..");
 const output=path.join(root,"_site");
 const pages=["index.html","flashcards.html","quiz.html","writing.html"];
-const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/writing-editor.css","assets/writing-editor.js"];
+const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/writing-editor.css","assets/writing-editor.js","assets/wortin-loader.js"];
 const read=file=>fs.readFileSync(path.join(root,file),"utf8");
 const sidebar=read("components/wortin-sidebar.html");
 const startMarker="<!-- WORTIN_SHARED_SIDEBAR:BEGIN -->";
@@ -40,6 +40,16 @@ function upsertWritingCss(html,page){
   if(!html.includes("</head>"))throw new Error(page+" is missing </head>.");
   return html.replace("</head>","  "+tag+"\n</head>");
 }
+function upsertDatabaseLoader(html,page){
+  const legacy='<script src="./assets/wortin-gate-loader.js?v=20261224-3"></script>';
+  html=html.replace(legacy,"");
+  if(html.includes("wortin-gate-loader.js"))throw new Error(page+" still references the legacy database loader.");
+  const original='<script src="./assets/wortin-loader.js"></script>';
+  const count=html.split(original).length-1;
+  if(count!==1)throw new Error(page+" must include exactly one database loader before its inline application script.");
+  const tag='<script src="'+assetUrl("assets/wortin-loader.js")+'"></script>';
+  return html.replace(original,tag);
+}
 function upsertAsset(html,kind,url,page){
   const isCss=kind==="css";
   const tags=[...html.matchAll(isCss?/<link\b[^>]*>/gi:/<script\b[^>]*>[^<]*<\/script>/gi)]
@@ -63,6 +73,7 @@ for(const page of pages){
   html=html.replace("__MOBILE_BAR__",'<header class="nv-mobile-bar"><button class="nv-burger" id="nvOpen" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="nv"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-menu"/></svg></button></header>');
   html=upsertAsset(html,"css",assetUrl("assets/wortin-sidebar.css"),page);
   if(page==="writing.html")html=upsertWritingCss(html,page);
+  if(page==="flashcards.html")html=upsertDatabaseLoader(html,page);
   html=upsertAsset(html,"js",assetUrl("assets/wortin-sidebar.js"),page);
   if(!html.includes("wortin-sidebar.js")){
     html=html.replace("</body>",'  <script src="'+assetUrl("assets/wortin-sidebar.js")+'" defer></script>\n</body>');
