@@ -1,14 +1,46 @@
-/* Wortin Loader - compact database activity indicator */
+/* Wortin database loader — reusable shimmer skeleton from the supplied flashcard component. */
 (function () {
 'use strict';
-var MIN_VISIBLE=1200,SLOW_AFTER=5000,TIMEOUT_AFTER=15000;
-var CSS=':root{--wl-accent:#4f8cff;--wl-surface:var(--surface,#111820);--wl-text:var(--text,#e8edf3);--wl-muted:var(--muted,#9aa6b5)}.wl-indicator{position:fixed;top:18px;left:50%;z-index:9999;transform:translate(-50%,-10px);display:flex;align-items:center;gap:10px;min-height:38px;padding:0 14px;border:1px solid rgba(130,150,175,.18);border-radius:999px;background:var(--wl-surface);color:var(--wl-text);box-shadow:0 8px 28px rgba(0,0,0,.16);font:500 12px/1.4 inherit;direction:rtl;opacity:0;visibility:hidden;transition:opacity .22s ease,transform .22s ease,visibility .22s}.wl-indicator.wl-show{opacity:1;visibility:visible;transform:translate(-50%,0)}.wl-mark{position:relative;width:15px;height:15px;flex:0 0 15px;border:1.7px solid rgba(79,140,255,.25);border-top-color:var(--wl-accent);border-radius:50%;animation:wl-spin .8s linear infinite}.wl-mark:after{content:"";position:absolute;width:3px;height:3px;right:-2px;top:0;border-radius:50%;background:var(--wl-accent)}.wl-label{white-space:nowrap;color:var(--wl-muted)}.wl-indicator.wl-slow .wl-label{color:var(--wl-text)}.wl-indicator.wl-failed{border-color:rgba(220,80,80,.3)}.wl-indicator.wl-failed .wl-mark{border:0;animation:none}.wl-indicator.wl-failed .wl-mark:before{content:"!";display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#c94c4c;color:white;font:700 10px sans-serif}.wl-retry{border:0;background:transparent;color:var(--wl-accent);font:inherit;font-weight:600;cursor:pointer;padding:4px 2px}.wl-retry:focus-visible{outline:2px solid var(--wl-accent);outline-offset:3px;border-radius:4px}@keyframes wl-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.wl-mark{animation:none}.wl-indicator{transition:none}}';
-var el,startedAt=0,shown=false,finished=false,tSlow,tFail,tHide,onRetry=null;
-function build(){var style=document.createElement('style');style.textContent=CSS;document.head.appendChild(style);el=document.createElement('div');el.className='wl-indicator';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.innerHTML='<span class="wl-mark" aria-hidden="true"></span><span class="wl-label">در حال بارگذاری واژه‌ها</span><button class="wl-retry" type="button" hidden>تلاش دوباره</button>';document.body.appendChild(el);el.querySelector('.wl-retry').addEventListener('click',function(){if(onRetry){WortinLoader.start();onRetry()}else location.reload()})}
+var MIN_VISIBLE=420,TIMEOUT_AFTER=20000,target=null,stage=null,state=null,startedAt=0,failTimer=0,hideTimer=0,retryFn=null;
+var CSS=[
+'.wl-db-host{position:relative}',
+'.fc-deck.wl-db-host>.fc-tilt{visibility:hidden}',
+'.fc-stage.wl-db-loading .fc-nav,.fc-stage.wl-db-loading .fc-controls,.fc-stage.wl-db-loading .fc-keys{visibility:hidden!important;pointer-events:none!important}',
+'.wfc-skel{position:absolute;z-index:20;top:0;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);min-height:300px;border:1px solid var(--line,#262d31);border-radius:28px;background:linear-gradient(90deg,var(--panel,#12171a),var(--tile,#181e21),var(--panel,#12171a));background-size:200% 100%;box-shadow:0 24px 60px -34px rgba(0,0,0,.45);animation:wfc-sk 1.4s linear infinite;overflow:hidden}',
+'.fc-deck.wl-db-host>.wfc-skel{bottom:26px}',
+'.wfc-skel:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.055) 50%,transparent 72%);transform:translateX(-100%);animation:wfc-sk-glint 2.2s ease-in-out infinite}',
+'.wl-db-error{position:absolute;z-index:21;inset:0;display:grid;align-content:center;justify-items:center;gap:14px;padding:24px;border:1px solid color-mix(in srgb,var(--red,#ff5470) 38%,var(--line,#262d31));border-radius:28px;background:var(--panel,#12171a);color:var(--text,#f4f7f6);text-align:center}',
+'.fc-deck.wl-db-host>.wl-db-error{bottom:26px}',
+'.wl-db-error button{min-height:42px;padding:0 20px;border:1px solid var(--line2,#37424a);border-radius:99px;background:var(--tile,#181e21);color:var(--text,#f4f7f6);font:600 13px Vazirmatn,system-ui,sans-serif;cursor:pointer}',
+'.wl-db-error button:hover{border-color:var(--lime,#c8f31d)}',
+'.wl-db-error button:focus-visible{outline:2px solid var(--lime,#c8f31d);outline-offset:3px}',
+'.wl-db-off{opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}',
+'@keyframes wfc-sk{to{background-position:-200% 0}}',
+'@keyframes wfc-sk-glint{0%,30%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}',
+'@media(prefers-reduced-motion:reduce){.wfc-skel,.wfc-skel:after{animation:none!important}.wl-db-off{transition:none}}'
+].join('');
+function ensureStyles(){if(document.getElementById('wortin-db-loader-style'))return;var style=document.createElement('style');style.id='wortin-db-loader-style';style.textContent=CSS;document.head.appendChild(style)}
+function resolveTarget(selector){if(selector&&selector.nodeType===1)return selector;if(typeof selector==='string')return document.querySelector(selector);return document.querySelector('#deck,[data-wortin-db-loader]')}
+function clearTimers(){clearTimeout(failTimer);clearTimeout(hideTimer);failTimer=0;hideTimer=0}
+function removeState(){if(state)state.remove();state=null;if(target){target.classList.remove('wl-db-host');target.setAttribute('aria-busy','false')}if(stage){stage.classList.remove('wl-db-loading');stage.setAttribute('aria-busy','false')}target=null;stage=null}
+function showError(){if(!target)return;if(state)state.remove();state=document.createElement('div');state.className='wl-db-error';state.setAttribute('role','alert');var label=document.createElement('span');label.textContent='دریافت اطلاعات از پایگاه داده انجام نشد';var button=document.createElement('button');button.type='button';button.textContent='تلاش دوباره';button.addEventListener('click',function(event){event.stopPropagation();if(typeof retryFn==='function')retryFn();else window.location.reload()});state.append(label,button);target.appendChild(state)}
 var WortinLoader={
-start:function(retryFn){if(retryFn)onRetry=retryFn;if(!el)build();clearTimeout(tSlow);clearTimeout(tFail);clearTimeout(tHide);finished=false;shown=true;startedAt=Date.now();el.classList.remove('wl-failed','wl-slow');el.querySelector('.wl-label').textContent='در حال بارگذاری واژه‌ها';el.querySelector('.wl-retry').hidden=true;el.classList.add('wl-show');tSlow=setTimeout(function(){if(!finished){el.classList.add('wl-slow');el.querySelector('.wl-label').textContent='بارگذاری کمی بیشتر طول کشید…'}},SLOW_AFTER);tFail=setTimeout(function(){if(!finished)WortinLoader.fail()},TIMEOUT_AFTER)},
-done:function(){finished=true;clearTimeout(tSlow);clearTimeout(tFail);if(!el||!shown)return;var wait=Math.max(0,MIN_VISIBLE-(Date.now()-startedAt));tHide=setTimeout(function(){el.classList.remove('wl-show');shown=false},wait)},
-fail:function(){finished=true;clearTimeout(tSlow);clearTimeout(tFail);if(!el)build();shown=true;el.classList.add('wl-show','wl-failed');el.querySelector('.wl-mark').textContent='';el.querySelector('.wl-label').textContent='بارگذاری واژه‌ها انجام نشد';el.querySelector('.wl-retry').hidden=false}
+ start:function(fn,targetSelector){
+  if(typeof fn==='function')retryFn=fn;
+  clearTimers();removeState();target=resolveTarget(targetSelector);if(!target)return false;
+  ensureStyles();stage=target.closest('.fc-stage');target.classList.add('wl-db-host');target.setAttribute('aria-busy','true');
+  if(stage){stage.classList.add('wl-db-loading');stage.setAttribute('aria-busy','true')}
+  state=document.createElement('div');state.className='wfc-skel';state.setAttribute('role','status');state.setAttribute('aria-label','در حال بارگذاری واژه‌ها');target.appendChild(state);
+  startedAt=Date.now();failTimer=setTimeout(WortinLoader.fail,TIMEOUT_AFTER);return true
+ },
+ done:function(){
+  clearTimers();if(!state||!target)return;var activeState=state,wait=Math.max(0,MIN_VISIBLE-(Date.now()-startedAt));
+  hideTimer=setTimeout(function(){if(state!==activeState)return;activeState.classList.add('wl-db-off');hideTimer=setTimeout(function(){if(state===activeState)removeState()},240)},wait)
+ },
+ fail:function(){
+  clearTimers();if(!target){target=resolveTarget();if(!target)return;ensureStyles();stage=target.closest('.fc-stage');target.classList.add('wl-db-host');if(stage)stage.classList.add('wl-db-loading')}
+  showError()
+ }
 };
 window.WortinLoader=WortinLoader;
 })();
