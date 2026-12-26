@@ -102,7 +102,7 @@
 .w-keys{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 8px}
 .write-stage .w-keys button{min-width:0;padding:0;min-height:40px}
 .write-stage textarea{min-height:240px}
-.w-paper>.w-ico{display:none}
+.w-paper>.w-ico{display:grid}
 .w-row .w-go{width:auto;flex:1}
 .w-side .w-ring{width:48px;height:48px}
 .w-timer{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px}
