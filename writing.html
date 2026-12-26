@@ -201,6 +201,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .write-stage .w-score .v{transition-duration:1.2s}
 .write-stage .w-box h3{font-size:1.05rem;margin:0 0 8px}
 .write-stage .w-box p{color:var(--w-muted);margin:8px 0 0}
+.write-stage .w-criterion-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--w-line);font-size:14px}
+.write-stage .w-criterion-row:last-child{border-bottom:0;padding-bottom:0}
+.write-stage .w-criterion-row strong{font-family:Inter,Vazirmatn,sans-serif;direction:ltr;white-space:nowrap;color:var(--w-em)}
+.write-stage .w-note-item{padding:10px 0;border-bottom:1px solid var(--w-line)}
+.write-stage .w-note-item:last-child{border-bottom:0;padding-bottom:0}
+.write-stage .w-note-item .w-note-phrase{color:var(--w-text);font-weight:700}
+.write-stage .w-note-item .w-note-suggestion{color:var(--w-em);font-weight:700}
 .write-stage del{color:#ff8f8f;text-decoration:line-through}
 .write-stage ins{color:var(--w-em);text-decoration:none;font-weight:700}
 .w-scanning .write-stage .w-paper::after{content:"";position:absolute;inset:-90px 0 auto;height:90px;pointer-events:none;background:linear-gradient(transparent,#b7f34a44);border-bottom:2px solid var(--w-lime);animation:w-scan 1.4s linear infinite}
@@ -508,7 +515,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
   });
 }
 </script>
-  <script src="./assets/writing-editor.js?v=20261224-timeoutfix" defer></script>
+  <script src="./assets/writing-editor.js?v=20261226-hybrid-eval" defer></script>
   <script src="./assets/wortin-sidebar.js?v=20261210-layoutfix" defer></script>
 </body>
 </html>
