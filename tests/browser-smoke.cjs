@@ -155,7 +155,14 @@ async function testQuiz(browser,failures){
 async function testFlashcards(browser,failures){
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   page.on("pageerror",error=>failures.push("Flashcards page error: "+error.message));
+  await page.route("**/rest/v1/vocabulary_manifest*",async route=>{
+    await new Promise(resolve=>setTimeout(resolve,700));
+    await route.continue();
+  });
   await page.goto(BASE_URL+"flashcards.html",{waitUntil:"domcontentloaded"});
+  await page.locator(".wfc-skel").waitFor({state:"visible",timeout:10000});
+  const shimmer=await page.locator(".wfc-skel").evaluate(node=>getComputedStyle(node).animationName);
+  assert.equal(shimmer,"wfc-sk","Database loading must display the supplied shimmer animation while the manifest request is pending.");
   assert.match(await page.title(),/فلش کارت/);
   await assertSharedSidebar(page,"فلش‌کارت‌ها");
   await page.locator("#fc").waitFor();
