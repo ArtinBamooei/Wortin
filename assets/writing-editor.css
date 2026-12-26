@@ -116,3 +116,55 @@
 .w-result-note:last-child{border-bottom:0}
 .w-result-suggestion{color:var(--e);font-weight:700}
 .w-corrected-text{white-space:pre-wrap;overflow-wrap:anywhere}
+
+
+/* Refined timer: calmer motion, clearer hierarchy, smoother progress */
+.w-timer{
+  isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--e) 9%,transparent),transparent 58%),var(--c);
+  transition:border-color .5s,box-shadow .5s,background .5s;
+}
+.w-timer.run{
+  border-color:color-mix(in srgb,var(--e) 55%,var(--l));
+  box-shadow:0 12px 36px color-mix(in srgb,var(--e) 12%,transparent),inset 0 0 28px color-mix(in srgb,var(--e) 5%,transparent);
+}
+.w-dial{isolation:isolate;filter:drop-shadow(0 8px 18px #0002)}
+.w-dial::before{
+  content:"";position:absolute;inset:18%;z-index:-1;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--e) 22%,transparent),transparent 72%);
+  opacity:.45;transform:scale(.88);transition:opacity .6s,transform .6s;
+}
+.w-timer.run .w-dial::before{opacity:.9;transform:scale(1.12);animation:w-timer-aura 3.2s ease-in-out infinite}
+.w-dial svg{position:relative;z-index:1;overflow:visible}
+.w-dial .track{stroke:color-mix(in srgb,var(--m) 22%,var(--l));stroke-width:7}
+.w-dial .arc{
+  stroke-width:7;stroke-linecap:round;stroke-dasharray:100;
+  transition:stroke-dashoffset 1s linear,filter .5s,stroke .5s;
+  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--e) 45%,transparent));
+}
+.w-dial .ticks{stroke-width:2.5;stroke-dasharray:1 6;opacity:.38;transition:opacity .5s,stroke .5s}
+.w-dial .w-time{
+  z-index:2;color:var(--c-text,inherit);font-size:clamp(27px,3vw,34px);
+  font-weight:750;letter-spacing:.045em;font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 18px color-mix(in srgb,var(--e) 12%,transparent);
+}
+.w-timer.run .w-time{animation:w-time-breathe 3.2s ease-in-out infinite}
+.w-timer.run .ticks{opacity:.72;animation:w-spin 32s linear infinite}
+.w-timer.run .arc{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--e) 65%,transparent))}
+.w-timer .w-row select{min-width:112px;text-align:center}
+.w-timer #w-timer{min-width:92px;font-weight:700}
+.w-timer.run #w-timer{border-color:color-mix(in srgb,var(--e) 65%,var(--l));background:color-mix(in srgb,var(--e) 10%,var(--c));color:var(--e)}
+.w-timer.hurry{border-color:#ff5d6277;box-shadow:0 12px 32px #ff5d6218,inset 0 0 24px #ff5d620c}
+.w-timer.hurry .w-dial::before{background:radial-gradient(circle,#ff5d6230,transparent 72%)}
+.w-timer.hurry .w-time{animation:w-time-alert 1.4s ease-in-out infinite}
+@keyframes w-timer-aura{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes w-time-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes w-time-alert{0%,100%{transform:scale(1)}50%{transform:scale(1.055)}}
+@media(max-width:600px){
+  .w-timer.run{box-shadow:0 8px 22px color-mix(in srgb,var(--e) 10%,transparent)}
+  .w-timer .w-dial{filter:drop-shadow(0 4px 10px #0002)}
+  .w-timer .w-time{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+  .w-timer.run .w-dial::before,.w-timer.run .w-time,.w-timer.hurry .w-time{animation:none!important}
+}
