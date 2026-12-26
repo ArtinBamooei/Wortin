@@ -6,7 +6,7 @@ const crypto=require("node:crypto");
 const root=path.resolve(__dirname,"..");
 const output=path.join(root,"_site");
 const pages=["index.html","flashcards.html","quiz.html","writing.html"];
-const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/writing-editor.js"];
+const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/writing-editor.css","assets/writing-editor.js"];
 const read=file=>fs.readFileSync(path.join(root,file),"utf8");
 const sidebar=read("components/wortin-sidebar.html");
 const startMarker="<!-- WORTIN_SHARED_SIDEBAR:BEGIN -->";
@@ -31,6 +31,15 @@ function syncSidebar(html,page){
   if(end<start)throw new Error(page+" has malformed shared sidebar markers.");
   return html.slice(0,start)+"\n"+sidebar+"\n"+html.slice(end);
 }
+function upsertWritingCss(html,page){
+  const tags=[...html.matchAll(/<link\\b[^>]*>/gi)]
+    .filter(match=>/href=["'][^"']*writing-editor\\.css(?:\\?[^"']*)?["']/i.test(match[0]));
+  if(tags.length>1)throw new Error(page+" has duplicated writing editor stylesheets.");
+  const tag='<link rel="stylesheet" href="'+assetUrl("assets/writing-editor.css")+'">';
+  if(tags.length===1)return html.replace(tags[0][0],tag);
+  if(!html.includes("</head>"))throw new Error(page+" is missing </head>.");
+  return html.replace("</head>","  "+tag+"\\n</head>");
+}
 function upsertAsset(html,kind,url,page){
   const isCss=kind==="css";
   const tags=[...html.matchAll(isCss?/<link\b[^>]*>/gi:/<script\b[^>]*>[^<]*<\/script>/gi)]
@@ -53,6 +62,7 @@ for(const page of pages){
   else if(burgerCount!==1)throw new Error(page+" must render exactly one mobile menu button.");
   html=html.replace("__MOBILE_BAR__",'<header class="nv-mobile-bar"><button class="nv-burger" id="nvOpen" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="nv"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-menu"/></svg></button></header>');
   html=upsertAsset(html,"css",assetUrl("assets/wortin-sidebar.css"),page);
+  if(page==="writing.html")html=upsertWritingCss(html,page);
   html=upsertAsset(html,"js",assetUrl("assets/wortin-sidebar.js"),page);
   if(!html.includes("wortin-sidebar.js")){
     html=html.replace("</body>",'  <script src="'+assetUrl("assets/wortin-sidebar.js")+'" defer></script>\n</body>');
