@@ -233,6 +233,7 @@ async function testWriting(browser,failures){
   await page.locator('[data-t="light"]').click();
   assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
   await testResponsiveWidths(page,"Writing level selection");
+  await page.setViewportSize({width:1440,height:950});
 
   await levels.nth(0).click();
   await page.locator("#writing-editor").waitFor({state:"visible"});
@@ -247,6 +248,9 @@ async function testWriting(browser,failures){
   await page.reload({waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.WortinWritingEditorReady===true,{timeout:5000});
   await page.locator("#writing-editor").waitFor({state:"visible"});
+  await page.setViewportSize({width:1440,height:950});
+  await page.locator("#w-focus").scrollIntoViewIfNeeded();
+  await page.locator("#w-focus").waitFor({state:"visible"});
   assert.equal((await page.locator("#w-text").inputValue()).split(/\s+/).filter(Boolean).length,150,
     "Writing draft must persist after reload.");
   await page.locator("#w-topics button").nth(1).click();
