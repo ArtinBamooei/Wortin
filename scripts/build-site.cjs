@@ -32,13 +32,13 @@ function syncSidebar(html,page){
   return html.slice(0,start)+"\n"+sidebar+"\n"+html.slice(end);
 }
 function upsertWritingCss(html,page){
-  const tags=[...html.matchAll(/<link\\b[^>]*>/gi)]
-    .filter(match=>/href=["'][^"']*writing-editor\\.css(?:\\?[^"']*)?["']/i.test(match[0]));
+  const tags=[...html.matchAll(/<link\b[^>]*>/gi)]
+    .filter(match=>/href=["'][^"']*writing-editor\.css(?:\?[^"']*)?["']/i.test(match[0]));
   if(tags.length>1)throw new Error(page+" has duplicated writing editor stylesheets.");
   const tag='<link rel="stylesheet" href="'+assetUrl("assets/writing-editor.css")+'">';
   if(tags.length===1)return html.replace(tags[0][0],tag);
   if(!html.includes("</head>"))throw new Error(page+" is missing </head>.");
-  return html.replace("</head>","  "+tag+"\\n</head>");
+  return html.replace("</head>","  "+tag+"\n</head>");
 }
 function upsertAsset(html,kind,url,page){
   const isCss=kind==="css";
