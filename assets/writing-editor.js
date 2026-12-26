@@ -96,15 +96,47 @@ function show(result){
  summary.innerHTML='<svg class="w-ring w-score" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle class="v" cx="20" cy="20" r="16" pathLength="100"/></svg>';
  const num=el("h3","۰");num.style.textAlign="center";
  summary.append(num,el("p",String(result.feedback||"")));
+ const nodes=[summary];
+
+ if(result.criteria&&typeof result.criteria==="object"){
+  const criteriaBox=el("div","","w-box w-in");
+  criteriaBox.append(el("h3","جزئیات نمره‌دهی"));
+  Object.entries(result.criteria).forEach(([key,item])=>{
+   if(!item||typeof item!=="object")return;
+   const row=el("div","","w-criterion-row");
+   row.append(el("span",String(item.label||key)),el("strong",String(Number(item.score)||0).toLocaleString("fa")+" از "+String(Number(item.max)||0).toLocaleString("fa")));
+   criteriaBox.append(row);
+  });
+  nodes.push(criteriaBox);
+ }
+
  const errors=result.errors.map(item=>{
   const card=el("div","","w-box w-in"),line=el("div","","w-de");
   line.append(el("del",String(item.wrong||""))," → ",el("ins",String(item.right||"")));
   card.append(line,el("p",String(item.why||"")));return card;
  });
+ nodes.push(...errors);
+
+ const notes=Array.isArray(result.notes)?result.notes:[];
+ if(notes.length){
+  const noteBox=el("div","","w-box w-in");
+  noteBox.append(el("h3","نکته‌های بهبود"));
+  notes.forEach(item=>{
+   const note=el("div","","w-note-item");
+   note.append(el("p",String(item.phrase||""),"w-de w-note-phrase"));
+   note.append(el("p","پیشنهاد: "+String(item.suggestion||""),"w-de w-note-suggestion"));
+   note.append(el("p",String(item.why||"")));
+   noteBox.append(note);
+  });
+  nodes.push(noteBox);
+ }
+
  const fixed=el("div","","w-box w-in");
  fixed.append(el("h3","متن اصلاح‌شده"),el("div",result.corrected,"w-de"));
- [summary,...errors,fixed].forEach((node,i)=>node.style.setProperty("--i",Math.min(i,8)));
- $("w-result").replaceChildren(summary,...errors,fixed);
+ nodes.push(fixed);
+ nodes.forEach((node,i)=>node.style.setProperty("--i",Math.min(i,8)));
+ $("w-result").replaceChildren(...nodes);
+
  const arc=summary.querySelector(".v");arc.getBoundingClientRect();arc.style.strokeDashoffset=100-score;
  let start;
  requestAnimationFrame(function tick(t){
@@ -120,13 +152,13 @@ document.querySelectorAll("[data-w-char]").forEach(button=>button.addEventListen
  const input=$("w-text");input.setRangeText(button.dataset.wChar,input.selectionStart,input.selectionEnd,"end");input.focus();save();
 }));
 $("writing-back").addEventListener("click",()=>{location.hash="#/writing"});
-$("w-demo").addEventListener("click",()=>show({score:72,feedback:"این یک نمونه‌ی ثابت است و متن تو بررسی نشده.",errors:[{wrong:"Ich habe nach Berlin gefahren.",right:"Ich bin nach Berlin gefahren.",why:"Perfekt فعل‌های حرکتی با sein ساخته می‌شود."}],corrected:"Ich bin nach Berlin gefahren."}));
+$("w-demo").addEventListener("click",()=>show({score:72,feedback:"این یک نمونه‌ی ثابت است و متن تو بررسی نشده.",criteria:{content_task:{label:"انجام وظیفه و محتوا",score:15,max:20},register:{label:"تناسب ارتباطی و نوع متن",score:8,max:10},coherence:{label:"انسجام و ساختار متن",score:16,max:20},vocabulary:{label:"دامنه و دقت واژگان",score:12,max:20},grammar:{label:"صحت و کنترل گرامر",score:14,max:20},orthography:{label:"املا و نشانه‌گذاری",score:7,max:10}},errors:[{wrong:"Ich habe nach Berlin gefahren.",right:"Ich bin nach Berlin gefahren.",why:"Perfekt فعل‌های حرکتی در این کاربرد با sein ساخته می‌شود."}],notes:[],corrected:"Ich bin nach Berlin gefahren."}));
 $("w-check").addEventListener("click",async()=>{
  if(!API_URL)return message("سرویس بررسی هوشمند هنوز به این صفحه متصل نشده است.");
  const sent=key()+$("w-text").value;
  busy=true;count();document.body.classList.add("w-scanning");message("در حال بررسی متن…");
  try{
-  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLIC_KEY,"Authorization":"Bearer "+SUPABASE_PUBLIC_KEY},signal:AbortSignal.timeout(125000),body:JSON.stringify({level,topic:$("w-own").hidden?list()[topic][0]:$("w-own").value,text:$("w-text").value})});
+  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLIC_KEY,"Authorization":"Bearer "+SUPABASE_PUBLIC_KEY},signal:AbortSignal.timeout(125000),body:JSON.stringify({level,topic:$("w-own").hidden?list()[topic][0]:$("w-own").value,task:$("w-task").textContent,minimum_words:DATA[level].min,text:$("w-text").value})});
   const raw=await response.text();
   let data;
   try{data=JSON.parse(raw)}catch{
