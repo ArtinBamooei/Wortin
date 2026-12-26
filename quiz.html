@@ -152,7 +152,7 @@ button:disabled{cursor:not-allowed}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
-  <link rel="stylesheet" href="./assets/wortin-sidebar.css?v=20261210-layoutfix">
+  <link rel="stylesheet" href="./assets/wortin-sidebar.css?v=20261226-shared-menu">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -375,6 +375,6 @@ themeButtons.forEach(button=>button.addEventListener('click',()=>setTheme(button
 try{const saved=localStorage.getItem('wortin-theme');if(saved==='light'||saved==='dark')setTheme(saved)}catch{}
 buildQuiz();$('score').dataset.value='0';render();
 </script>
-  <script src="./assets/wortin-sidebar.js?v=20261210-layoutfix" defer></script>
+  <script src="./assets/wortin-sidebar.js?v=20261226-shared-menu" defer></script>
 </body>
 </html>
