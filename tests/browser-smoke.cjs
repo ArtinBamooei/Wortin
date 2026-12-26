@@ -219,9 +219,10 @@ async function testWriting(browser,failures){
   const page=await browser.newPage({viewport:{width:1440,height:950}});
   page.on("pageerror",error=>failures.push("Writing page error: "+error.stack));
   const editorResponses=[];
-  page.on("response",response=>{if(response.url().includes("writing-editor.js"))editorResponses.push({status:response.status(),url:response.url()})});
+  page.on("response",response=>{if(/writing-editor\\.(?:js|css)/.test(response.url()))editorResponses.push({status:response.status(),url:response.url()})});
   await page.goto(BASE_URL+"writing.html",{waitUntil:"domcontentloaded"});
-  assert.ok(editorResponses.some(response=>response.status===200),"Writing editor script must load successfully: "+JSON.stringify(editorResponses));
+  assert.ok(editorResponses.some(response=>response.status===200&&/writing-editor\\.js/.test(response.url)),"Writing editor script must load successfully: "+JSON.stringify(editorResponses));
+  assert.ok(editorResponses.some(response=>response.status===200&&/writing-editor\\.css/.test(response.url)),"Writing editor stylesheet must load successfully: "+JSON.stringify(editorResponses));
   await page.waitForFunction(()=>window.WortinWritingEditorReady===true,{timeout:5000});
   assert.match(await page.title(),/نوشتن متن/);
   await assertSharedSidebar(page,"نوشتن متن");
