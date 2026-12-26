@@ -51,6 +51,7 @@ jobs:
           test -f _site/flashcards.html
           test -f _site/quiz.html
           test -f _site/writing.html
+          test -f _site/dictionary.html
           test -f _site/assets/wortin-sidebar.css
           test -f _site/assets/wortin-sidebar.js
           test -f _site/assets/writing-editor.css
@@ -68,6 +69,8 @@ jobs:
           test ! -f _site/README.md
           grep -q 'wortin-sidebar.css?v=' _site/index.html
           grep -q 'wortin-sidebar.js?v=' _site/index.html
+          grep -q 'dictionary.html' _site/dictionary.html
+          grep -q 'دیکشنری' _site/dictionary.html
       - name: Install pinned Playwright
         run: npm install --no-save --no-package-lock playwright@1.56.1
       - name: Install Chromium

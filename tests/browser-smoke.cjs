@@ -7,7 +7,7 @@ const BASE_URL=(process.env.WORTIN_TEST_URL||"http://127.0.0.1:4173/").replace(/
 const fa=value=>String(value).replace(/[0-9]/g,digit=>"۰۱۲۳۴۵۶۷۸۹"[digit]);
 const latin=value=>String(value).replace(/[۰-۹]/g,digit=>"۰۱۲۳۴۵۶۷۸۹".indexOf(digit)).replace(/[٠-٩]/g,digit=>"٠١٢٣٤٥٦٧٨٩".indexOf(digit));
 const VIEWPORTS=[320,360,390,430,680,720,768,900,1024,1100,1180,1181,1280,1440,1920];
-const EXPECTED_MENU=["داشبورد","یادگیری","فلش‌کارت‌ها","آزمون واژگان","یادگیری روزانه","شنیداری","نوشتن متن","آزمون","واژگان من","پیشرفت من","تنظیمات","پروفایل"];
+const EXPECTED_MENU=["داشبورد","یادگیری","فلش‌کارت‌ها","دیکشنری","آزمون واژگان","یادگیری روزانه","شنیداری","نوشتن متن","آزمون","واژگان من","پیشرفت من","تنظیمات","پروفایل"];
 
 async function assertSharedSidebar(page,activeLabel){
   const sidebar=page.locator(".nv");
@@ -230,6 +230,49 @@ async function testFlashcards(browser,failures){
   await testResponsiveWidths(page,"Flashcards");
   await page.close();
 }
+async function testDictionary(browser,failures){
+  const page=await browser.newPage({viewport:{width:1440,height:950}});
+  page.on("pageerror",error=>failures.push("Dictionary page error: "+error.stack));
+  const rows=[{
+    id:910001,word:"das Haus",word_type:"Nomen",meaning_fa:"خانه",
+    meaning_parts_fa:["خانه","منزل"],example_de:"Das Haus ist groß.",
+    examples_de:["Das Haus ist groß.","Wir wohnen in einem Haus."],
+    grammar_category:"Substantiv",topic_category:"Alltag",article:"das"
+  }];
+  await page.route("**/rest/v1/vocabulary*",async route=>{
+    const cors={
+      "access-control-allow-origin":"*",
+      "access-control-allow-methods":"GET, OPTIONS",
+      "access-control-allow-headers":"apikey, content-type",
+      "content-type":"application/json"
+    };
+    if(route.request().method()==="OPTIONS"){
+      await route.fulfill({status:204,headers:cors,body:""});
+      return;
+    }
+    await route.fulfill({status:200,headers:cors,body:JSON.stringify(rows)});
+  });
+  const dictionaryResponses=[];
+  page.on("response",response=>{
+    if(response.url().includes("/rest/v1/vocabulary"))dictionaryResponses.push(response.status());
+  });
+  await page.goto(BASE_URL+"dictionary.html",{waitUntil:"domcontentloaded"});
+  assert.match(await page.title(),/دیکشنری/);
+  await assertSharedSidebar(page,"دیکشنری");
+  await page.locator("#q").fill("Haus");
+  await page.locator("#list .item").first().waitFor({state:"visible",timeout:10000});
+  assert.match(await page.locator("#list .item").first().innerText(),/Haus/);
+  await page.locator("#list .item").first().click();
+  assert.equal((await page.locator("#card .word").innerText()).trim(),"das Haus");
+  assert.equal((await page.locator("#card .fa").innerText()).trim(),"خانه");
+  assert.equal(await page.locator("#card .ex").count(),2,"Dictionary examples must remain available.");
+  assert.equal(await page.locator("#card .say").isVisible(),true,"German pronunciation control must remain available.");
+  assert.ok(dictionaryResponses.some(status=>status===200),"Dictionary must retrieve vocabulary from Supabase.");
+  await page.setViewportSize({width:390,height:844});
+  await assertSharedSidebar(page,"دیکشنری");
+  await testResponsiveWidths(page,"Dictionary");
+  await page.close();
+}
 async function testWriting(browser,failures){
   const page=await browser.newPage({viewport:{width:1440,height:950}});
   page.on("pageerror",error=>failures.push("Writing page error: "+error.stack));
@@ -298,6 +341,7 @@ async function run(){
 
     await testQuiz(browser,failures);
     await testFlashcards(browser,failures);
+    await testDictionary(browser,failures);
     await testWriting(browser,failures);
 
     const mobileQuiz=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
@@ -308,7 +352,7 @@ async function run(){
     await mobileQuiz.close();
 
     assert.deepEqual(failures,[],"Pages must not emit uncaught browser errors.");
-    console.log("Wortin browser tests passed across 15 widths (320–1920px): shared navigation, mobile drawer, desktop columns, horizontal overflow, quiz, flashcards and writing.");
+    console.log("Wortin browser tests passed across 15 widths (320–1920px): shared navigation, mobile drawer, desktop columns, horizontal overflow, quiz, flashcards, dictionary and writing.");
   }finally{
     await browser.close();
   }

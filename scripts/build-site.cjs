@@ -1,13 +1,17 @@
 "use strict";
 const fs=require("node:fs");
+const zlib=require("node:zlib");
 const path=require("node:path");
 const crypto=require("node:crypto");
 
 const root=path.resolve(__dirname,"..");
 const output=path.join(root,"_site");
-const pages=["index.html","flashcards.html","quiz.html","writing.html"];
+const pages=["index.html","flashcards.html","quiz.html","writing.html","dictionary.html"];
 const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/writing-editor.css","assets/writing-editor.js","assets/wortin-loader.js","assets/wortin-gate.svg"];
 const read=file=>fs.readFileSync(path.join(root,file),"utf8");
+const readPage=file=>file==="dictionary.html"
+  ? zlib.gunzipSync(fs.readFileSync(path.join(root,"sources/dictionary.html.gz"))).toString("utf8")
+  : read(file);
 const sidebar=read("components/wortin-sidebar.html");
 const startMarker="<!-- WORTIN_SHARED_SIDEBAR:BEGIN -->";
 const endMarker="<!-- WORTIN_SHARED_SIDEBAR:END -->";
@@ -16,7 +20,7 @@ const assetUrl=file=>{
   return "./"+file+"?v="+hash;
 };
 
-for(const file of [...pages,"components/wortin-sidebar.html",...publicAssets]){
+for(const file of [...pages.filter(page=>page!=="dictionary.html"),"sources/dictionary.html.gz","components/wortin-sidebar.html",...publicAssets]){
   if(!fs.existsSync(path.join(root,file)))throw new Error("Missing required site file: "+file);
 }
 fs.rmSync(output,{recursive:true,force:true});
@@ -62,7 +66,7 @@ function upsertAsset(html,kind,url,page){
   return html.replace(close,"  "+tag+"\n"+close);
 }
 for(const page of pages){
-  let html=read(page);
+  let html=readPage(page);
   html=syncSidebar(html,page);
   if((html.match(/<main\b/gi)||[]).length!==1)throw new Error(page+" must contain exactly one main element.");
   if((html.match(/<aside\b(?=[^>]*\bid=["']nv["'])[^>]*>/gi)||[]).length!==1)throw new Error(page+" must render exactly one shared sidebar.");

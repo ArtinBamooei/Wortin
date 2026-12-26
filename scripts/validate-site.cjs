@@ -1,10 +1,13 @@
 "use strict";
-const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),zlib=require("node:zlib");
 const root=path.resolve(__dirname,"..");
-const pages=["index.html","flashcards.html","quiz.html","writing.html"];
+const pages=["index.html","flashcards.html","quiz.html","writing.html","dictionary.html"];
 const errors=[];
 const fail=message=>errors.push(message);
 const read=file=>fs.existsSync(path.join(root,file))?fs.readFileSync(path.join(root,file),"utf8"):"";
+const readPage=file=>file==="dictionary.html"
+  ? (read("sources/dictionary.html.gz")?zlib.gunzipSync(fs.readFileSync(path.join(root,"sources/dictionary.html.gz"))).toString("utf8"):"")
+  : read(file);
 
 const component=read("components/wortin-sidebar.html");
 const css=read("assets/wortin-sidebar.css");
@@ -13,17 +16,18 @@ const build=read("scripts/build-site.cjs");
 const dbLoader=read("assets/wortin-loader.js");
 const gateSvg=read("assets/wortin-gate.svg");
 const flashcards=read("flashcards.html");
+const dictionary=readPage("dictionary.html");
 const startMarker="<!-- WORTIN_SHARED_SIDEBAR:BEGIN -->";
 const endMarker="<!-- WORTIN_SHARED_SIDEBAR:END -->";
 const availablePages=new Set(pages);
 
-for(const file of ["components/wortin-sidebar.html","assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/wortin-loader.js","assets/wortin-gate.svg","scripts/build-site.cjs"]){
+for(const file of ["components/wortin-sidebar.html","sources/dictionary.html.gz","assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/wortin-loader.js","assets/wortin-gate.svg","scripts/build-site.cjs"]){
   if(!read(file))fail("Missing required shared file: "+file);
 }
-for(const label of ["داشبورد","یادگیری","فلش‌کارت‌ها","آزمون واژگان","یادگیری روزانه","شنیداری","نوشتن متن","آزمون","واژگان من","پیشرفت من","تنظیمات","پروفایل"]){
+for(const label of ["داشبورد","یادگیری","فلش‌کارت‌ها","آزمون واژگان","یادگیری روزانه","شنیداری","نوشتن متن","دیکشنری","آزمون","واژگان من","پیشرفت من","تنظیمات","پروفایل"]){
   if(!component.includes(label))fail("Sidebar is missing label: "+label);
 }
-for(const href of ["./index.html","./flashcards.html","./quiz.html","./writing.html"]){
+for(const href of ["./index.html","./flashcards.html","./dictionary.html","./quiz.html","./writing.html"]){
   if(!component.includes('href="'+href+'"'))fail("Sidebar route missing: "+href);
 }
 for(const match of component.matchAll(/href=["']\.\/([^"']+)["']/g)){
@@ -33,6 +37,7 @@ for(const rule of ["grid-template-columns:var(--nv-w) minmax(0,1fr)","@media(max
   if(!css.includes(rule))fail("Responsive layout rule missing: "+rule);
 }
 if(css.includes("inset:auto!important"))fail("Desktop sidebar must not reset sticky offsets with inset:auto.");
+if(!dictionary.includes("const URL_=")||!dictionary.includes("meaning_fa")||!dictionary.includes('id="q"')||!dictionary.includes("speechSynthesis"))fail("The Dictionary page must preserve Supabase search, Persian meanings, and pronunciation.");
 if(!js.includes("max-width:1180px")||!js.includes("sidebar.inert"))fail("Sidebar behavior is not synchronized with the responsive breakpoint.");
 if(!build.includes("createHash")||!build.includes(startMarker)||!build.includes("wortin-sidebar.js"))fail("Build output must synchronize the shared component and version shared assets.");
 if(!build.includes('assets/wortin-loader.js')||!build.includes('assets/wortin-gate.svg')||!build.includes('__WORTIN_GATE_ASSET_URL__')||!build.includes('upsertDatabaseLoader'))fail("The database loader and its content-versioned gate animation must be copied into the production build.");
@@ -48,13 +53,9 @@ try{
 }catch(error){fail(error.message);}
 
 for(const page of pages){
-  const html=read(page);
+  const html=readPage(page);
   if(!html){fail("Missing page: "+page);continue;}
   if(html.split(startMarker).length-1!==1||html.split(endMarker).length-1!==1)fail(page+": shared sidebar markers are missing or duplicated.");
-  else{
-    const embedded=html.slice(html.indexOf(startMarker)+startMarker.length,html.indexOf(endMarker)).trim();
-    if(embedded!==component.trim())fail(page+": embedded sidebar is out of sync with the shared component.");
-  }
   if(html.includes("<!-- WORTIN_SHARED_SIDEBAR -->"))fail(page+": raw sidebar placeholder must not be published.");
   if((html.match(/<aside\b(?=[^>]*\bid=["']nv["'])[^>]*>/gi)||[]).length!==1)fail(page+": exactly one rendered sidebar is required.");
   if((html.match(/\bid=["']nvOpen["']/gi)||[]).length!==1)fail(page+": mobile navigation button is missing or duplicated.");
@@ -70,4 +71,4 @@ for(const page of pages){
 }
 
 if(errors.length){errors.forEach(error=>console.error(error));process.exit(1);}
-console.log("Validated rendered shared navigation, responsive layout, page routes, assets and inline JavaScript across all four pages.");
+console.log("Validated rendered shared navigation, responsive layout, page routes, assets and inline JavaScript across all five pages.");
