@@ -6,7 +6,7 @@ const crypto=require("node:crypto");
 const root=path.resolve(__dirname,"..");
 const output=path.join(root,"_site");
 const pages=["index.html","flashcards.html","quiz.html","writing.html"];
-const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/writing-editor.css","assets/writing-editor.js","assets/wortin-loader.js"];
+const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/writing-editor.css","assets/writing-editor.js","assets/wortin-loader.js","assets/wortin-gate.svg"];
 const read=file=>fs.readFileSync(path.join(root,file),"utf8");
 const sidebar=read("components/wortin-sidebar.html");
 const startMarker="<!-- WORTIN_SHARED_SIDEBAR:BEGIN -->";
@@ -85,7 +85,10 @@ for(const page of pages){
 for(const asset of publicAssets){
   const destination=path.join(output,asset);
   fs.mkdirSync(path.dirname(destination),{recursive:true});
-  fs.copyFileSync(path.join(root,asset),destination);
+  const content=asset==="assets/wortin-loader.js"
+    ? read(asset).replace("__WORTIN_GATE_ASSET_URL__",assetUrl("assets/wortin-gate.svg"))
+    : read(asset);
+  fs.writeFileSync(destination,content,"utf8");
 }
 for(const optional of ["404.html","robots.txt","sitemap.xml"]){
   const source=path.join(root,optional);

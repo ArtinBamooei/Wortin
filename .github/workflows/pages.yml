@@ -56,8 +56,11 @@ jobs:
           test -f _site/assets/writing-editor.css
           test -f _site/assets/writing-editor.js
           test -f _site/assets/wortin-loader.js
+          test -f _site/assets/wortin-gate.svg
           grep -q 'wortin-loader.js?v=' _site/flashcards.html
-          grep -q 'wfc-skel' _site/assets/wortin-loader.js
+          grep -q 'wortin-gate.svg?v=' _site/assets/wortin-loader.js
+          grep -q '@keyframes wg-up' _site/assets/wortin-gate.svg
+          ! grep -q 'wfc-skel' _site/assets/wortin-loader.js
           ! grep -q 'wortin-gate-loader.js' _site/flashcards.html
           test ! -d _site/supabase
           test ! -d _site/scripts

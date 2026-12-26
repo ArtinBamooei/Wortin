@@ -11,12 +11,13 @@ const css=read("assets/wortin-sidebar.css");
 const js=read("assets/wortin-sidebar.js");
 const build=read("scripts/build-site.cjs");
 const dbLoader=read("assets/wortin-loader.js");
+const gateSvg=read("assets/wortin-gate.svg");
 const flashcards=read("flashcards.html");
 const startMarker="<!-- WORTIN_SHARED_SIDEBAR:BEGIN -->";
 const endMarker="<!-- WORTIN_SHARED_SIDEBAR:END -->";
 const availablePages=new Set(pages);
 
-for(const file of ["components/wortin-sidebar.html","assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/wortin-loader.js","scripts/build-site.cjs"]){
+for(const file of ["components/wortin-sidebar.html","assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/wortin-loader.js","assets/wortin-gate.svg","scripts/build-site.cjs"]){
   if(!read(file))fail("Missing required shared file: "+file);
 }
 for(const label of ["داشبورد","یادگیری","فلش‌کارت‌ها","آزمون واژگان","یادگیری روزانه","شنیداری","نوشتن متن","آزمون","واژگان من","پیشرفت من","تنظیمات","پروفایل"]){
@@ -34,9 +35,10 @@ for(const rule of ["grid-template-columns:var(--nv-w) minmax(0,1fr)","@media(max
 if(css.includes("inset:auto!important"))fail("Desktop sidebar must not reset sticky offsets with inset:auto.");
 if(!js.includes("max-width:1180px")||!js.includes("sidebar.inert"))fail("Sidebar behavior is not synchronized with the responsive breakpoint.");
 if(!build.includes("createHash")||!build.includes(startMarker)||!build.includes("wortin-sidebar.js"))fail("Build output must synchronize the shared component and version shared assets.");
-if(!build.includes('assets/wortin-loader.js')||!build.includes('upsertDatabaseLoader'))fail("The database loader must be copied and content-versioned in the production build.");
-if(!flashcards.includes('wortin-loader.js')||flashcards.includes('wortin-gate-loader.js'))fail("The flashcard page must use the shared shimmer loader without the legacy override.");
-if(!dbLoader.includes("className='wfc-skel'")||!dbLoader.includes("@keyframes wfc-sk"))fail("The supplied flashcard shimmer animation is not wired into the database loader.");
+if(!build.includes('assets/wortin-loader.js')||!build.includes('assets/wortin-gate.svg')||!build.includes('__WORTIN_GATE_ASSET_URL__')||!build.includes('upsertDatabaseLoader'))fail("The database loader and its content-versioned gate animation must be copied into the production build.");
+if(!flashcards.includes('wortin-loader.js')||flashcards.includes('wortin-gate-loader.js'))fail("The flashcard page must use the shared database loader without the legacy override.");
+if(!dbLoader.includes("className='wfc-gate'")||!dbLoader.includes("__WORTIN_GATE_ASSET_URL__")||dbLoader.includes("wfc-skel"))fail("The supplied Brandenburg Gate animation is not wired into the database loader.");
+if(!gateSvg.includes('<svg')||!gateSvg.includes('@keyframes wg-up')||!gateSvg.includes('class="wg-sl"')||!gateSvg.includes('واژه‌هایت دارند آماده می‌شوند'))fail("The original animated Brandenburg Gate SVG is incomplete.");
 
 
 try{
