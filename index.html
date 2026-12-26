@@ -257,7 +257,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 </style>
 <style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
-  <link rel="stylesheet" href="./assets/wortin-sidebar.css?v=20261210-layoutfix">
+  <link rel="stylesheet" href="./assets/wortin-sidebar.css?v=20261226-shared-menu">
 </head>
 <body>
 
@@ -371,6 +371,6 @@ function setTheme(t){root.dataset.theme=t;tbtn.forEach(x=>x.classList.toggle('on
 tbtn.forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.t)));
 try{const s=localStorage.getItem('wortin-theme');if(s)setTheme(s)}catch(e){}
 </script>
-  <script src="./assets/wortin-sidebar.js?v=20261210-layoutfix" defer></script>
+  <script src="./assets/wortin-sidebar.js?v=20261226-shared-menu" defer></script>
 </body>
 </html>
