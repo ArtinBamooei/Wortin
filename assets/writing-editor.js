@@ -1,184 +1,63 @@
-(function(){
+(()=>{
 "use strict";
-const API_URL="https://gfsghvyotfkchjwqhorl.supabase.co/functions/v1/evaluate-writing";
-const SUPABASE_PUBLIC_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdmc2dodnlvdGZrY2hqd3Fob3JsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NTA1MDcsImV4cCI6MjEwODIyNjUwN30.U7kVPyTG-HBKgc_4xYvc-SLLiCcIp8Ig2js0P2ukP2s";
+const API="https://gfsghvyotfkchjwqhorl.supabase.co/functions/v1/evaluate-writing",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdmc2dodnlvdGZrY2hqd3Fob3JsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NTA1MDcsImV4cCI6MjEwODIyNjUwN30.U7kVPyTG-HBKgc_4xYvc-SLLiCcIp8Ig2js0P2ukP2s";
+const T=(icon,title,task,points,phrases)=>({icon,title,task,points:points.split("|"),phrases:phrases.split("|")});
 const DATA={
- a1:{min:30,topics:[
-  ["Meine Familie","خانواده‌ات را معرفی کن: چند نفرند و چه کار می‌کنند؟"],
-  ["Mein Tag","یک روز معمولی خودت را از صبح تا شب بنویس."],
-  ["Meine Wohnung","خانه‌ات و اتاق مورد علاقه‌ات را توصیف کن."]]},
- a2:{min:60,topics:[
-  ["Mein letzter Urlaub","درباره‌ی آخرین سفرت با Perfekt بنویس."],
-  ["Eine Einladung","دوستت را به تولدت دعوت کن: زمان، مکان و برنامه."],
-  ["Beim Arzt","در ایمیلی وقت دکترت را جابه‌جا کن."]]},
- b1:{min:80,topics:[
-  ["Soziale Medien","نظرت و دلیل‌هایت را درباره‌ی شبکه‌های اجتماعی بنویس."],
-  ["Stadt oder Land?","زندگی در شهر و روستا را مقایسه کن."],
-  ["Eine Beschwerde","درباره‌ی یک خرید خراب، ایمیل شکایت بنویس."]]}
-};
-const ICONS={a1:["👨‍👩‍👧","☀️","🏠"],a2:["🧳","🎉","🩺"],b1:["📱","🌳","📮"]};
-const $=id=>document.getElementById(id);
-const stage=$("writing-editor");
+a1:{min:30,topics:[T("👨‍👩‍👧","Meine Familie","خانواده‌ات را معرفی کن.","تعداد اعضا|شغل‌ها|یک سرگرمی","Ich habe … |Mein Vater ist … von Beruf.|Wir wohnen in …"),T("☀️","Mein Tag","یک روز معمولی خودت را بنویس.","صبح|ظهر|شب","Ich stehe um … Uhr auf.|Danach …|Am Abend …"),T("🏠","Meine Wohnung","خانه و اتاق محبوبت را توصیف کن.","اندازه|اتاق‌ها|اتاق محبوب","Meine Wohnung ist …|Es gibt …|Am liebsten bin ich …")]},
+a2:{min:60,topics:[T("🧳","Mein letzter Urlaub","درباره‌ی آخرین سفرت با Perfekt بنویس.","کجا و کی|چه کردی|نظرت","Letztes Jahr bin ich … gefahren.|Dort habe ich …|Es hat mir gut gefallen, weil …"),T("🎉","Eine Einladung","دوستت را به تولدت دعوت کن.","زمان|مکان|برنامه","Liebe/Lieber …,|Ich lade dich herzlich ein.|Kannst du kommen?|Viele Grüße"),T("🩺","Beim Arzt","در ایمیلی وقت دکترت را جابه‌جا کن.","دلیل|وقت جدید|تشکر","Sehr geehrte Damen und Herren,|Leider kann ich am … nicht kommen.|Mit freundlichen Grüßen")]},
+b1:{min:80,topics:[T("📱","Soziale Medien","نظرت درباره‌ی شبکه‌های اجتماعی را بنویس.","نظر|دو دلیل|مثال","Meiner Meinung nach …|Einerseits …, andererseits …|Zum Beispiel …"),T("🌳","Stadt oder Land?","زندگی شهر و روستا را مقایسه کن.","مزایا|معایب|انتخاب تو","Im Vergleich zu …|Ein Vorteil ist, dass …|Trotzdem …"),T("📮","Eine Beschwerde","برای یک خرید خراب ایمیل شکایت بنویس.","چه خریدی|مشکل|درخواست","Sehr geehrte Damen und Herren,|Leider funktioniert … nicht.|Ich bitte Sie, …")]}};
+Object.keys(DATA).forEach(l=>DATA[l].topics.push(T("✍️","Freies Thema","موضوع دلخواهت را بنویس.","شروع|متن اصلی|پایان","Ich möchte über … schreiben.|Außerdem …|Zum Schluss …")));
+const $=s=>document.querySelector(s),stage=$("#writing-editor");
 if(!stage)return;
-const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let level=null,topic=0,busy=false;
-const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||"";if(cls)e.className=cls;return e};
-const key=()=>`wortin-writing:${level}:${topic}`;
-const list=()=>[...DATA[level].topics,["Freies Thema","موضوع دلخواهت را بنویس."]];
-const words=()=> $("w-text").value.trim().split(/\s+/).filter(Boolean).length;
-function restart(node,cls){node.classList.remove(cls);void node.offsetWidth;node.classList.add(cls)}
-function count(){
- const n=words(),min=DATA[level].min;
- $("w-count").textContent=`${n} از حداقل ${min} کلمه`;
- $("w-progress").style.strokeDashoffset=100-Math.min(100,n/min*100);
- $("w-check").disabled=busy||n<min;
+const fa=n=>Number(n||0).toLocaleString("fa",{useGrouping:false});
+const get=(k,d="")=>{try{return localStorage.getItem(k)??d}catch{return d}};
+const set=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
+const el=(tag,text="",cls="")=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e};
+let level=null,topic=0,busy=false,timer=null,left=0;
+const area=()=>$("#w-text"),keyOf=()=>"wortin-writing:"+level+":"+topic,cur=()=>DATA[level].topics[topic];
+const keyButtons=["ä","ö","ü","ß","Ä","Ö","Ü"].map(c=>'<button data-ins="'+c+'">'+c+"</button>").join("");
+stage.innerHTML='<div class="w-bar"><div class="w-tabs" role="group" aria-label="سطح"><i></i><button data-l="a1">A1</button><button data-l="a2">A2</button><button data-l="b1">B1</button></div></div>'+
+'<div class="w-chips" id="w-topics"></div><div class="w-grid"><section>'+
+'<div class="w-card"><h3 class="w-de" id="w-title"></h3><p id="w-task"></p><input id="w-own" class="w-de w-card" placeholder="Dein Thema …" aria-label="موضوع دلخواه"><div id="w-points"></div></div>'+
+'<div class="w-more"><button data-show="pts" aria-pressed="false">نکات</button><button data-show="phr" aria-pressed="false">عبارت‌ها</button></div>'+
+'<div class="w-row w-keys">'+keyButtons+'</div><div class="w-paper"><button class="w-ico" id="w-focus" aria-pressed="false" aria-label="حالت تمرکز" title="حالت تمرکز"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><textarea id="w-text" lang="de" spellcheck="false" placeholder="Schreib hier …" aria-label="متن آلمانی"></textarea></div>'+
+'<div class="w-phr" id="w-phr" aria-label="عبارت‌های کمکی"></div><div class="w-row"><button id="w-copy">کپی</button><button class="w-ico w-trash" id="w-clear" aria-label="پاک کردن متن" title="پاک کردن متن"><svg viewBox="0 0 24 24"><g class="lid"><path d="M4 7h16M9 7V4h6v3"/></g><path d="M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><button class="w-go" id="w-check">بررسی متن</button></div>'+
+'<div id="w-result" aria-live="polite"></div></section><aside class="w-side">'+
+'<div class="w-card w-row"><svg class="w-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle class="v" id="w-prog" cx="20" cy="20" r="16" pathLength="100"/></svg><div><b id="w-count"></b><p class="w-muted" id="w-stats"></p><p class="w-muted" id="w-saved"></p></div></div>'+
+'<div class="w-card w-timer" id="w-clock"><h3>حالت آزمون</h3><div class="w-dial"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="w-g"><stop stop-color="#c8f31d"/><stop offset="1" stop-color="#10d9a0"/></linearGradient></defs><circle class="ticks" cx="60" cy="60" r="56"/><circle class="track" cx="60" cy="60" r="46"/><circle class="arc" id="w-arc" cx="60" cy="60" r="46" pathLength="100"/></svg><span class="w-time" id="w-time">20:00</span></div><div class="w-row"><select id="w-min" aria-label="مدت"><option value="10">۱۰ دقیقه</option><option value="20" selected>۲۰ دقیقه</option><option value="30">۳۰ دقیقه</option></select><button id="w-timer">شروع</button></div></div>'+
+'<div class="w-card"><h3>نمره‌های اخیر</h3><div id="w-hist"></div></div></aside></div>'+
+'<dialog id="w-ask"><div class="w-warn">!</div><h3>کل متن پاک شود؟</h3><p class="w-muted">این کار قابل برگشت نیست.</p><form method="dialog" class="w-row"><button value="no" autofocus>انصراف</button><button value="yes" class="danger">بله، پاک کن</button></form></dialog>';
+function toast(t){const n=el("div",t,"w-toast");n.setAttribute("role","status");document.body.append(n);setTimeout(()=>n.remove(),2200)}
+function count(){const s=area().value.trim(),n=s?s.split(/\s+/).length:0,min=DATA[level].min;$("#w-count").textContent=n>=min?fa(n)+" کلمه، آماده‌ی بررسی":fa(min-n)+" کلمه تا بررسی";$("#w-stats").textContent=fa(n)+" کلمه · "+fa(s.split(/[.!?]+/).filter(x=>x.trim()).length)+" جمله";$("#w-prog").style.strokeDashoffset=100-Math.min(100,n/min*100);$("#w-check").disabled=busy||n<min}
+function save(){$("#w-saved").textContent=set(keyOf(),area().value)?"✓ پیش‌نویس ذخیره شد":"ذخیره ممکن نیست";$("#w-result").replaceChildren();count()}
+function insert(t){area().setRangeText(t,area().selectionStart,area().selectionEnd,"end");area().focus();save()}
+function history(){let h=[];try{h=JSON.parse(get("wortin-history","[]"))}catch{}$("#w-hist").closest(".w-card").classList.toggle("empty",!h.length);$("#w-hist").replaceChildren(...(h.length?h.slice(0,5).map(x=>el("p",String(x.level||"").toUpperCase()+" · "+x.topic+" — "+fa(x.score),"w-muted w-de")):[el("p","هنوز متنی بررسی نشده.","w-muted")]))}
+function render(){const t=cur();$("#w-topics").replaceChildren(...DATA[level].topics.map((x,i)=>{const b=el("button",x.icon+" "+x.title,"w-de");b.setAttribute("aria-pressed",String(i===topic));b.onclick=()=>{topic=i;render()};return b}));$("#w-title").textContent=t.title;$("#w-task").textContent=t.task;$("#w-own").hidden=topic!==3;$("#w-own").value=get(keyOf()+":custom");area().value=get(keyOf());let done=[];try{done=JSON.parse(get(keyOf()+":points","[]"))}catch{}$("#w-points").replaceChildren(...t.points.map((p,i)=>{const l=el("label","","w-check"),c=document.createElement("input");c.type="checkbox";c.checked=!!done[i];c.onchange=()=>{done[i]=c.checked;set(keyOf()+":points",JSON.stringify(done))};l.append(c,el("span",p));return l}));$("#w-phr").replaceChildren(...t.phrases.map(p=>{const b=el("button",p);b.onclick=()=>insert((area().value&&!/\s$/.test(area().value)?" ":"")+p+" ");return b}));$("#w-result").replaceChildren();$("#w-saved").textContent="";count()}
+function stop(){clearInterval(timer);timer=null;$("#w-clock").classList.remove("run","hurry");$("#w-timer").textContent="شروع"}
+function tick(){const d=$("#w-time");d.animate([{opacity:.35,transform:"translateY(-5px)"},{}],{duration:350,easing:"ease-out"});d.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0")}
+function focusMode(on){document.body.classList.toggle("w-focus",on);$("#w-focus").setAttribute("aria-pressed",String(on))}
+function route(){const m=location.hash.match(/^#\/writing\/(a1|a2|b1)$/i),next=m&&m[1].toLowerCase();stage.hidden=!next;$(".banner").hidden=$(".levels").hidden=!!next;if(!next){level=null;stop();focusMode(false);return}if(next===level)return;stop();level=next;topic=0;$(".w-tabs i").style.translate=(["a1","a2","b1"].indexOf(level)*100)+"% 0";stage.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===level)));render()}
+function confetti(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let i=0;i<50;i++){const p=el("i");p.style.cssText="position:fixed;top:40%;left:50%;width:8px;height:8px;border-radius:2px;z-index:199;pointer-events:none;background:"+["#c8f31d","#10d9a0","#fff"][i%3];document.body.append(p);p.animate([{},{transform:"translate("+(Math.random()-.5)*innerWidth+"px,"+(Math.random()-.3)*500+"px) rotate(720deg)",opacity:0}],{duration:900+Math.random()*700,easing:"ease-out"}).onfinish=()=>p.remove()}}
+function show(r){
+ if(!Array.isArray(r?.errors)||typeof r.corrected!=="string")throw Error("پاسخ سرویس نامعتبر است");
+ const score=Math.max(0,Math.min(100,Math.round(Number(r.score)||0))),card=(...children)=>{const d=el("div","","w-card");d.append(...children);return d};
+ const top=card();top.innerHTML='<div class="w-row"><svg class="w-ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle class="v" cx="20" cy="20" r="16" pathLength="100"/></svg></div>';top.firstChild.append(el("h3",fa(score)+" از ۱۰۰"));top.append(el("p",String(r.feedback||""),"w-muted"));
+ const nodes=[top];
+ if(r.criteria&&typeof r.criteria==="object"){const detail=card(el("h3","جزئیات نمره‌دهی"));Object.values(r.criteria).forEach(item=>{if(!item||typeof item!=="object")return;const row=el("div","","w-result-row");row.append(el("span",String(item.label||"معیار")),el("strong",fa(item.score)+" از "+fa(item.max)));detail.append(row)});nodes.push(detail)}
+ const errs=r.errors.map((x,i)=>{const line=el("p","","w-de");line.append(el("del",String(x.wrong||""))," → ",el("ins",String(x.right||"")));const c=card(line,el("p",String(x.why||""),"w-muted"));c.style.animationDelay=Math.min(i+1,8)*.1+"s";return c});nodes.push(...errs);
+ const notes=Array.isArray(r.notes)?r.notes:[];if(notes.length){const noteCard=card(el("h3","نکته‌های بهبود"));notes.forEach(item=>{const note=el("div","","w-result-note");note.append(el("p",String(item.phrase||""),"w-de"),el("p","پیشنهاد: "+String(item.suggestion||""),"w-de w-result-suggestion"),el("p",String(item.why||""),"w-muted"));noteCard.append(note)});nodes.push(noteCard)}
+ nodes.push(card(el("h3","متن اصلاح‌شده"),el("p",r.corrected,"w-de w-corrected-text")));$("#w-result").replaceChildren(...nodes);requestAnimationFrame(()=>requestAnimationFrame(()=>top.querySelector(".v").style.strokeDashoffset=100-score));top.scrollIntoView({behavior:"smooth",block:"nearest"});
+ let h=[];try{h=JSON.parse(get("wortin-history","[]"))}catch{}h.unshift({level,topic:cur().title,score});set("wortin-history",JSON.stringify(h.slice(0,20)));history();if(score>=80)confetti()
 }
-function render(){
- $("w-topics").replaceChildren(...list().map((item,i)=>{
-  const b=el("button",item[0],"w-de");
-  b.type="button";b.prepend(el("span",ICONS[level][i]||"✍"));
-  b.setAttribute("aria-pressed",String(i===topic));
-  b.addEventListener("click",()=>{saveCurrent();topic=i;render()});
-  return b;
- }));
- $("w-title").textContent=list()[topic][0];
- $("w-task").textContent=list()[topic][1];
- $("w-own").hidden=topic!==list().length-1;
- try{$("w-text").value=localStorage.getItem(key())||""}catch{$("w-text").value=""}
- $("w-result").replaceChildren();
- count();
- restart($("w-title"),"w-in");
- restart($("w-task"),"w-in");
-}
-function saveCurrent(){
- if(!level)return;
- try{localStorage.setItem(key(),$("w-text").value)}catch{}
-}
-function setLevel(next){
- level=next;topic=0;
- $("writing-editor").hidden=false;
- $("writing-editor").classList.add("is-active");
- document.querySelector(".banner").hidden=true;
- document.querySelector(".levels").hidden=true;
- render();
-}
-function showLevels(){
- saveCurrent();
- level=null;
- $("writing-editor").classList.remove("is-active");
- $("writing-editor").hidden=true;
- document.querySelector(".banner").hidden=false;
- document.querySelector(".levels").hidden=false;
-}
-function route(){
- const match=location.hash.match(/^#\/writing\/(a1|a2|b1)$/i);
- if(match){const next=match[1].toLowerCase();if(level!==next){setLevel(next)}else if(stage.hidden){setLevel(next)}}
- else showLevels();
-}
-function save(){
- if(!level)return;
- saveCurrent();restart($("w-count"),"w-in");count();$("w-result").replaceChildren();
-}
-function message(text){$("w-result").replaceChildren(el("div",text,"w-box"))}
-function burst(x,y){
- if(calm)return;
- for(let i=0;i<24;i++){
-  const p=document.createElement("i"),a=Math.random()*6.28,d=45+Math.random()*110;
-  p.style.cssText=`position:fixed;left:${x}px;top:${y}px;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:9999;background:${["#c8f31d","#10d9a0","#fff"][i%3]}`;
-  document.body.append(p);
-  p.animate([{transform:"none"},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+55}px) rotate(${d*3}deg)`,opacity:0}],{duration:700+Math.random()*400,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>p.remove();
- }
-}
-function show(result){
- if(!result||!Array.isArray(result.errors)||typeof result.corrected!=="string")throw new Error("Invalid review response format");
- const score=Math.max(0,Math.min(100,Math.round(Number(result.score)||0)));
- const summary=el("div","","w-box w-in");
- summary.innerHTML='<svg class="w-ring w-score" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle class="v" cx="20" cy="20" r="16" pathLength="100"/></svg>';
- const num=el("h3","۰");num.style.textAlign="center";
- summary.append(num,el("p",String(result.feedback||"")));
- const nodes=[summary];
-
- if(result.criteria&&typeof result.criteria==="object"){
-  const criteriaBox=el("div","","w-box w-in");
-  criteriaBox.append(el("h3","جزئیات نمره‌دهی"));
-  Object.entries(result.criteria).forEach(([key,item])=>{
-   if(!item||typeof item!=="object")return;
-   const row=el("div","","w-criterion-row");
-   row.append(el("span",String(item.label||key)),el("strong",String(Number(item.score)||0).toLocaleString("fa")+" از "+String(Number(item.max)||0).toLocaleString("fa")));
-   criteriaBox.append(row);
-  });
-  nodes.push(criteriaBox);
- }
-
- const errors=result.errors.map(item=>{
-  const card=el("div","","w-box w-in"),line=el("div","","w-de");
-  line.append(el("del",String(item.wrong||""))," → ",el("ins",String(item.right||"")));
-  card.append(line,el("p",String(item.why||"")));return card;
- });
- nodes.push(...errors);
-
- const notes=Array.isArray(result.notes)?result.notes:[];
- if(notes.length){
-  const noteBox=el("div","","w-box w-in");
-  noteBox.append(el("h3","نکته‌های بهبود"));
-  notes.forEach(item=>{
-   const note=el("div","","w-note-item");
-   note.append(el("p",String(item.phrase||""),"w-de w-note-phrase"));
-   note.append(el("p","پیشنهاد: "+String(item.suggestion||""),"w-de w-note-suggestion"));
-   note.append(el("p",String(item.why||"")));
-   noteBox.append(note);
-  });
-  nodes.push(noteBox);
- }
-
- const fixed=el("div","","w-box w-in");
- fixed.append(el("h3","متن اصلاح‌شده"),el("div",result.corrected,"w-de"));
- nodes.push(fixed);
- nodes.forEach((node,i)=>node.style.setProperty("--i",Math.min(i,8)));
- $("w-result").replaceChildren(...nodes);
-
- const arc=summary.querySelector(".v");arc.getBoundingClientRect();arc.style.strokeDashoffset=100-score;
- let start;
- requestAnimationFrame(function tick(t){
-  start??=t;const k=Math.min(1,(t-start)/1200);
-  num.textContent=Math.round(score*k).toLocaleString("fa")+" از ۱۰۰";
-  if(k<1)requestAnimationFrame(tick);
-  else if(summary.isConnected){const r=arc.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2)}
- });
-}
-$("w-text").addEventListener("input",save);
-$("w-own").addEventListener("input",()=>{try{localStorage.setItem(key()+":custom",$("w-own").value)}catch{}});
-document.querySelectorAll("[data-w-char]").forEach(button=>button.addEventListener("click",()=>{
- const input=$("w-text");input.setRangeText(button.dataset.wChar,input.selectionStart,input.selectionEnd,"end");input.focus();save();
-}));
-$("writing-back").addEventListener("click",()=>{location.hash="#/writing"});
-$("w-demo").addEventListener("click",()=>show({score:72,feedback:"این یک نمونه‌ی ثابت است و متن تو بررسی نشده.",criteria:{content_task:{label:"انجام وظیفه و محتوا",score:15,max:20},register:{label:"تناسب ارتباطی و نوع متن",score:8,max:10},coherence:{label:"انسجام و ساختار متن",score:16,max:20},vocabulary:{label:"دامنه و دقت واژگان",score:12,max:20},grammar:{label:"صحت و کنترل گرامر",score:14,max:20},orthography:{label:"املا و نشانه‌گذاری",score:7,max:10}},errors:[{wrong:"Ich habe nach Berlin gefahren.",right:"Ich bin nach Berlin gefahren.",why:"Perfekt فعل‌های حرکتی در این کاربرد با sein ساخته می‌شود."}],notes:[],corrected:"Ich bin nach Berlin gefahren."}));
-$("w-check").addEventListener("click",async()=>{
- if(!API_URL)return message("سرویس بررسی هوشمند هنوز به این صفحه متصل نشده است.");
- const sent=key()+$("w-text").value;
- busy=true;count();document.body.classList.add("w-scanning");message("در حال بررسی متن…");
- try{
-  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLIC_KEY,"Authorization":"Bearer "+SUPABASE_PUBLIC_KEY},signal:AbortSignal.timeout(125000),body:JSON.stringify({level,topic:$("w-own").hidden?list()[topic][0]:$("w-own").value,task:$("w-task").textContent,minimum_words:DATA[level].min,text:$("w-text").value})});
-  const raw=await response.text();
-  let data;
-  try{data=JSON.parse(raw)}catch{
-   throw new Error(`پاسخ سرور قابل‌خواندن نبود (HTTP ${response.status}). احتمالاً ارتباط با سرویس هوش مصنوعی بیش از حد طول کشیده است.`);
-  }
-  if(!response.ok)throw new Error(data.error||"خطای ارتباط با سرویس بررسی");
-  if(sent===key()+$("w-text").value)show(data);
- }catch(error){message("بررسی انجام نشد: "+(error.message||"خطای نامشخص"))}
- finally{busy=false;count();document.body.classList.remove("w-scanning")}
-});
-document.querySelectorAll(".levels .lv").forEach(card=>card.addEventListener("click",event=>{
- const match=card.getAttribute("href").match(/^#\/writing\/(a1|a2|b1)$/i);
- if(!match)return;
- event.preventDefault();
- history.pushState(null,"",card.getAttribute("href"));
- const next=match[1].toLowerCase();
- if(level!==next)setLevel(next);
-}));
-window.addEventListener("hashchange",route);
-window.addEventListener("popstate",route);
-window.WortinWritingEditorReady=true;
-route();
+async function check(){if($("#w-check").disabled)return;const sent=keyOf()+area().value;busy=true;count();stage.classList.add("w-scan");$("#w-result").replaceChildren(el("div","در حال بررسی متن…","w-card"));try{const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY,Authorization:"Bearer "+KEY},signal:AbortSignal.timeout(125000),body:JSON.stringify({level,topic:topic===3?($("#w-own").value||cur().title):cur().title,task:cur().task,minimum_words:DATA[level].min,text:area().value})});const data=await res.json().catch(()=>{throw Error("پاسخ سرور خوانا نبود (HTTP "+res.status+")")});if(!res.ok)throw Error(data.error||"خطای سرویس بررسی");if(level&&sent===keyOf()+area().value)show(data)}catch(e){$("#w-result").replaceChildren(el("div","بررسی انجام نشد: "+(e.message||"خطای نامشخص"),"w-card"))}finally{busy=false;stage.classList.remove("w-scan");if(level)count()}}
+stage.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",String(stage.classList.toggle("show-"+b.dataset.show))));
+area().oninput=save;area().onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))check()};$("#w-own").oninput=e=>set(keyOf()+":custom",e.target.value);
+stage.querySelectorAll("[data-ins]").forEach(b=>b.onclick=()=>insert(b.dataset.ins));stage.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>location.hash="#/writing/"+b.dataset.l);
+$("#w-focus").onclick=()=>focusMode(!document.body.classList.contains("w-focus"));document.addEventListener("keydown",e=>{if(e.key==="Escape")focusMode(false)});$("#w-check").onclick=check;
+$("#w-copy").onclick=()=>navigator.clipboard.writeText(area().value).then(()=>toast("کپی شد"),()=>toast("کپی نشد"));
+const ask=$("#w-ask");$("#w-clear").onclick=()=>{if(!area().value)return toast("متنی برای پاک کردن نیست");ask.returnValue="";ask.showModal()};ask.onclose=()=>{if(ask.returnValue==="yes"){area().value="";save();area().animate([{opacity:0,transform:"scale(.97)"},{}],{duration:500,easing:"ease-out"})}};
+$("#w-timer").onclick=()=>{if(timer)return stop();const total=Number($("#w-min").value)*60,end=Date.now()+total*1000;$("#w-timer").textContent="توقف";$("#w-clock").classList.add("run");const run=()=>{left=Math.max(0,Math.round((end-Date.now())/1000));tick();$("#w-arc").style.strokeDashoffset=100-left/total*100;$("#w-clock").classList.toggle("hurry",left<=60);if(!left){stop();toast("زمان تمام شد")}};run();timer=setInterval(run,500)};
+$("#w-min").onchange=e=>{if(!timer){$("#w-time").textContent=e.target.value+":00";$("#w-arc").style.strokeDashoffset=0}};
+const bar=$(".nv-mobile-bar");if(bar) $(".top").append(bar);
+addEventListener("hashchange",route);addEventListener("popstate",route);history();route();
 })();
