@@ -40,6 +40,7 @@ jobs:
           node --check scripts/build-site.cjs
           node --check assets/wortin-sidebar.js
           node --check assets/writing-editor.js
+          node --check assets/wortin-loader.js
           node --check scripts/validate-site.cjs
           node --check tests/browser-smoke.cjs
       - name: Build public site
@@ -54,6 +55,10 @@ jobs:
           test -f _site/assets/wortin-sidebar.js
           test -f _site/assets/writing-editor.css
           test -f _site/assets/writing-editor.js
+          test -f _site/assets/wortin-loader.js
+          grep -q 'wortin-loader.js?v=' _site/flashcards.html
+          grep -q 'wfc-skel' _site/assets/wortin-loader.js
+          ! grep -q 'wortin-gate-loader.js' _site/flashcards.html
           test ! -d _site/supabase
           test ! -d _site/scripts
           test ! -d _site/tests
