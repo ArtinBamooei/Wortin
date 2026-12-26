@@ -167,7 +167,7 @@ async function testFlashcards(browser,failures){
   assert.equal(gateVisual.complete,true,"The supplied loading artwork must finish loading.");
   assert.equal(gateVisual.width,560,"The Brandenburg Gate SVG must render at its native width.");
   assert.equal(gateVisual.height,420,"The Brandenburg Gate SVG must render at its native height.");
-  assert.match(gateVisual.src,/wortin-gate\\.svg\\?v=/,"The loader must use the content-versioned supplied animation asset.");
+  assert.match(gateVisual.src,/wortin-gate\.svg\?v=/,"The loader must use the content-versioned supplied animation asset.");
   const gateResponse=await page.request.get(gateVisual.src);
   assert.equal(gateResponse.status(),200,"The production build must serve the supplied animated SVG.");
   assert.match(await gateResponse.text(),/@keyframes wg-up/,"The original SVG animation keyframes must remain intact.");
