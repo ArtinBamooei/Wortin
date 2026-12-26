@@ -222,10 +222,7 @@ async function testWriting(browser,failures){
   page.on("response",response=>{if(response.url().includes("writing-editor.js"))editorResponses.push({status:response.status(),url:response.url()})});
   await page.goto(BASE_URL+"writing.html",{waitUntil:"domcontentloaded"});
   assert.ok(editorResponses.some(response=>response.status===200),"Writing editor script must load successfully: "+JSON.stringify(editorResponses));
-  console.log("Writing editor DOM IDs: "+JSON.stringify(await page.evaluate(()=>["w-text","w-own","writing-back","w-demo","w-check"].map(id=>[id,!!document.getElementById(id)]))));
-  await page.waitForFunction(()=>window.WortinWritingEditorReady===true,{timeout:5000}).catch(async error=>{
-    throw new Error("Writing editor did not initialize. Browser errors: "+JSON.stringify(failures)+"; state: "+JSON.stringify(await page.evaluate(()=>({ready:window.WortinWritingEditorReady,stage:!!document.querySelector('#writing-editor'),hash:location.hash}))));
-  });
+  await page.waitForFunction(()=>window.WortinWritingEditorReady===true,{timeout:5000});
   assert.match(await page.title(),/نوشتن متن/);
   await assertSharedSidebar(page,"نوشتن متن");
   const levels=page.locator(".levels .lv");
@@ -241,27 +238,33 @@ async function testWriting(browser,failures){
   await page.locator("#writing-editor").waitFor({state:"visible"});
   assert.equal(await page.locator("#w-topics button").count(),4,"A1 must show three prompts and a free topic.");
   assert.equal((await page.locator("#w-title").innerText()).trim(),"Meine Familie");
-  assert.match(await page.locator("#w-count").innerText(),/حداقل 30 کلمه/);
+  assert.match(latin(await page.locator("#w-count").innerText()),/30.*کلمه تا بررسی/);
   assert.equal(await page.locator("#w-check").isDisabled(),true);
-  await page.locator("#w-text").fill(Array(30).fill("Ich lerne Deutsch jeden Tag.").join(" "));
+  const draft=Array(30).fill("Ich lerne Deutsch jeden Tag.").join(" ");
+  await page.locator("#w-text").fill(draft);
   assert.equal(await page.locator("#w-check").isDisabled(),false,"The review button must unlock at the level word minimum.");
-  assert.match(await page.locator("#w-count").innerText(),/150 از حداقل 30 کلمه/);
+  assert.match(latin(await page.locator("#w-count").innerText()),/150.*آماده‌ی بررسی/);
   await page.reload({waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>window.WortinWritingEditorReady===true,{timeout:5000});
   await page.locator("#writing-editor").waitFor({state:"visible"});
   assert.equal((await page.locator("#w-text").inputValue()).split(/\s+/).filter(Boolean).length,150,
     "Writing draft must persist after reload.");
   await page.locator("#w-topics button").nth(1).click();
   assert.equal((await page.locator("#w-title").innerText()).trim(),"Mein Tag");
-  await page.locator("#w-demo").click();
-  await page.locator("#w-result .w-score").waitFor();
-  assert.match(await page.locator("#w-result").innerText(),/متن اصلاح‌شده/);
+  await page.locator("#w-focus").click();
+  assert.equal(await page.locator("#w-focus").getAttribute("aria-pressed"),"true");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#w-focus").getAttribute("aria-pressed"),"false");
+  await page.locator("#w-timer").click();
+  assert.equal((await page.locator("#w-timer").innerText()).trim(),"توقف");
+  await page.locator("#w-timer").click();
+  assert.equal((await page.locator("#w-timer").innerText()).trim(),"شروع");
   await testResponsiveWidths(page,"Writing editor");
-  await page.locator("#writing-back").click();
-  await page.locator(".levels .lv").first().waitFor({state:"visible"});
-  assert.equal(await page.locator("#writing-editor").isVisible(),false,"Back navigation must return to level selection.");
+  await page.evaluate(()=>{location.hash="";});
+  await page.waitForFunction(()=>!document.querySelector("#writing-editor").checkVisibility());
+  assert.equal(await page.locator(".levels .lv").first().isVisible(),true,"Back navigation must return to level selection.");
   await page.close();
 }
-
 async function run(){
   const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
   const failures=[];
