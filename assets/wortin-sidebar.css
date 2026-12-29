@@ -463,3 +463,7 @@ body.wortin-grid-debug-on .wortin-grid-debug{visibility:visible}
 @media(max-width:680px){
   .app.wortin-layout{padding-inline:20px!important}
 }
+
+/* Align the Wortin wordmark and first-screen copy to the shared grid edge. */
+.app.wortin-layout>.nv .nv-brand{padding-inline:0!important}
+.app.wortin-layout>.main .hero{padding-inline:0!important}
