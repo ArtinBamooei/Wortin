@@ -44,7 +44,7 @@ svg{flex:none}
 
 /* ---------- top bar ---------- */
 .fc-top{direction:ltr;display:flex;align-items:center;gap:14px;padding:6px 2px 16px;border-bottom:1px solid var(--line)}
-.fc-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,var(--accent),var(--accent));color:#18201D;font:700 18px Inter,sans-serif}
+.fc-avatar{color:var(--on-accent);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,var(--accent),var(--accent));color:#18201D;font:700 18px Inter,sans-serif}
 .fc-uname{font:600 15px Inter,sans-serif}
 .fc-theme{display:flex;gap:3px;padding:4px;border:1px solid var(--line);border-radius:99px;background:var(--panel)}
 .fc-theme button{width:36px;height:32px;border-radius:99px;display:grid;place-items:center;color:var(--muted);transition:background .25s,color .25s}
@@ -298,7 +298,7 @@ svg{flex:none}
 /* Final theme safeguards: flat accents, no colored glow, calm motion */
 :root{color-scheme:dark}
 [data-theme="light"],[data-theme=light]{color-scheme:light}
-:where(.cta,.fc-act.know,.next,.ni.cur,.nv-i.is-active,.w-go){background:var(--accent)!important;color:var(--on-accent)!important;box-shadow:none!important;text-shadow:none!important}
+:where(.cta,.fc-act.know,.fc-btn.pri,.next,.ni.cur,.nv-i.is-active,.w-go){background:var(--accent)!important;color:var(--on-accent)!important;box-shadow:none!important;text-shadow:none!important}
 :where(.sub a.on::after,.signal i,.fc-segs i.cur,.fc-tag i,.fc-listen.speaking .fc-spk,.qb.ok,.subs .ni.on::before,.lv::after,.eq i){box-shadow:none!important;text-shadow:none;filter:none!important}
 *{text-shadow:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -819,7 +819,7 @@ function ghost(kind){
     again:[{transform:'none',opacity:1},{transform:'translateY(40px) scale(.9)',opacity:0}]
   }[kind];
   const tint={know:'color-mix(in srgb,var(--accent) 18%,transparent)',dont:'rgba(255,84,112,.5)',again:'rgba(255,194,77,.4)'}[kind];
-  if(tint)wrap.style.filter='none'+tint+')';
+  if(tint)wrap.style.filter='none';
   wrap.animate(g,{duration:kind==='dont'?620:520,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).onfinish=()=>wrap.remove();
 }
 function enter(dir){
