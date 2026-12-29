@@ -150,7 +150,7 @@ html[data-theme="light"] .nv-i:hover{background:rgba(0,0,0,.04)}
   outline:2px solid color-mix(in srgb,var(--accent) 18%,transparent);
   outline-offset:2px;
 }
-.nv-i.is-active{background:var(--nv-lime);background:var(--nv-lime);
+.nv-i.is-active{background:var(--nv-lime);
   min-height:60px;
   border-radius:26px;
   color:var(--nv-on-lime);
@@ -225,13 +225,8 @@ html[data-theme="light"] .nv-i:hover{background:rgba(0,0,0,.04)}
 .nv-s:hover{color:var(--nv-tx);background:rgba(255,255,255,.05)}
 html[data-theme="light"] .nv-s:hover{background:rgba(0,0,0,.045)}
 .nv-s:active{transform:scale(.99)}
-.nv-s.is-active{
-  color:var(--nv-lime);
-  font-weight:650;
-  background:var(--nv-act-bg);
-  box-shadow:none;
-}
-html[data-theme="light"] .nv-s.is-active{color:#1F6F52}
+.nv-s.is-active{color:var(--nv-on-lime);font-weight:650;background:var(--nv-lime);box-shadow:none;}
+html[data-theme="light"] .nv-s.is-active{color:#FFFFFF;background:#1F6F52}
 .nv-s.is-active .ic{fill:currentColor;stroke:none}
 .nv-s.is-active::after{
   content:"";
