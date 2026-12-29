@@ -465,7 +465,7 @@ body.wortin-grid-debug-on .wortin-grid-debug{visibility:visible}
 }
 
 /* Align the Wortin wordmark and first-screen copy to the shared grid edge. */
-.app.wortin-layout>.nv .nv-brand{width:calc(100% + 16px);margin-left:-16px;margin-right:0;padding-inline:0!important}
+.app.wortin-layout>.nv .nv-brand{width:calc(100% + 40px);margin-left:-40px;margin-right:0;padding-inline:0!important}
 .app.wortin-layout>.main .hero{padding-inline:0!important}
 
 .app.wortin-layout>.main .level-note{width:100%;max-inline-size:none!important;margin-inline:0!important}
