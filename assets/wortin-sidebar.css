@@ -429,7 +429,7 @@ html[data-theme="light"] .nv-s.is-active{color:#FFFFFF;background:#1F6F52}
 }
 body.wortin-grid-debug-on .wortin-grid-debug{visibility:visible}
 @media(max-width:1180px){
-  :root{--grid-columns:4;--grid-margin:var(--grid-phone-margin)}
+  :root{--grid-columns:var(--grid-phone-columns);--grid-margin:var(--grid-phone-margin)}
   .app.wortin-layout{
     display:grid!important;
     grid-template-columns:repeat(4,minmax(0,1fr))!important;
@@ -461,7 +461,7 @@ body.wortin-grid-debug-on .wortin-grid-debug{visibility:visible}
   .app.wortin-layout>.main .row3>*{grid-column:1 / -1!important}
 }
 @media(max-width:680px){
-  .app.wortin-layout{padding-inline:20px!important}
+  .app.wortin-layout{padding-inline:var(--grid-phone-margin)!important}
 }
 
 /* Align the Wortin wordmark and first-screen copy to the shared grid edge. */
