@@ -68,7 +68,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nav-item.open .chev{transform:rotate(180deg)}
 .nav-item.active{
   background:linear-gradient(90deg,var(--accent) 0%,var(--accent) 100%);
-  color:#18201D;font-weight:800;box-shadow:0 10px 26px -10px color-mix(in srgb,var(--accent) 18%,transparent);
+  color:#18201D;font-weight:800;box-shadow:0 6px 18px -14px rgba(0,0,0,.28);
 }
 .nav-item.active .ic{stroke:#18201D;fill:#18201D}
 .nav-item .ic{width:22px;height:22px}
@@ -88,7 +88,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .skyline .glow{position:absolute;inset:0;background:radial-gradient(260px 160px at 50% 100%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 70%)}
 .viel{
   position:absolute;bottom:28px;right:26px;font:700 29px/1 'Caveat',cursive;color:var(--accent);
-  transform:rotate(-9deg);direction:ltr;text-shadow:0 0 14px color-mix(in srgb,var(--accent) 18%,transparent);white-space:nowrap;
+  transform:rotate(-9deg);direction:ltr;text-shadow:none;white-space:nowrap;
 }
 .viel svg{position:absolute;left:-6px;bottom:-14px;width:150px;height:18px}
 
@@ -156,12 +156,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero-text{margin-right:0;max-width:560px;position:relative;z-index:2;margin-inline-start:0}
 .hero-grid{display:flex;width:100%;justify-content:flex-start}
 .hero h1{display:flex;align-items:center;gap:12px;font-size:34px;font-weight:800;margin-bottom:12px}
-.hero h1 .wave{font-size:42px;filter:drop-shadow(0 4px 14px rgba(255,190,40,.5))}
+.hero h1 .wave{font-size:42px;filter:none;}
 .hero p{color:#d5dbd9;font-size:17px;margin-bottom:26px}
 [data-theme="light"] .hero p{color:#3b4548}
 .cta{
   display:inline-flex;align-items:center;gap:14px;padding:15px 36px;border-radius:999px;font-weight:800;font-size:19px;color:#18201D;
-  background:linear-gradient(90deg,var(--accent),var(--accent));box-shadow:0 14px 34px -10px color-mix(in srgb,var(--accent) 18%,transparent),inset 0 1px 0 rgba(255,255,255,.5);
+  background:linear-gradient(90deg,var(--accent),var(--accent));box-shadow:none;
   transition:.25s;
 }
 .cta:hover{transform:translateY(-2px);box-shadow:0 18px 40px -10px color-mix(in srgb,var(--accent) 18%,transparent)}
@@ -190,7 +190,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .streak .num b{display:block;font-size:56px;font-weight:800;line-height:1.1}
 .streak .num span{color:var(--muted);font-size:15px}
 .flame{position:relative;width:150px;height:140px;display:grid;place-items:center}
-.flame .e{font-size:112px;filter:drop-shadow(0 0 26px rgba(255,120,20,.65));animation:flick 2.2s ease-in-out infinite;transform-origin:50% 90%}
+.flame .e{font-size:112px;filter:none;animation:flick 2.2s ease-in-out infinite;transform-origin:50% 90%}
 .flame::after{content:"";position:absolute;bottom:2px;left:50%;width:130px;height:30px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,150,40,.7),transparent);border:1.5px solid rgba(255,170,60,.5)}
 @keyframes flick{0%,100%{transform:scale(1) rotate(-1deg)}50%{transform:scale(1.06,1.03) rotate(1.5deg)}}
 .chip{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px auto 0;width:fit-content;padding:8px 22px;border-radius:999px;border:1px solid var(--line);background:var(--tile);color:var(--accent);font-size:13px;font-weight:700}
@@ -226,7 +226,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .quick .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 8px 16px;border-radius:18px;background:var(--tile);border:1px solid var(--line);font-size:14px;font-weight:500;transition:.25s}
 .tile:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 14px 28px -14px color-mix(in srgb,var(--accent) 18%,transparent)}
-.tile .em{font-size:44px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.tile .em{font-size:44px;line-height:1;filter:none;}
 
 /* review words */
 .words{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -267,9 +267,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :root{color-scheme:dark}
 [data-theme="light"],[data-theme=light]{color-scheme:light}
 :where(.cta,.fc-act.know,.next,.ni.cur,.nv-i.is-active,.w-go){background:var(--accent)!important;color:var(--on-accent)!important;box-shadow:none!important;text-shadow:none!important}
-:where(.sub a.on::after,.signal i,.fc-segs i.cur,.fc-tag i,.fc-listen.speaking .fc-spk,.qb.ok,.subs .ni.on::before,.lv::after,.eq i){box-shadow:none!important;text-shadow:none!important;filter:none!important}
+:where(.sub a.on::after,.signal i,.fc-segs i.cur,.fc-tag i,.fc-listen.speaking .fc-spk,.qb.ok,.subs .ni.on::before,.lv::after,.eq i){box-shadow:none!important;text-shadow:none;filter:none!important}
 *{text-shadow:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+button{background-image:none!important}
+.fc-show,.opt{background-color:var(--card-a)}
 </style>
   <link rel="stylesheet" href="./assets/wortin-sidebar.css?v=20261226-shared-menu">
 </head>
