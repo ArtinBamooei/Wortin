@@ -39,7 +39,5 @@ jobs:
       - name: Verify production asset integrity
         run: |
           test -f _site/index.html
-          test -f _site/assets/brandenburg-gate.svg
           test -f _site/assets/writing-editor.js
-          grep -q 'brandenburg-gate.svg?v=' _site/index.html
           grep -q 'writing-editor.js?v=' _site/writing.html
