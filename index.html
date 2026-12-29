@@ -335,9 +335,12 @@ button{background-image:none!important}
   letter-spacing:.2px;
 }
 .topbar{
-  padding:0 8px 10px;
+  direction:rtl;
+  justify-content:flex-start;
+  padding:0 0 14px;
   border:0;
-  opacity:.68;
+  border-bottom:1px solid var(--line);
+  opacity:1;
 }
 @media(max-width:860px){
   .main{gap:14px}
@@ -355,7 +358,7 @@ button{background-image:none!important}
   .hero h1{font-size:clamp(36px,10vw,46px);margin-bottom:18px}
   .hero p{font-size:15px;line-height:2;margin-bottom:28px}
   .cta{min-height:54px;padding:13px 28px;font-size:16px}
-  .topbar{padding:0 4px 8px}
+  .topbar{padding:0 0 10px}
 }
 @media(prefers-reduced-motion:reduce){
   .cta:hover{transform:none}
@@ -438,18 +441,13 @@ button{background-image:none!important}
   <main class="main">
 <header class="nv-mobile-bar"><button class="nv-burger" id="nvOpen" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="nv"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-menu"/></svg></button></header>
 
-    <section class="hero">
-      <div class="bg"></div>
-      <img alt="تصویرسازی دروازه براندنبورگ در برلین" src="./assets/brandenburg-gate.svg" width="900" height="560" decoding="async" fetchpriority="high">
-      <div class="hero-grid"><div class="hero-text"><h1>سلام آرتین!</h1><p>بیایید امروز یک قدم دیگر به تسلط بر زبان آلمانی نزدیک‌تر شویم.</p><button class="cta"><svg class="ic"><use href="#i-play"/></svg>ادامه یادگیری</button></div></div>
-    </section>
-
-    <p class="level-note"><span>سطح فعلی شما</span><strong>B1</strong></p>
     <header class="topbar">
       <div class="user"><div class="avatar"><span>A</span></div><div class="uname">Artin <svg class="ic" style="width:16px;height:16px"><use href="#i-chev"/></svg></div></div>
       <button class="bell" aria-label="اعلان‌ها"><svg class="ic"><use href="#i-bell"/></svg><i></i></button>
       <div class="theme" id="theme"><button data-t="dark" class="on" aria-label="تیره"><svg class="ic"><use href="#i-moon"/></svg></button><button data-t="light" aria-label="روشن"><svg class="ic"><use href="#i-sun"/></svg></button></div>
     </header>
+
+
 
     <section class="row2">
       <article class="card streak"><h2><svg class="ic"><use href="#i-fire"/></svg>روند یادگیری شما</h2><div class="body"><div class="num"><b>۱۳</b><span>روز متوالی</span></div><div class="flame"><svg class="ic flame-icon" aria-hidden="true"><use href="#i-fire"/></svg></div></div><div class="chip"><svg class="ic" style="width:18px;height:18px"><use href="#i-cup"/></svg>عالیه! به مسیر ادامه بده</div></article>
