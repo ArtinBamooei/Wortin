@@ -156,5 +156,6 @@
   .w-timer.run{box-shadow:0 4px 14px -12px rgba(0,0,0,.28);--l:#2A3631;--a:#8FCFA8;--e:#4FA387;--m:#A3B0A9}[data-theme=light] .write-stage{--c:#FFFFFF;--l:#DCE4DE;--a:#1F6F52;--e:#35836A;--m:#55645C}
 @media(prefers-reduced-motion:reduce){.write-stage *,.write-stage *::before,.write-stage *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-:root{--c:#18201D;--l:#2A3631;--a:#8FCFA8;--e:#4FA387;--m:#A3B0A9;--on-accent:#0F1A15}[data-theme=light] .write-stage{--c:#FFFFFF;--l:#DCE4DE;--a:#1F6F52;--e:#35836A;--m:#55645C;--on-accent:#FFFFFF}
+.write-stage{--c:var(--card-a);--l:var(--line);--a:var(--accent);--e:var(--accent2);--m:var(--muted)}
+[data-theme=light] .write-stage{--c:var(--card-a);--l:var(--line);--a:var(--accent);--e:var(--accent2);--m:var(--muted)}
 @media(prefers-reduced-motion:reduce){.write-stage *,.write-stage *::before,.write-stage *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
