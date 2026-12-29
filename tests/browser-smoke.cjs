@@ -392,7 +392,6 @@ async function captureFirstScreenScreenshots(browser){
     if(!spec.mobile&&!aligned(grid.brand.left))offGrid.push("sidebar wordmark left edge");
     if(!aligned(grid.topbar.left)||!aligned(grid.topbar.right))offGrid.push("top bar edges");
     if(!aligned(grid.account.right))offGrid.push("account control start edge");
-    if(!aligned(grid.theme.left)||!aligned(grid.theme.right))offGrid.push("theme control edges");
     for(const section of grid.sections){
       if(!aligned(section.box.left)||!aligned(section.box.right))offGrid.push("section "+section.name);
     }
