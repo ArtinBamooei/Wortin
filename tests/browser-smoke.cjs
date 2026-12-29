@@ -2,6 +2,7 @@
 
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
+const fs=require("node:fs");
 
 const BASE_URL=(process.env.WORTIN_TEST_URL||"http://127.0.0.1:4173/").replace(/\/?$/,"/");
 const fa=value=>String(value).replace(/[0-9]/g,digit=>"۰۱۲۳۴۵۶۷۸۹"[digit]);
@@ -330,6 +331,7 @@ async function testWriting(browser,failures){
 }
 async function run(){
   const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+  await captureFirstScreenScreenshots(browser);
   const failures=[];
   try{
     const dashboard=await browser.newPage({viewport:{width:1440,height:950}});
