@@ -15,6 +15,17 @@ const readPage=file=>file==="dictionary.html"
 const sidebar=read("components/wortin-sidebar.html");
 const startMarker="<!-- WORTIN_SHARED_SIDEBAR:BEGIN -->";
 const endMarker="<!-- WORTIN_SHARED_SIDEBAR:END -->";
+const spacingScale=[4,8,16,24,48,96];
+function normalizeSpacingScale(source){
+  return source.replace(/((?:row-gap|column-gap|gap)\s*:\s*)([^;}]+)([;}])/gi,(_,property,value,end)=>{
+    const normalized=value.replace(/(-?\d+(?:\.\d+)?)px/gi,(token,raw)=>{
+      const amount=Number(raw);
+      const nearest=spacingScale.reduce((best,candidate)=>Math.abs(candidate-amount)<Math.abs(best-amount)?candidate:best,spacingScale[0]);
+      return nearest+"px";
+    });
+    return property+normalized+end;
+  });
+}
 const assetUrl=file=>{
   const hash=crypto.createHash("sha256").update(read(file)).digest("hex").slice(0,12);
   return "./"+file+"?v="+hash;
@@ -96,6 +107,7 @@ for(const page of pages){
   }
   if(!html.includes("wortin-sidebar.js"))throw new Error(page+" is missing the shared navigation controller.");
   if(!html.includes("</head>")||!html.includes("</body>"))throw new Error(page+" has an incomplete document.");
+  html=normalizeSpacingScale(html);
   fs.writeFileSync(path.join(output,page),html,"utf8");
 }
 for(const asset of publicAssets){
@@ -104,6 +116,7 @@ for(const asset of publicAssets){
   const content=asset==="assets/wortin-loader.js"
     ? read(asset).replace("__WORTIN_GATE_ASSET_URL__",assetUrl("assets/wortin-gate.svg"))
     : read(asset);
+  if(asset.endsWith(".css"))content=normalizeSpacingScale(content);
   fs.writeFileSync(destination,content,"utf8");
 }
 for(const optional of ["404.html","robots.txt","sitemap.xml"]){

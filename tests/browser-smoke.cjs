@@ -333,8 +333,8 @@ async function testWriting(browser,failures){
 async function captureFirstScreenScreenshots(browser){
   fs.mkdirSync("artifacts",{recursive:true});
   for(const spec of [
-    {name:"1440",width:1440,height:900,mobile:false},
-    {name:"390",width:390,height:844,mobile:true}
+    {name:"1440",width:1440,height:900,mobile:false,columns:12,margin:72},
+    {name:"390",width:390,height:844,mobile:true,columns:4,margin:20}
   ]){
     const page=await browser.newPage({
       viewport:{width:spec.width,height:spec.height},
@@ -355,9 +355,52 @@ async function captureFirstScreenScreenshots(browser){
     assert.ok(hierarchy.headline.top<hierarchy.paragraph.top&&hierarchy.paragraph.top<hierarchy.button.top,
       "Hero content must follow headline, sentence, primary action order.");
     await page.screenshot({path:"artifacts/dashboard-"+spec.name+".png"});
-    const blur=await page.addStyleTag({content:"html{filter:blur(10px)!important}"});
-    await page.screenshot({path:"artifacts/dashboard-"+spec.name+"-blur10.png"});
-    await blur.evaluate(node=>node.remove());
+
+    await page.keyboard.press("g");
+    assert.equal(await page.locator("body").evaluate(node=>node.classList.contains("wortin-grid-debug-on")),true,
+      "G must toggle the development grid overlay.");
+    const grid=await page.evaluate(()=>{
+      const overlay=document.querySelector(".wortin-grid-debug");
+      const cells=Array.from(overlay.children).map(node=>node.getBoundingClientRect().toJSON());
+      const style=getComputedStyle(document.querySelector(".app.wortin-layout"));
+      return {
+        cells,
+        gap:parseFloat(getComputedStyle(overlay).columnGap),
+        marginLeft:parseFloat(style.paddingLeft),
+        marginRight:parseFloat(style.paddingRight),
+        brand:document.querySelector(".nv-brand svg").getBoundingClientRect().toJSON(),
+        main:document.querySelector(".main").getBoundingClientRect().toJSON(),
+        headline:document.querySelector(".hero h1").getBoundingClientRect().toJSON(),
+        paragraph:document.querySelector(".hero p").getBoundingClientRect().toJSON(),
+        button:document.querySelector(".hero .cta").getBoundingClientRect().toJSON(),
+        sections:Array.from(document.querySelectorAll(".main > *:not(.nv-mobile-bar):not(.sr)")).map(node=>({name:node.className||node.tagName,box:node.getBoundingClientRect().toJSON()})),
+        cards:Array.from(document.querySelectorAll(".row2 > *, .row3 > *")).map(node=>({name:node.className||node.tagName,box:node.getBoundingClientRect().toJSON()}))
+      };
+    });
+    assert.equal(grid.cells.length,spec.columns,"The overlay must show the correct column count.");
+    assert.equal(grid.gap,24,"Grid gutter must be 24px.");
+    assert.equal(grid.marginLeft,spec.margin,"Left page margin must match the grid specification.");
+    assert.equal(grid.marginRight,spec.margin,"Right page margin must match the grid specification.");
+    const lines=[...new Set(grid.cells.flatMap(cell=>[cell.left,cell.right]).map(value=>Math.round(value)))];
+    const offGrid=[];
+    const aligned=(value)=>lines.some(line=>Math.abs(line-value)<=2);
+    if(!spec.mobile&&!aligned(grid.brand.left))offGrid.push("sidebar wordmark left edge");
+    for(const [name,box] of [["headline",grid.headline],["intro text",grid.paragraph],["primary button",grid.button]]){
+      const edge=spec.mobile?box.right:box.right;
+      if(!aligned(edge))offGrid.push(name+" right edge");
+    }
+    for(const section of grid.sections){
+      if(!aligned(section.box.left)||!aligned(section.box.right))offGrid.push("section "+section.name);
+    }
+    for(const card of grid.cards){
+      if(!aligned(card.box.left)||!aligned(card.box.right))offGrid.push("card "+card.name);
+    }
+    console.log("GRID AUDIT "+spec.name+"px: "+(offGrid.length?offGrid.join(", "):"No tested elements are off-grid."));
+    assert.deepEqual(offGrid,[],"Grid audit found off-grid elements: "+offGrid.join(", "));
+    await page.screenshot({path:"artifacts/dashboard-"+spec.name+"-grid.png"});
+    await page.keyboard.press("g");
+    assert.equal(await page.locator("body").evaluate(node=>node.classList.contains("wortin-grid-debug-on")),false,
+      "G must turn the grid overlay off.");
     await page.close();
   }
 }

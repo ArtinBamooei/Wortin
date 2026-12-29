@@ -5,6 +5,30 @@
   const sidebar=$("#nv"),backdrop=$("#nvBack"),trigger=$("#nvOpen");
   if(!sidebar)return;
 
+
+  const isDevelopment=["localhost","127.0.0.1","::1"].includes(location.hostname)
+    ||document.documentElement.dataset.environment==="development";
+  if(isDevelopment){
+    const grid=document.createElement("div");
+    grid.className="wortin-grid-debug";
+    grid.setAttribute("aria-hidden","true");
+    const columns=window.matchMedia("(max-width:1180px)").matches?4:12;
+    for(let i=0;i<columns;i++)grid.appendChild(document.createElement("span"));
+    document.body.appendChild(grid);
+    document.addEventListener("keydown",event=>{
+      if(event.key.toLowerCase()!=="g"||event.altKey||event.ctrlKey||event.metaKey)return;
+      const target=event.target;
+      if(target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))return;
+      document.body.classList.toggle("wortin-grid-debug-on");
+    });
+    const syncGridColumns=()=>{
+      const count=window.matchMedia("(max-width:1180px)").matches?4:12;
+      while(grid.children.length<count)grid.appendChild(document.createElement("span"));
+      while(grid.children.length>count)grid.lastElementChild.remove();
+    };
+    window.addEventListener("resize",syncGridColumns,{passive:true});
+  }
+
   const media=window.matchMedia("(max-width:1180px)");
   const current=location.pathname.split("/").pop()||"index.html";
 
