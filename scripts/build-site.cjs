@@ -7,7 +7,7 @@ const crypto=require("node:crypto");
 const root=path.resolve(__dirname,"..");
 const output=path.join(root,"_site");
 const pages=["index.html","flashcards.html","quiz.html","writing.html","dictionary.html"];
-const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/writing-editor.css","assets/writing-editor.js","assets/wortin-loader.js","assets/wortin-gate.svg"];
+const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/writing-editor.css","assets/writing-editor.js","assets/wortin-loader.js","assets/wortin-gate.svg","favicon.svg"];
 const read=file=>fs.readFileSync(path.join(root,file),"utf8");
 const readPage=file=>file==="dictionary.html"
   ? zlib.gunzipSync(fs.readFileSync(path.join(root,"sources/dictionary.html.gz"))).toString("utf8")
