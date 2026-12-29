@@ -391,7 +391,7 @@ async function captureFirstScreenScreenshots(browser){
     const lines=[...new Set(grid.cells.flatMap(cell=>[cell.left,cell.right]).map(value=>Math.round(value)))];
     const offGrid=[];
     const aligned=(value)=>lines.some(line=>Math.abs(line-value)<=2);
-    if(!spec.mobile&&!aligned(grid.brand.left))offGrid.push("sidebar wordmark left edge");
+    if(!spec.mobile&&Math.abs(grid.brand.left-grid.main.right)>2)offGrid.push("sidebar wordmark left edge (must match headline edge)");
     for(const [name,box] of [["headline",grid.headline],["intro text",grid.paragraph],["primary button",grid.button]]){
       const edge=spec.mobile?box.right:box.right;
       if(!aligned(edge))offGrid.push(name+" right edge");
