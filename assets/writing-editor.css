@@ -46,7 +46,6 @@
 @keyframes w-sc{to{top:100%}}
 @media(max-width:900px){.w-grid{grid-template-columns:minmax(0,1fr)}.write-stage textarea{min-height:260px}}
 @media(max-width:480px){.w-go{width:100%}}
-@media(prefers-reduced-motion:reduce){.write-stage *,.write-stage *::after{animation:none!important;transition:none!important}}
 .write-stage button:hover:not(:disabled){border-color:var(--accent2);transform:translateY(-1px)}
 .w-card:hover{border-color:color-mix(in srgb,var(--accent2) 45%,var(--l));box-shadow:0 8px 22px -18px rgba(0,0,0,.28)}
 .w-check{border:1px solid var(--l);border-radius:99px;padding:6px 14px;transition:.35s}
@@ -82,7 +81,6 @@
 @keyframes w-spin{to{rotate:360deg}}
 @keyframes w-wave{from{opacity:.7}to{opacity:0;scale:1.35}}
 @keyframes w-beat{15%{scale:1.06}30%{scale:1}}
-@media(prefers-reduced-motion:reduce){.write-stage *,.write-stage *::before,.write-stage *::after{animation:none!important;transition:none!important}}
 .w-more{display:none}
 @media(max-width:600px){
 .w-tabs{width:100%}.write-stage .w-tabs button{flex:1;width:auto}.w-tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:64px;border-radius:10px;background:var(--accent);transition:translate .3s ease}
@@ -137,4 +135,4 @@
 .w-timer.hurry{border-color:#ff5d6277;box-shadow:0 4px 14px -12px rgba(0,0,0,.28)}
 @keyframes w-time-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 @media(max-width:600px){.w-timer.run{box-shadow:0 4px 14px -12px rgba(0,0,0,.28)}}
-@media(prefers-reduced-motion:reduce){.write-stage *,.write-stage *::before,.write-stage *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){.write-stage *,.write-stage *::before,.write-stage *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
