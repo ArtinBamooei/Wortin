@@ -113,7 +113,7 @@ for(const page of pages){
 for(const asset of publicAssets){
   const destination=path.join(output,asset);
   fs.mkdirSync(path.dirname(destination),{recursive:true});
-  const content=asset==="assets/wortin-loader.js"
+  let content=asset==="assets/wortin-loader.js"
     ? read(asset).replace("__WORTIN_GATE_ASSET_URL__",assetUrl("assets/wortin-gate.svg"))
     : read(asset);
   if(asset.endsWith(".css"))content=normalizeSpacingScale(content);
