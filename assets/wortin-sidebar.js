@@ -65,6 +65,11 @@
   syncThemeColor();
   new MutationObserver(syncThemeColor).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
+  const themeMeta=document.querySelector('meta[name="theme-color"]');
+  const syncThemeColor=()=>{if(themeMeta)themeMeta.setAttribute("content",document.documentElement.dataset.theme==="light"?"#F4F6F2":"#101614")};
+  syncThemeColor();
+  new MutationObserver(syncThemeColor).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
   setDrawer(false);
       return;
     }
