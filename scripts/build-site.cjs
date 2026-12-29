@@ -17,8 +17,8 @@ const startMarker="<!-- WORTIN_SHARED_SIDEBAR:BEGIN -->";
 const endMarker="<!-- WORTIN_SHARED_SIDEBAR:END -->";
 const spacingScale=[4,8,16,24,48,96];
 function normalizeSpacingScale(source){
-  return source.replace(/((?:row-gap|column-gap|gap)\\s*:\\s*)([^;}]+)([;}])/gi,(_,property,value,end)=>{
-    const normalized=value.replace(/(-?\\d+(?:\\.\\d+)?)px/gi,(token,raw)=>{
+  return source.replace(/((?:row-gap|column-gap|gap)\s*:\s*)([^;}]+)([;}])/gi,(_,property,value,end)=>{
+    const normalized=value.replace(/(-?\d+(?:\.\d+)?)px/gi,(token,raw)=>{
       const amount=Number(raw);
       const nearest=spacingScale.reduce((best,candidate)=>Math.abs(candidate-amount)<Math.abs(best-amount)?candidate:best,spacingScale[0]);
       return nearest+"px";
