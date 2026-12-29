@@ -60,17 +60,7 @@
     if(!drawerOpen)return;
     if(event.key==="Escape"){
       event.preventDefault();
-      const themeMeta=document.querySelector('meta[name="theme-color"]');
-  const syncThemeColor=()=>{if(themeMeta)themeMeta.setAttribute("content",document.documentElement.dataset.theme==="light"?"#F4F6F2":"#101614")};
-  syncThemeColor();
-  new MutationObserver(syncThemeColor).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-
-  const themeMeta=document.querySelector('meta[name="theme-color"]');
-  const syncThemeColor=()=>{if(themeMeta)themeMeta.setAttribute("content",document.documentElement.dataset.theme==="light"?"#F4F6F2":"#101614")};
-  syncThemeColor();
-  new MutationObserver(syncThemeColor).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-
-  setDrawer(false);
+      setDrawer(false);
       return;
     }
     if(event.key==="Tab"){
@@ -85,6 +75,11 @@
   const onBreakpointChange=()=>setDrawer(false);
   if(typeof media.addEventListener==="function")media.addEventListener("change",onBreakpointChange);
   else if(typeof media.addListener==="function")media.addListener(onBreakpointChange);
+
+  const themeMeta=document.querySelector('meta[name="theme-color"]');
+  const syncThemeColor=()=>{if(themeMeta)themeMeta.setAttribute("content",document.documentElement.dataset.theme==="light"?"#F4F6F2":"#101614")};
+  syncThemeColor();
+  new MutationObserver(syncThemeColor).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
   setDrawer(false);
 })();
