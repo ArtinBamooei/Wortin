@@ -356,6 +356,13 @@ async function captureFirstScreenScreenshots(browser){
       "Hero content must follow headline, sentence, primary action order.");
     await page.screenshot({path:"artifacts/dashboard-"+spec.name+".png"});
 
+    const developmentHost=["localhost","127.0.0.1","::1"].includes(new URL(BASE_URL).hostname);
+    if(!developmentHost){
+      assert.equal(await page.locator(".wortin-grid-debug").count(),0,
+        "The grid overlay must not be injected on the public production hostname.");
+      await page.close();
+      continue;
+    }
     await page.keyboard.press("g");
     assert.equal(await page.locator("body").evaluate(node=>node.classList.contains("wortin-grid-debug-on")),true,
       "G must toggle the development grid overlay.");
