@@ -13,7 +13,7 @@
 .w-tabs{display:flex;position:relative;direction:ltr;background:var(--c);border:1px solid var(--l);border-radius:14px;padding:4px}
 .write-stage .w-tabs button{width:64px;border:0;background:none;position:relative;min-height:38px;transform:none}
 .w-tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:64px;border-radius:10px;background:var(--accent);transition:translate .3s ease}
-.write-stage .w-tabs button[aria-pressed=true]{color:#071004;background:none;font-weight:800}
+.write-stage .w-tabs button[aria-pressed=true]{color:#18201D;background:none;font-weight:800}
 .w-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
 .w-chips button{white-space:nowrap;flex:none}
 .w-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
@@ -83,7 +83,7 @@
 @keyframes w-pop{from{opacity:0;scale:.7}}
 @keyframes w-shake{25%{rotate:-14deg}50%{rotate:12deg}75%{rotate:-6deg}}
 @keyframes w-spin{to{rotate:360deg}}
-@keyframes w-glow{50%{filter:drop-shadow(0 0 7px var(--accent))}}
+@keyframes w-glow{from,to{filter:none}}}
 @keyframes w-wave{from{opacity:.7}to{opacity:0;scale:1.35}}
 @keyframes w-beat{15%{scale:1.06}30%{scale:1}}
 @media(prefers-reduced-motion:reduce){.write-stage *,.write-stage *::before,.write-stage *::after{animation:none!important;transition:none!important}}
@@ -145,7 +145,7 @@
 }
 .w-timer.run .w-time{animation:w-time-breathe 3.2s ease-in-out infinite}
 .w-timer.run .ticks{opacity:.72;animation:w-spin 32s linear infinite}
-.w-timer.run .arc{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--e) 65%,transparent))}
+.w-timer.run .arc{filter:none}
 .w-timer .w-row select{min-width:112px;text-align:center}
 .w-timer #w-timer{min-width:92px;font-weight:700}
 .w-timer.run #w-timer{border-color:color-mix(in srgb,var(--e) 65%,var(--l));background:color-mix(in srgb,var(--e) 10%,var(--c));color:var(--e)}
