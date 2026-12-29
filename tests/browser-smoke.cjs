@@ -346,14 +346,12 @@ async function captureFirstScreenScreenshots(browser){
       await document.fonts.ready;
       await Promise.all(Array.from(document.images,image=>image.decode().catch(()=>{})));
     });
-    assert.equal(await page.locator(".hero h1").count(),1,"The first screen must have exactly one hero headline.");
-    assert.equal(await page.locator(".hero .cta").count(),1,"The hero must have exactly one primary action.");
-    const hierarchy=await page.evaluate(()=>{
-      const box=selector=>document.querySelector(selector).getBoundingClientRect();
-      return {headline:box(".hero h1"),paragraph:box(".hero p"),button:box(".hero .cta")};
-    });
-    assert.ok(hierarchy.headline.top<hierarchy.paragraph.top&&hierarchy.paragraph.top<hierarchy.button.top,
-      "Hero content must follow headline, sentence, primary action order.");
+    assert.equal(await page.locator(".hero").count(),0,"The dashboard must not render the removed introductory hero.");
+    assert.equal(await page.locator(".topbar").count(),1,"The account and theme controls must appear in the top bar.");
+    assert.equal(await page.locator(".topbar .user").count(),1,"The account control must remain available.");
+    assert.equal(await page.locator(".topbar #theme").count(),1,"The dark/light control must remain available.");
+    assert.ok(await page.locator(".topbar").evaluate(node=>node.compareDocumentPosition(document.querySelector(".row2"))&Node.DOCUMENT_POSITION_FOLLOWING),
+      "The top bar must appear before the dashboard content.");
     await page.screenshot({path:"artifacts/dashboard-"+spec.name+".png"});
 
     const developmentHost=["localhost","127.0.0.1","::1"].includes(new URL(BASE_URL).hostname);
@@ -377,9 +375,9 @@ async function captureFirstScreenScreenshots(browser){
         marginRight:parseFloat(style.paddingRight),
         brand:document.querySelector(".nv-brand svg").getBoundingClientRect().toJSON(),
         main:document.querySelector(".main").getBoundingClientRect().toJSON(),
-        headline:document.querySelector(".hero h1").getBoundingClientRect().toJSON(),
-        paragraph:document.querySelector(".hero p").getBoundingClientRect().toJSON(),
-        button:document.querySelector(".hero .cta").getBoundingClientRect().toJSON(),
+        topbar:document.querySelector(".topbar").getBoundingClientRect().toJSON(),
+        account:document.querySelector(".topbar .user").getBoundingClientRect().toJSON(),
+        theme:document.querySelector(".topbar .theme").getBoundingClientRect().toJSON(),
         sections:Array.from(document.querySelectorAll(".main > *:not(.nv-mobile-bar):not(.sr)")).map(node=>({name:node.className||node.tagName,box:node.getBoundingClientRect().toJSON()})),
         cards:Array.from(document.querySelectorAll(".row2 > *, .row3 > *")).map(node=>({name:node.className||node.tagName,box:node.getBoundingClientRect().toJSON()}))
       };
@@ -392,9 +390,8 @@ async function captureFirstScreenScreenshots(browser){
     const offGrid=[];
     const aligned=(value)=>lines.some(line=>Math.abs(line-value)<=2);
     if(!spec.mobile&&!aligned(grid.brand.left))offGrid.push("sidebar wordmark left edge");
-    for(const [name,box] of [["headline",grid.headline],["intro text",grid.paragraph],["primary button",grid.button]]){
-      const edge=spec.mobile?box.right:box.right;
-      if(!aligned(edge))offGrid.push(name+" right edge");
+    for(const [name,box] of [["top bar",grid.topbar],["account control",grid.account],["theme control",grid.theme]]){
+      if(!aligned(box.left)||!aligned(box.right))offGrid.push(name+" edges");
     }
     for(const section of grid.sections){
       if(!aligned(section.box.left)||!aligned(section.box.right))offGrid.push("section "+section.name);
