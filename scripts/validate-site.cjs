@@ -70,5 +70,54 @@ for(const page of pages){
   }
 }
 
+function validateCssStructure(source,label){
+  let depth=0,quote="",comment=false,escaped=false;
+  for(let i=0;i<source.length;i++){
+    const char=source[i],next=source[i+1];
+    if(comment){if(char==="*"&&next==="/"){comment=false;i++;}continue;}
+    if(quote){if(escaped){escaped=false;continue;}if(char==="\\\\"){escaped=true;continue;}if(char===quote)quote="";continue;}
+    if(char==="/"&&next==="*"){comment=true;i++;continue;}
+    if(char==="\\"\\"||char==="\\'"){quote=char;continue;}
+    if(char==="{")depth++;
+    if(char==="}"){depth--;if(depth<0){fail(label+" has an unexpected closing CSS brace.");return;}}
+  }
+  if(depth!==0||quote||comment)fail(label+" has an incomplete CSS block, string or comment.");
+}
+
+const publishedAssetsMatch=build.match(/const publicAssets=\\[([^\\]]+)\\]/);
+const publishedAssets=new Set(publishedAssetsMatch?[...publishedAssetsMatch[1].matchAll(/["']([^"']+)["']/g)].map(match=>match[1]):[]);
+if(!publishedAssetsMatch)fail("The production asset manifest is missing.");
+if(!publishedAssets.has("assets/brandenburg-gate.svg"))fail("The dashboard Brandenburg Gate SVG must be included in the production asset manifest.");
+if(!build.includes("upsertWritingJs")||!build.includes('assetUrl("assets/writing-editor.js")'))fail("The writing editor JavaScript must use content-hashed cache versioning.");
+
+for(const file of ["assets/wortin-sidebar.js","assets/writing-editor.js","assets/wortin-loader.js","assets/wortin-gate-loader.js"]){
+  const source=read(file);
+  if(!source)continue;
+  try{new vm.Script(source,{filename:file});}catch(error){fail(file+": "+error.message);}
+}
+for(const file of ["assets/wortin-sidebar.css","assets/writing-editor.css"]){
+  const source=read(file);
+  if(source)validateCssStructure(source,file);
+}
+
+for(const page of [...pages,"404.html"]){
+  const html=page==="404.html"?read("404.html"):readPage(page);
+  if(!html)continue;
+  if(!/<meta\\s+name=["']theme-color["']/i.test(html))fail(page+": theme-color metadata is missing.");
+  const ids=[...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match=>match[1]);
+  const duplicateIds=ids.filter((id,index)=>ids.indexOf(id)!==index);
+  if(duplicateIds.length)fail(page+": duplicate IDs: "+[...new Set(duplicateIds)].join(", "));
+  for(const style of html.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi))validateCssStructure(style[1],page+" inline stylesheet");
+  for(const reference of html.matchAll(/(?:src|href)=["'](\\.{1,2}\\/[^"'?#]+)(?:\\?[^"']*)?(?:#[^"']*)?["']/gi)){
+    const local=reference[1].replace(/^\\.\\//,"");
+    if(local.startsWith("assets/")){
+      if(!read(local))fail(page+": references a missing asset: "+local);
+      if(!publishedAssets.has(local))fail(page+": references an asset not copied to the production build: "+local);
+    }else if(!local.includes("/")&&!availablePages.has(local)&&local!=="favicon.svg"){
+      fail(page+": references an unpublished local page: "+local);
+    }
+  }
+}
+
 if(errors.length){errors.forEach(error=>console.error(error));process.exit(1);}
 console.log("Validated rendered shared navigation, responsive layout, page routes, assets and inline JavaScript across all five pages.");
