@@ -274,6 +274,93 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button{background-image:none!important}
 .fc-show,.opt{background-color:var(--card-a)}
 </style>
+<style id="first-screen-hierarchy">
+
+/* First-screen hierarchy: one clear message and one primary action */
+.main{gap:16px}
+.hero{
+  min-height:calc(100vh - 120px);
+  min-height:calc(100svh - 120px);
+  padding:clamp(42px,7vw,92px);
+  border:1px solid color-mix(in srgb,var(--line) 55%,transparent);
+  box-shadow:none;
+}
+.hero .bg{
+  background:
+    linear-gradient(110deg,rgba(8,14,12,.84),rgba(12,20,17,.92)),
+    linear-gradient(120deg,#0b1717,#142d2b 40%,#101516);
+}
+.hero img{
+  opacity:.14;
+  filter:grayscale(.25) saturate(.55) brightness(.62);
+}
+.hero::before{
+  background:linear-gradient(to left,var(--hero-fade) 0%,var(--hero-fade) 42%,rgba(14,18,19,.78) 68%,rgba(14,18,19,.38) 100%);
+}
+.hero::after,.hero .curve{display:none}
+.hero-text{max-width:680px}
+.hero h1{
+  display:block;
+  font-size:clamp(42px,5vw,68px);
+  line-height:1.2;
+  margin-bottom:22px;
+  letter-spacing:-.6px;
+}
+.hero h1 .wave{display:none}
+.hero p{
+  max-width:560px;
+  font-size:clamp(16px,1.35vw,20px);
+  line-height:2;
+  margin-bottom:36px;
+  color:#d5dbd9;
+}
+.cta{
+  min-height:58px;
+  padding:15px 38px;
+  font-size:17px;
+  box-shadow:none!important;
+}
+.cta:hover{transform:translateY(-1px);box-shadow:none!important}
+.level-note{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 8px;
+  color:var(--muted);
+  font-size:13px;
+}
+.level-note strong{
+  color:var(--text);
+  font:600 14px/1 'Inter',sans-serif;
+  letter-spacing:.2px;
+}
+.topbar{
+  padding:0 8px 10px;
+  border:0;
+  opacity:.68;
+}
+@media(max-width:860px){
+  .main{gap:14px}
+  .hero{
+    min-height:calc(100vh - 190px);
+    min-height:calc(100svh - 190px);
+    padding:34px 26px;
+    border-radius:22px;
+  }
+  .hero img{width:100%;opacity:.09}
+  .hero::before{
+    background:linear-gradient(to left,rgba(16,22,20,.96) 0%,rgba(16,22,20,.91) 58%,rgba(16,22,20,.72) 100%);
+  }
+  .hero-text{max-width:100%}
+  .hero h1{font-size:clamp(36px,10vw,46px);margin-bottom:18px}
+  .hero p{font-size:15px;line-height:2;margin-bottom:28px}
+  .cta{min-height:54px;padding:13px 28px;font-size:16px}
+  .topbar{padding:0 4px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cta:hover{transform:none}
+}
+</style>
   <link rel="stylesheet" href="./assets/wortin-sidebar.css?v=20261226-shared-menu">
 </head>
 <body>
@@ -350,19 +437,19 @@ button{background-image:none!important}
 
   <main class="main">
 <header class="nv-mobile-bar"><button class="nv-burger" id="nvOpen" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="nv"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-menu"/></svg></button></header>
+
+    <section class="hero">
+      <div class="bg"></div>
+      <img alt="تصویرسازی دروازه براندنبورگ در برلین" src="./assets/brandenburg-gate.svg" width="900" height="560" decoding="async" fetchpriority="high">
+      <div class="hero-grid"><div class="hero-text"><h1>سلام آرتین!</h1><p>بیایید امروز یک قدم دیگر به تسلط بر زبان آلمانی نزدیک‌تر شویم.</p><button class="cta"><svg class="ic"><use href="#i-play"/></svg>ادامه یادگیری</button></div></div>
+    </section>
+
+    <p class="level-note"><span>سطح فعلی شما</span><strong>B1</strong></p>
     <header class="topbar">
       <div class="user"><div class="avatar"><span>A</span></div><div class="uname">Artin <svg class="ic" style="width:16px;height:16px"><use href="#i-chev"/></svg></div></div>
       <button class="bell" aria-label="اعلان‌ها"><svg class="ic"><use href="#i-bell"/></svg><i></i></button>
       <div class="theme" id="theme"><button data-t="dark" class="on" aria-label="تیره"><svg class="ic"><use href="#i-moon"/></svg></button><button data-t="light" aria-label="روشن"><svg class="ic"><use href="#i-sun"/></svg></button></div>
     </header>
-
-    <section class="hero">
-      <div class="bg"></div>
-      <img alt="تصویرسازی دروازه براندنبورگ در برلین" src="./assets/brandenburg-gate.svg" width="900" height="560" decoding="async" fetchpriority="high">
-      <svg class="curve" viewBox="0 0 1000 260" preserveAspectRatio="none"><defs><linearGradient id="hc" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity="0"/><stop offset=".6" stop-color="var(--accent)" stop-opacity=".9"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><path d="M560 260 C 700 250, 760 120, 880 110 S 990 120, 1000 120" fill="none" stroke="url(#hc)" stroke-width="2.5"/></svg>
-      <div class="hero-grid"><div class="hero-text"><h1><span class="wave">👋</span>سلام آرتین!</h1><p>بیایید امروز یک قدم دیگر به تسلط بر زبان آلمانی نزدیک‌تر شویم.</p><button class="cta"><svg class="ic"><use href="#i-play"/></svg>ادامه یادگیری</button></div></div>
-      <div class="level"><small>سطح فعلی شما</small><div><b>B1</b><span class="signal"><i></i><i></i><i></i></span></div></div>
-    </section>
 
     <section class="row2">
       <article class="card streak"><h2><svg class="ic"><use href="#i-fire"/></svg>روند یادگیری شما</h2><div class="body"><div class="num"><b>۱۳</b><span>روز متوالی</span></div><div class="flame"><svg class="ic flame-icon" aria-hidden="true"><use href="#i-fire"/></svg></div></div><div class="chip"><svg class="ic" style="width:18px;height:18px"><use href="#i-cup"/></svg>عالیه! به مسیر ادامه بده</div></article>
