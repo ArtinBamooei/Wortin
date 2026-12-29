@@ -23,12 +23,23 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-      - name: Validate source and JavaScript syntax
+      - name: Run unit and source integrity tests
+        run: npm test
+      - name: Validate JavaScript syntax
         run: |
-          node scripts/validate-site.cjs
           node --check scripts/build-site.cjs
-          node --check assets/wortin-sidebar.js
           node --check scripts/validate-site.cjs
+          node --check assets/wortin-sidebar.js
+          node --check assets/writing-editor.js
+          node --check assets/wortin-loader.js
+          node --check assets/wortin-gate-loader.js
           node --check tests/browser-smoke.cjs
       - name: Build public site
         run: node scripts/build-site.cjs
+      - name: Verify production asset integrity
+        run: |
+          test -f _site/index.html
+          test -f _site/assets/brandenburg-gate.svg
+          test -f _site/assets/writing-editor.js
+          grep -q 'brandenburg-gate.svg?v=' _site/index.html
+          grep -q 'writing-editor.js?v=' _site/writing.html
