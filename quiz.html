@@ -78,7 +78,7 @@ button:disabled{cursor:not-allowed}
 .opt.sel{border-color:var(--accent);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 18%,transparent),color-mix(in srgb,var(--accent) 18%,transparent));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent),0 12px 30px -14px color-mix(in srgb,var(--accent) 18%,transparent)}
 .opt.ok,.opt.rev{border-color:var(--accent);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 18%,transparent),color-mix(in srgb,var(--accent) 18%,transparent));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent),0 12px 30px -16px color-mix(in srgb,var(--accent) 18%,transparent)}
 .opt.ok{animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
-.opt.bad{border-color:var(--red);background:rgba(255,77,106,.12);box-shadow:0 0 0 1px rgba(255,77,106,.35),0 12px 30px -16px rgba(255,77,106,.4);animation:shake .45s}
+.opt.bad{border-color:var(--red);background:rgba(255,77,106,.12);box-shadow:none;animation:shake .45s}
 .opt.dim{opacity:.42}
 @keyframes pop{0%,100%{transform:scale(1)}40%{transform:scale(1.035)}}
 @keyframes shake{0%,100%{transform:none}15%{transform:translateX(-9px)}30%{transform:translateX(8px)}45%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
