@@ -45,15 +45,15 @@ function upsertWritingCss(html,page){
   return html.replace("</head>","  "+tag+"\n</head>");
 }
 function upsertWritingJs(html,page){
-  const tags=[...html.matchAll(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi)]
-    .filter(match=>/src=["'][^"']*writing-editor\\.js(?:\\?[^"']*)?["']/i.test(match[0]));
+  const tags=[...html.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/gi)]
+    .filter(match=>/src=["'][^"']*writing-editor\.js(?:\\?[^"']*)?["']/i.test(match[0]));
   if(tags.length!==1)throw new Error(page+" must include exactly one writing editor script.");
   const tag='<script src="'+assetUrl("assets/writing-editor.js")+'" defer></script>';
   return html.replace(tags[0][0],tag);
 }
 function versionBrandenburgAsset(html){
   const url=assetUrl("assets/brandenburg-gate.svg");
-  return html.replace(/(src=["'])\\.\\/assets\\/brandenburg-gate\\.svg(?:\\?[^"']*)?(["'])/gi,"$1"+url+"$2");
+  return html.replace(/(src=["'])\.\/assets\/brandenburg-gate\.svg(?:\\?[^"']*)?(["'])/gi,"$1"+url+"$2");
 }
 function upsertDatabaseLoader(html,page){
   const legacy='<script src="./assets/wortin-gate-loader.js?v=20261224-3"></script>';
