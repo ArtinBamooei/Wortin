@@ -83,7 +83,8 @@ function validateCssStructure(source,label){
   }
   if(depth!==0||quote||comment)fail(label+" has an incomplete CSS block, string or comment.");
 }
-const publishedAssetsMatch=build.match(/const publicAssets=\\[([^\\]]+)\\]/);
+
+const publishedAssetsMatch=build.match(/const publicAssets=\[([^\]]+)\]/);
 const publishedAssets=new Set(publishedAssetsMatch?[...publishedAssetsMatch[1].matchAll(/["']([^"']+)["']/g)].map(match=>match[1]):[]);
 if(!publishedAssetsMatch)fail("The production asset manifest is missing.");
 if(!publishedAssets.has("assets/brandenburg-gate.svg"))fail("The dashboard Brandenburg Gate SVG must be included in the production asset manifest.");
@@ -102,13 +103,13 @@ for(const file of ["assets/wortin-sidebar.css","assets/writing-editor.css"]){
 for(const page of [...pages,"404.html"]){
   const html=page==="404.html"?read("404.html"):readPage(page);
   if(!html)continue;
-  if(!/<meta\\s+name=["']theme-color["']/i.test(html))fail(page+": theme-color metadata is missing.");
-  const ids=[...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match=>match[1]);
+  if(!/<meta\s+name=["']theme-color["']/i.test(html))fail(page+": theme-color metadata is missing.");
+  const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match=>match[1]);
   const duplicateIds=ids.filter((id,index)=>ids.indexOf(id)!==index);
   if(duplicateIds.length)fail(page+": duplicate IDs: "+[...new Set(duplicateIds)].join(", "));
-  for(const style of html.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi))validateCssStructure(style[1],page+" inline stylesheet");
-  for(const reference of html.matchAll(/(?:src|href)=["'](\\.{1,2}\\/[^"'?#]+)(?:\\?[^"']*)?(?:#[^"']*)?["']/gi)){
-    const local=reference[1].replace(/^\\.\\//,"");
+  for(const style of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi))validateCssStructure(style[1],page+" inline stylesheet");
+  for(const reference of html.matchAll(/(?:src|href)=["'](\.{1,2}\/[^"'?#]+)(?:\?[^"']*)?(?:#[^"']*)?["']/gi)){
+    const local=reference[1].replace(/^\.\//,"");
     if(local.startsWith("assets/")){
       if(!read(local))fail(page+": references a missing asset: "+local);
       if(!publishedAssets.has(local))fail(page+": references an asset not copied to the production build: "+local);
