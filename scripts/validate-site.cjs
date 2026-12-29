@@ -75,15 +75,14 @@ function validateCssStructure(source,label){
   for(let i=0;i<source.length;i++){
     const char=source[i],next=source[i+1];
     if(comment){if(char==="*"&&next==="/"){comment=false;i++;}continue;}
-    if(quote){if(escaped){escaped=false;continue;}if(char==="\\\\"){escaped=true;continue;}if(char===quote)quote="";continue;}
+    if(quote){if(escaped){escaped=false;continue;}if(char==="\\"){escaped=true;continue;}if(char===quote)quote="";continue;}
     if(char==="/"&&next==="*"){comment=true;i++;continue;}
-    if(char==="\\"\\"||char==="\\'"){quote=char;continue;}
+    if(char==="\""||char==="'"){quote=char;continue;}
     if(char==="{")depth++;
     if(char==="}"){depth--;if(depth<0){fail(label+" has an unexpected closing CSS brace.");return;}}
   }
   if(depth!==0||quote||comment)fail(label+" has an incomplete CSS block, string or comment.");
 }
-
 const publishedAssetsMatch=build.match(/const publicAssets=\\[([^\\]]+)\\]/);
 const publishedAssets=new Set(publishedAssetsMatch?[...publishedAssetsMatch[1].matchAll(/["']([^"']+)["']/g)].map(match=>match[1]):[]);
 if(!publishedAssetsMatch)fail("The production asset manifest is missing.");
