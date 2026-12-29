@@ -329,11 +329,44 @@ async function testWriting(browser,failures){
   assert.equal(await page.locator(".levels .lv").first().isVisible(),true,"Back navigation must return to level selection.");
   await page.close();
 }
+
+async function captureFirstScreenScreenshots(browser){
+  fs.mkdirSync("artifacts",{recursive:true});
+  for(const spec of [
+    {name:"1440",width:1440,height:900,mobile:false},
+    {name:"390",width:390,height:844,mobile:true}
+  ]){
+    const page=await browser.newPage({
+      viewport:{width:spec.width,height:spec.height},
+      isMobile:spec.mobile,
+      hasTouch:spec.mobile
+    });
+    await page.goto(BASE_URL,{waitUntil:"domcontentloaded"});
+    await page.evaluate(async()=>{
+      await document.fonts.ready;
+      await Promise.all(Array.from(document.images,image=>image.decode().catch(()=>{})));
+    });
+    assert.equal(await page.locator(".hero h1").count(),1,"The first screen must have exactly one hero headline.");
+    assert.equal(await page.locator(".hero .cta").count(),1,"The hero must have exactly one primary action.");
+    const hierarchy=await page.evaluate(()=>{
+      const box=selector=>document.querySelector(selector).getBoundingClientRect();
+      return {headline:box(".hero h1"),paragraph:box(".hero p"),button:box(".hero .cta")};
+    });
+    assert.ok(hierarchy.headline.top<hierarchy.paragraph.top&&hierarchy.paragraph.top<hierarchy.button.top,
+      "Hero content must follow headline, sentence, primary action order.");
+    await page.screenshot({path:"artifacts/dashboard-"+spec.name+".png"});
+    const blur=await page.addStyleTag({content:"html{filter:blur(10px)!important}"});
+    await page.screenshot({path:"artifacts/dashboard-"+spec.name+"-blur10.png"});
+    await blur.evaluate(node=>node.remove());
+    await page.close();
+  }
+}
+
 async function run(){
   const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
-  await captureFirstScreenScreenshots(browser);
   const failures=[];
   try{
+    await captureFirstScreenScreenshots(browser);
     const dashboard=await browser.newPage({viewport:{width:1440,height:950}});
     dashboard.on("pageerror",error=>failures.push("Dashboard page error: "+error.message));
     await dashboard.goto(BASE_URL,{waitUntil:"domcontentloaded"});
