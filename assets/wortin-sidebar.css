@@ -9,14 +9,14 @@
   --nv-mu:#A3B0A9;
   --nv-hair:#2A3631;
   --nv-glass:#18201D;
-  --nv-lime:#8FCFA8;
-  --nv-lime2:#4FA387;
-  --nv-on-lime:#0F1A15;
+  --nv-accent:#8FCFA8;
+  --nv-accent2:#4FA387;
+  --nv-on-accent:#0F1A15;
   --nv-act-bg:#8FCFA8;
   --nv-act-bd:#8FCFA8;
   --nv-ease:cubic-bezier(.2,.8,.2,1);
 }
-html[data-theme="light"]{--nv-bg:#F4F6F2;--nv-bg2:#FAFBF8;--nv-tx:#17211C;--nv-mu:#55645C;--nv-hair:#DCE4DE;--nv-glass:#FFFFFF;--nv-lime:#1F6F52;--nv-lime2:#35836A;--nv-on-lime:#FFFFFF;--nv-act-bg:#1F6F52;--nv-act-bd:#1F6F52;}
+html[data-theme="light"]{--nv-bg:#F4F6F2;--nv-bg2:#FAFBF8;--nv-tx:#17211C;--nv-mu:#55645C;--nv-hair:#DCE4DE;--nv-glass:#FFFFFF;--nv-accent:#1F6F52;--nv-accent2:#35836A;--nv-on-accent:#FFFFFF;--nv-act-bg:#1F6F52;--nv-act-bd:#1F6F52;}
 .nv,.nv *{box-sizing:border-box}
 .nv a{color:inherit;text-decoration:none}
 .nv button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -150,19 +150,19 @@ html[data-theme="light"] .nv-i:hover{background:rgba(0,0,0,.04)}
   outline:2px solid color-mix(in srgb,var(--accent) 18%,transparent);
   outline-offset:2px;
 }
-.nv-i.is-active{background:var(--nv-lime);
+.nv-i.is-active{background:var(--nv-accent);
   min-height:60px;
   border-radius:26px;
-  color:var(--nv-on-lime);
+  color:var(--nv-on-accent);
   font-weight:700;
-  background:var(--nv-lime);
+  background:var(--nv-accent);
   border-color:transparent;
   box-shadow:0 4px 14px -12px rgba(0,0,0,.28);
 }
-.nv-i.is-active .ic{color:var(--nv-on-lime)}
+.nv-i.is-active .ic{color:var(--nv-on-accent)}
 .nv-g{display:flex;flex-direction:column;gap:3px;margin-top:3px}
 .nv-g>.nv-i{color:var(--nv-tx);font-weight:650}
-.nv-g>.nv-i .ic{color:var(--nv-lime)}
+.nv-g>.nv-i .ic{color:var(--nv-accent)}
 .nv-g .gt{flex:1}
 .nv-g .chev{
   display:block;
@@ -225,7 +225,7 @@ html[data-theme="light"] .nv-i:hover{background:rgba(0,0,0,.04)}
 .nv-s:hover{color:var(--nv-tx);background:rgba(255,255,255,.05)}
 html[data-theme="light"] .nv-s:hover{background:rgba(0,0,0,.045)}
 .nv-s:active{transform:scale(.99)}
-.nv-s.is-active{color:var(--nv-on-lime);font-weight:650;background:var(--nv-lime);box-shadow:none;}
+.nv-s.is-active{color:var(--nv-on-accent);font-weight:650;background:var(--nv-accent);box-shadow:none;}
 html[data-theme="light"] .nv-s.is-active{color:#FFFFFF;background:#1F6F52}
 .nv-s.is-active .ic{fill:currentColor;stroke:none}
 .nv-s.is-active::after{
