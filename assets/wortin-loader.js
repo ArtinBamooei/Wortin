@@ -12,8 +12,8 @@ var CSS=[
 '.wl-db-error{position:absolute;z-index:21;inset:0;display:grid;align-content:center;justify-items:center;gap:14px;padding:24px;border:1px solid color-mix(in srgb,var(--red,#ff5470) 38%,var(--line,#262d31));border-radius:28px;background:var(--panel,#12171a);color:var(--text,#f4f7f6);text-align:center}',
 '.fc-deck.wl-db-host>.wl-db-error{bottom:26px}',
 '.wl-db-error button{min-height:42px;padding:0 20px;border:1px solid var(--line2,#37424a);border-radius:99px;background:var(--tile,#181e21);color:var(--text,#f4f7f6);font:600 13px Vazirmatn,system-ui,sans-serif;cursor:pointer}',
-'.wl-db-error button:hover{border-color:var(--lime,#c8f31d)}',
-'.wl-db-error button:focus-visible{outline:2px solid var(--lime,#c8f31d);outline-offset:3px}',
+'.wl-db-error button:hover{border-color:var(--accent,#8FCFA8)}',
+'.wl-db-error button:focus-visible{outline:2px solid var(--accent,#8FCFA8);outline-offset:3px}',
 '.wl-db-off{opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s ease}',
 '@media(prefers-reduced-motion:reduce){.wl-db-off{transition:none}}'
 ].join('');
