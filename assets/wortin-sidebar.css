@@ -14,7 +14,7 @@
   --nv-on-accent:#0F1A15;
   --nv-ease:cubic-bezier(.2,.8,.2,1);
 }
-html[data-theme="light"]{--nv-bg:#F4F6F2;--nv-bg2:#FAFBF8;--nv-tx:#17211C;--nv-mu:#55645C;--nv-hair:#DCE4DE;--nv-glass:#FFFFFF;--nv-accent:#1F6F52;--nv-accent2:#35836A;--nv-on-accent:#FFFFFF;--nv-act-bg:#1F6F52;--nv-act-bd:#1F6F52;}
+html[data-theme="light"]{--nv-bg:#F4F6F2;--nv-bg2:#FAFBF8;--nv-tx:#17211C;--nv-mu:#55645C;--nv-hair:#DCE4DE;--nv-glass:#FFFFFF;--nv-accent:#1F6F52;--nv-accent2:#35836A;--nv-on-accent:#FFFFFF;}
 .nv,.nv *{box-sizing:border-box}
 .nv a{color:inherit;text-decoration:none}
 .nv button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -340,8 +340,4 @@ html[data-theme="light"] .nv-s.is-active{color:#FFFFFF;background:#1F6F52}
   .nv-i.is-active{min-height:53px}
   .nv-s{min-height:44px}
 }
-@media(prefers-reduced-motion:reduce){
-  .nv,.nv *,.back{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
-}
-
 @media(prefers-reduced-motion:reduce){.nv,.nv *,.back{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
