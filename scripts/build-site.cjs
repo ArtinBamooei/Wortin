@@ -7,7 +7,7 @@ const crypto=require("node:crypto");
 const root=path.resolve(__dirname,"..");
 const output=path.join(root,"_site");
 const pages=["index.html","flashcards.html","quiz.html","writing.html","dictionary.html"];
-const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/writing-editor.css","assets/writing-editor.js","assets/wortin-loader.js","assets/wortin-gate.svg","favicon.svg"];
+const publicAssets=["assets/wortin-sidebar.css","assets/wortin-sidebar.js","assets/writing-editor.css","assets/writing-editor.js","assets/wortin-loader.js","assets/wortin-gate.svg","assets/brandenburg-gate.svg","favicon.svg"];
 const read=file=>fs.readFileSync(path.join(root,file),"utf8");
 const readPage=file=>file==="dictionary.html"
   ? zlib.gunzipSync(fs.readFileSync(path.join(root,"sources/dictionary.html.gz"))).toString("utf8")
@@ -44,6 +44,17 @@ function upsertWritingCss(html,page){
   if(!html.includes("</head>"))throw new Error(page+" is missing </head>.");
   return html.replace("</head>","  "+tag+"\n</head>");
 }
+function upsertWritingJs(html,page){
+  const tags=[...html.matchAll(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi)]
+    .filter(match=>/src=["'][^"']*writing-editor\\.js(?:\\?[^"']*)?["']/i.test(match[0]));
+  if(tags.length!==1)throw new Error(page+" must include exactly one writing editor script.");
+  const tag='<script src="'+assetUrl("assets/writing-editor.js")+'" defer></script>';
+  return html.replace(tags[0][0],tag);
+}
+function versionBrandenburgAsset(html){
+  const url=assetUrl("assets/brandenburg-gate.svg");
+  return html.replace(/(src=["'])\\.\\/assets\\/brandenburg-gate\\.svg(?:\\?[^"']*)?(["'])/gi,"$1"+url+"$2");
+}
 function upsertDatabaseLoader(html,page){
   const legacy='<script src="./assets/wortin-gate-loader.js?v=20261224-3"></script>';
   html=html.replace(legacy,"");
@@ -76,7 +87,8 @@ for(const page of pages){
   else if(burgerCount!==1)throw new Error(page+" must render exactly one mobile menu button.");
   html=html.replace("__MOBILE_BAR__",'<header class="nv-mobile-bar"><button class="nv-burger" id="nvOpen" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="nv"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-menu"/></svg></button></header>');
   html=upsertAsset(html,"css",assetUrl("assets/wortin-sidebar.css"),page);
-  if(page==="writing.html")html=upsertWritingCss(html,page);
+  if(page==="writing.html"){html=upsertWritingCss(html,page);html=upsertWritingJs(html,page);}
+  if(page==="index.html")html=versionBrandenburgAsset(html);
   if(page==="flashcards.html")html=upsertDatabaseLoader(html,page);
   html=upsertAsset(html,"js",assetUrl("assets/wortin-sidebar.js"),page);
   if(!html.includes("wortin-sidebar.js")){
